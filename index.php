@@ -270,21 +270,12 @@ $showStorefrontPromotions = $category === '' || $category === 'All';
           ?>
             <article class="promo-slide<?= $index === 0 ? ' is-active' : '' ?><?= $hasCustomOfferImage ? ' promo-slide-image' : '' ?>" <?= $index === 0 ? '' : 'hidden' ?>>
               <?php if ($hasCustomOfferImage): ?>
-                <?php if ($isWelcomeImageOffer): ?>
                 <div class="promo-image-message">
-                  <span class="promo-eyebrow">FRESH FROM OUR FARM PARTNERS</span>
-                  <h2>Make room for something fresh.</h2>
-                  <p>Explore seasonal picks and enjoy a little extra in your basket.</p>
-                  <a href="<?= BASE_URL ?>/offers.php" class="promo-cta">Shop the welcome offer <span aria-hidden="true">→</span></a>
+                  <span class="promo-eyebrow"><?= $isFreeDeliveryImageOffer ? 'A FRESHER WEEKEND STARTS HERE' : 'A LITTLE EXTRA FOR YOUR BASKET' ?></span>
+                  <h2><?= $isFreeDeliveryImageOffer ? 'Fresh picks. Delivered to your door.' : 'Bring home something fresh today.' ?></h2>
+                  <p><?= $isFreeDeliveryImageOffer ? 'Choose your favourites and enjoy this limited-time delivery offer.' : 'Discover farm-fresh produce and enjoy a little extra on your first order.' ?></p>
+                  <a href="<?= BASE_URL ?>/offers.php" class="promo-cta"><?= $isFreeDeliveryImageOffer ? 'Get free delivery' : 'Shop the welcome offer' ?> <span aria-hidden="true">→</span></a>
                 </div>
-                <?php else: ?>
-                <div class="promo-image-message">
-                  <span class="promo-eyebrow">A LITTLE EXTRA FOR YOUR WEEKEND</span>
-                  <h2>Fresh groceries, delivered free.</h2>
-                  <p>Fill your basket with farm-fresh favourites and enjoy free delivery.</p>
-                  <a href="<?= BASE_URL ?>/offers.php" class="promo-cta">Shop the free-delivery offer <span aria-hidden="true">→</span></a>
-                </div>
-                <?php endif; ?>
                 <a class="promo-image-link" href="<?= BASE_URL ?>/offers.php" aria-label="<?= h($isFreeDeliveryImageOffer ? 'Explore the Free Delivery Weekend offer with code FREESHIP' : 'Explore the Welcome Offer: 10% off with code WELCOME10') ?>">
                   <img src="<?= BASE_URL ?>/assets/images/<?= h($offerImagePath) ?>" alt="<?= h($offerImageAlt) ?>" fetchpriority="<?= $index === 0 ? 'high' : 'auto' ?>" loading="<?= $index === 0 ? 'eager' : 'lazy' ?>" decoding="async">
                 </a>

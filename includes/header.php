@@ -80,7 +80,7 @@ $__canonical = SITE_URL . strtok($_SERVER['REQUEST_URI'] ?? '/', '?');
 </script>
 <?php endif; ?>
 </head>
-<body>
+<body<?= !empty($is_homepage) ? ' class="home-page"' : '' ?>>
 
 <style>
   /* Mobile menu: hidden on desktop, shown only on narrow screens where the
