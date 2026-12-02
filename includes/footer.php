@@ -8,8 +8,15 @@
       <h4 style="color:#fff; font-size:1rem;">Shop</h4>
       <p><a href="<?= BASE_URL ?>/index.php" style="color:#B7C9AC;">All vegetables</a></p>
       <p><a href="<?= BASE_URL ?>/cart.php" style="color:#B7C9AC;">My cart</a></p>
-      <p><a href="<?= BASE_URL ?>/employee_login.php" style="color:#B7C9AC;">Team Portal</a></p>
       <p><a href="<?= BASE_URL ?>/photo_credits.php" style="color:#B7C9AC;">Product photo credits</a></p>
+    </div>
+    <div>
+      <h4 style="color:#fff; font-size:1rem;">Information</h4>
+      <p><a href="<?= BASE_URL ?>/about.php" style="color:#B7C9AC;">About Us / आमच्याबद्दल</a></p>
+      <p><a href="<?= BASE_URL ?>/faq.php" style="color:#B7C9AC;">FAQ / प्रश्नोत्तरे</a></p>
+      <p><a href="<?= BASE_URL ?>/privacy-policy.php" style="color:#B7C9AC;">Privacy Policy / गोपनीयता</a></p>
+      <p><a href="<?= BASE_URL ?>/terms.php" style="color:#B7C9AC;">Terms / अटी</a></p>
+      <p><a href="<?= BASE_URL ?>/refund-return-policy.php" style="color:#B7C9AC;">Refund &amp; Return / परतावा</a></p>
     </div>
     <div>
       <h4 style="color:#fff; font-size:1rem;">Contact</h4>
@@ -17,7 +24,7 @@
       <p style="color:#B7C9AC;"><a href="tel:+917972381861" style="color:#B7C9AC;">+91 79723 81861</a></p>
     </div>
   </div>
-  <small>&copy; <?= date('Y') ?> MyVegBasket. Built with PHP.</small>
+  <small>&copy; <?= date('Y') ?> MyVegBasket.</small>
 </footer>
 
 <?php include __DIR__ . '/../ai-widget.php'; ?>

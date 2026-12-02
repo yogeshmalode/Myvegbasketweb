@@ -13,7 +13,9 @@ if (is_customer_logged_in()) {
 $search_q = trim($_GET['q'] ?? '');
 
 $__meta_desc = $meta_description ?? SITE_DESCRIPTION;
-$__page_title_full = (isset($page_title) ? h($page_title) . ' | ' : '') . SITE_NAME;
+$__page_title_full = isset($page_title_full)
+    ? h($page_title_full)
+    : (isset($page_title) ? h($page_title) . ' | ' : '') . SITE_NAME;
 $__canonical = SITE_URL . strtok($_SERVER['REQUEST_URI'] ?? '/', '?');
 ?>
 <!DOCTYPE html>
@@ -31,11 +33,13 @@ $__canonical = SITE_URL . strtok($_SERVER['REQUEST_URI'] ?? '/', '?');
 <meta property="og:description" content="<?= h($__meta_desc) ?>">
 <meta property="og:type" content="website">
 <meta property="og:url" content="<?= h($__canonical) ?>">
-<meta property="og:image" content="<?= h(SITE_URL) ?>/assets/images/icon-512.png">
+<meta property="og:image" content="<?= h(SITE_URL) ?>/assets/images/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="<?= $__page_title_full ?>">
 <meta name="twitter:description" content="<?= h($__meta_desc) ?>">
-<meta name="twitter:image" content="<?= h(SITE_URL) ?>/assets/images/icon-512.png">
+<meta name="twitter:image" content="<?= h(SITE_URL) ?>/assets/images/og-image.png">
 
 <link rel="icon" type="image/png" href="<?= BASE_URL ?>/assets/images/icon-192.png">
 
@@ -59,19 +63,20 @@ $__canonical = SITE_URL . strtok($_SERVER['REQUEST_URI'] ?? '/', '?');
 <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/style.css?v=<?= filemtime(__DIR__ . '/../assets/css/style.css') ?>">
 <script>window.__VEGBASKET_BASE__ = "<?= BASE_URL ?>";</script>
 
-<?php if (!isset($page_title) || $page_title === 'Fresh Vegetables Online'): ?>
+<?php if (!empty($is_homepage)): ?>
 <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "GroceryStore",
-  "name": "<?= h(SITE_NAME) ?>",
-  "description": "<?= h(SITE_DESCRIPTION) ?>",
-  "url": "<?= h(SITE_URL) ?>",
-  "telephone": "+91 79723 81861",
-  "email": "myvegbasketcare@gmail.com",
-  "image": "<?= h(SITE_URL) ?>/assets/images/icon-512.png",
-  "priceRange": "₹₹"
-}
+<?= json_encode([
+    '@context' => 'https://schema.org',
+    '@type' => 'LocalBusiness',
+    'name' => SITE_NAME,
+    'description' => SITE_DESCRIPTION,
+    'url' => SITE_URL,
+    'telephone' => '+91 79723 81861',
+    'email' => 'myvegbasketcare@gmail.com',
+    'image' => SITE_URL . '/assets/images/og-image.png',
+    'priceRange' => '₹₹',
+    'areaServed' => ['Hadapsar', 'Pune'],
+], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>
 </script>
 <?php endif; ?>
 </head>

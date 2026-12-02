@@ -29,6 +29,8 @@ The chat widget is included automatically by `includes/footer.php`. The API key 
    ```
    This creates the `vegbasket` database with `vegetables`, `orders`, `order_items`, and `admins` tables, plus 12 sample vegetables.
 
+   For an existing installation, run `migration_exotic_vegetables_category.sql` against the application database to normalize the category to **Exotic Vegetables**. The migration updates product category values and preserves any old category rows as inactive records; it does not delete data.
+
 2. **Configure `config.php`**
    Edit these constants at the top of `config.php`:
    ```php

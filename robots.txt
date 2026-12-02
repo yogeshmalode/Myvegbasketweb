@@ -10,4 +10,5 @@ Disallow: /track_order.php
 Disallow: /product_image.php
 Disallow: /uploads/vegetables/
 
+Sitemap: https://myvegbasket.com/sitemap.xml
 Sitemap: https://myvegbasket.com/sitemap.php

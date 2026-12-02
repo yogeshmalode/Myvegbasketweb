@@ -1,9 +1,14 @@
 <?php
 require_once __DIR__ . '/config.php';
-$page_title = 'Fresh Vegetables Online';
+$is_homepage = true;
+$page_title_full = 'Fresh Vegetables Home Delivery in Hadapsar | MyVegBasket';
+$meta_description = 'Fresh vegetables home delivery in Hadapsar, Pune. Order ताज्या भाज्या online with MyVegBasket for farm-fresh produce, vegetables delivery near me, घरपोच भाजी आणि easy UPI payment.';
 
 $search_q = trim($_GET['q'] ?? '');
 $category = trim($_GET['category'] ?? '');
+if (in_array(strtolower($category), ['exotic vegitable', 'exotic vegetable', 'exotic vegitables'], true)) {
+    $category = 'Exotic Vegetables';
+}
 
 $sql = "SELECT v.* FROM vegetables v WHERE v.is_active = 1
     AND EXISTS (
@@ -17,7 +22,11 @@ if ($search_q !== '') {
     $params[':q'] = "%$search_q%";
 }
 if ($category !== '' && $category !== 'All') {
-    $sql .= " AND LOWER(TRIM(v.category)) = LOWER(TRIM(:cat))";
+    if ($category === 'Exotic Vegetables') {
+        $sql .= " AND LOWER(TRIM(v.category)) IN (LOWER(TRIM(:cat)), 'exotic vegitable', 'exotic vegetable', 'exotic vegitables')";
+    } else {
+        $sql .= " AND LOWER(TRIM(v.category)) = LOWER(TRIM(:cat))";
+    }
     $params[':cat'] = $category;
 }
 $sql .= " ORDER BY v.name ASC";
@@ -264,14 +273,14 @@ $showStorefrontPromotions = $category === '' || $category === 'All';
                 <?php if ($isWelcomeImageOffer): ?>
                 <div class="promo-image-message">
                   <span class="promo-eyebrow">FRESH FROM OUR FARM PARTNERS</span>
-                  <h1>Make room for something fresh.</h1>
+                  <h2>Make room for something fresh.</h2>
                   <p>Explore seasonal picks and enjoy a little extra in your basket.</p>
                   <a href="<?= BASE_URL ?>/offers.php" class="promo-cta">Shop the welcome offer <span aria-hidden="true">→</span></a>
                 </div>
                 <?php else: ?>
                 <div class="promo-image-message">
                   <span class="promo-eyebrow">A LITTLE EXTRA FOR YOUR WEEKEND</span>
-                  <h1>Fresh groceries, delivered free.</h1>
+                  <h2>Fresh groceries, delivered free.</h2>
                   <p>Fill your basket with farm-fresh favourites and enjoy free delivery.</p>
                   <a href="<?= BASE_URL ?>/offers.php" class="promo-cta">Shop the free-delivery offer <span aria-hidden="true">→</span></a>
                 </div>
@@ -282,7 +291,7 @@ $showStorefrontPromotions = $category === '' || $category === 'All';
               <?php else: ?>
                 <div class="promo-copy">
                   <span class="promo-eyebrow">TODAY'S FRESH DEAL</span>
-                  <h1><?= h($offer['title']) ?></h1>
+                  <h2><?= h($offer['title']) ?></h2>
                   <p><?= h($offerBadge) ?><?= !empty($offer['coupon_code']) ? ' · Use code ' . h($offer['coupon_code']) : '' ?></p>
                   <a href="<?= BASE_URL ?>/offers.php" class="promo-cta">Explore offer <span aria-hidden="true">→</span></a>
                 </div>
@@ -301,7 +310,7 @@ $showStorefrontPromotions = $category === '' || $category === 'All';
           <article class="promo-slide is-active">
             <div class="promo-copy">
               <span class="promo-eyebrow">FRESH FROM THE MARKET</span>
-              <h1>Good food, picked for your day.</h1>
+              <h2>Good food, picked for your day.</h2>
               <p>Everyday fruits and vegetables, ready for your basket.</p>
               <a href="#shop" class="promo-cta">Shop fresh picks <span aria-hidden="true">→</span></a>
             </div>
@@ -329,6 +338,20 @@ $showStorefrontPromotions = $category === '' || $category === 'All';
           </div>
         <?php endif; ?>
       </div>
+    </div>
+  </section>
+
+  <section class="delivery-info-section container" aria-labelledby="deliveryInfoHeading">
+    <div class="delivery-info-intro">
+      <p class="section-kicker">FRESH PRODUCE, DELIVERED LOCALLY</p>
+      <h1 id="deliveryInfoHeading">Fresh Vegetables Home Delivery in Hadapsar</h1>
+      <p lang="mr">हडपसरमध्ये ताज्या भाज्यांची घरपोच डिलिव्हरी — आजच तुमची टोपली भरा.</p>
+    </div>
+    <div class="delivery-info-grid">
+      <article><span aria-hidden="true">🛵</span><h2>Delivery charge</h2><p><?= SITE_CURRENCY ?><?= number_format(DELIVERY_CHARGE, 0) ?> below <?= SITE_CURRENCY ?><?= number_format(DELIVERY_FREE_THRESHOLD, 0) ?>; free from <?= SITE_CURRENCY ?><?= number_format(DELIVERY_FREE_THRESHOLD, 0) ?>.</p><small>डिलिव्हरी शुल्क: <?= SITE_CURRENCY ?><?= number_format(DELIVERY_CHARGE, 0) ?>; पात्र ऑर्डरवर मोफत.</small></article>
+      <article><span aria-hidden="true">🧺</span><h2>Minimum order</h2><p>[Minimum order amount to be confirmed]</p><small>[किमान ऑर्डरची रक्कम कळवायची आहे]</small></article>
+      <article><span aria-hidden="true">🕒</span><h2>Delivery slots</h2><p>[Add available delivery days and time slots]</p><small>[डिलिव्हरीचे दिवस व वेळा भरायच्या आहेत]</small></article>
+      <article><span aria-hidden="true">📍</span><h2>Delivery areas</h2><p>[Add Hadapsar and nearby service areas]</p><small>[हडपसर व जवळच्या सेवा क्षेत्रांची यादी भरायची आहे]</small></article>
     </div>
   </section>
 
@@ -418,7 +441,7 @@ $showStorefrontPromotions = $category === '' || $category === 'All';
       <?php if ($showStorefrontPromotions): ?>
       <section class="deal-section" aria-labelledby="dealHeading">
         <div class="quick-section-heading">
-          <div><p class="section-kicker">LIMITED-TIME SAVINGS</p><h2 id="dealHeading">Sponsored / Brand Deals</h2></div>
+          <div><p class="section-kicker">LIMITED-TIME SAVINGS</p><h2 id="dealHeading">Today's Offers</h2></div>
           <a href="<?= BASE_URL ?>/offers.php" class="section-text-link">All offers <span aria-hidden="true">→</span></a>
         </div>
         <?php if ($dealProducts): ?>

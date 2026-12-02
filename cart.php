@@ -119,7 +119,7 @@ include __DIR__ . '/includes/header.php';
           <strong><?= $deliveryCharge > 0 ? SITE_CURRENCY . number_format($deliveryCharge, 2) : 'FREE' ?></strong>
         </div>
         <div class="cart-delivery-progress" aria-hidden="true"><span style="width:<?= min(100, DELIVERY_FREE_THRESHOLD > 0 ? ($subtotal / DELIVERY_FREE_THRESHOLD) * 100 : 100) ?>%"></span></div>
-        <p class="cart-free-delivery-note"><?= $freeDeliveryRemaining > 0 ? 'Add ' . SITE_CURRENCY . number_format($freeDeliveryRemaining, 2) . ' more for free delivery.' : 'You’ve unlocked free delivery!' ?></p>
+        <p class="cart-free-delivery-note"><?= $freeDeliveryRemaining > 0 ? SITE_CURRENCY . number_format($freeDeliveryRemaining, 2) . ' अजून add करा, delivery free! / Add ' . SITE_CURRENCY . number_format($freeDeliveryRemaining, 2) . ' more for free delivery.' : 'तुमची delivery free झाली! / You’ve unlocked free delivery!' ?></p>
         <div class="cart-summary-row cart-summary-total"><span>Total</span><strong><?= SITE_CURRENCY ?><?= number_format($grandTotal, 2) ?></strong></div>
         <a href="<?= BASE_URL ?>/checkout.php" class="btn btn-primary btn-block">Continue to checkout <span aria-hidden="true">→</span></a>
         <a href="<?= h(cart_whatsapp_url()) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-block" style="margin-top:9px;background:#25D366;color:#fff;">Order via WhatsApp</a>
