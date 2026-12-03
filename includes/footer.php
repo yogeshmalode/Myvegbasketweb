@@ -8,14 +8,6 @@
       <h4 style="color:#fff; font-size:1rem;">Shop</h4>
       <p><a href="<?= BASE_URL ?>/index.php" style="color:#B7C9AC;">All vegetables</a></p>
       <p><a href="<?= BASE_URL ?>/cart.php" style="color:#B7C9AC;">My cart</a></p>
-      <p><a href="<?= BASE_URL ?>/admin/login.php" class="footer-admin-login" aria-label="Admin login" title="Admin login">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path d="M12 3 19 6v5c0 4.7-2.9 8.3-7 10-4.1-1.7-7-5.3-7-10V6l7-3Z"></path>
-          <path d="M9.5 11V9.5a2.5 2.5 0 0 1 5 0V11"></path>
-          <rect x="8.5" y="11" width="7" height="5" rx="1"></rect>
-        </svg>
-        <span>Admin login</span>
-      </a></p>
     </div>
     <div>
       <h4 style="color:#fff; font-size:1rem;">Information</h4>
@@ -31,7 +23,17 @@
       <p style="color:#B7C9AC;"><a href="tel:+917972381861" style="color:#B7C9AC;">+91 79723 81861</a></p>
     </div>
   </div>
-  <small>&copy; <?= date('Y') ?> MyVegBasket.</small>
+  <div class="footer-bottom">
+    <small>&copy; <?= date('Y') ?> MyVegBasket.</small>
+    <a href="<?= BASE_URL ?>/employee_login.php" class="footer-team-portal" aria-label="Team Portal" title="Team Portal">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M12 3 19 6v5c0 4.7-2.9 8.3-7 10-4.1-1.7-7-5.3-7-10V6l7-3Z"></path>
+        <path d="M9.5 11V9.5a2.5 2.5 0 0 1 5 0V11"></path>
+        <rect x="8.5" y="11" width="7" height="5" rx="1"></rect>
+      </svg>
+      <span class="visually-hidden">Team Portal</span>
+    </a>
+  </div>
 </footer>
 
 <?php include __DIR__ . '/../ai-widget.php'; ?>
