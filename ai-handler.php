@@ -130,8 +130,15 @@ $respondOffline = static function (string $reason) use ($logExchange, $message):
     ]);
 };
 
-$apiKey = getenv('GEMINI_API_KEY') ?: '';
-$model = getenv('GEMINI_MODEL') ?: 'gemini-3.6-flash';
+$apiKey = basket_ai_env('GEMINI_API_KEY');
+if ($apiKey === '') {
+    $apiKeyFile = basket_ai_env('GEMINI_API_KEY_FILE');
+    if ($apiKeyFile !== '' && is_file($apiKeyFile) && is_readable($apiKeyFile)) {
+        $keyFileContents = file_get_contents($apiKeyFile);
+        $apiKey = is_string($keyFileContents) ? trim($keyFileContents) : '';
+    }
+}
+$model = basket_ai_env('GEMINI_MODEL') ?: 'gemini-3.6-flash';
 if ($apiKey === '') {
     $respondOffline('GEMINI_API_KEY is not configured; serving offline fallback.');
 }

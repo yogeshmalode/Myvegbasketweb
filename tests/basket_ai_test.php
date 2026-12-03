@@ -1,6 +1,12 @@
 <?php
 require_once __DIR__ . '/../lib/basket_ai.php';
 
+$_SERVER['BASKET_AI_TEST_ENV'] = ' server-value ';
+if (basket_ai_env('BASKET_AI_TEST_ENV') !== 'server-value') {
+    throw new RuntimeException('Server-provided environment values must be supported.');
+}
+unset($_SERVER['BASKET_AI_TEST_ENV']);
+
 $product = [
     'id' => 1,
     'name' => 'Tomato',

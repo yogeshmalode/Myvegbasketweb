@@ -1,6 +1,22 @@
 <?php
 declare(strict_types=1);
 
+function basket_ai_env(string $name): string
+{
+    $value = getenv($name);
+    if (is_string($value) && trim($value) !== '') {
+        return trim($value);
+    }
+
+    foreach ([$_SERVER, $_ENV] as $source) {
+        if (isset($source[$name]) && is_string($source[$name]) && trim($source[$name]) !== '') {
+            return trim($source[$name]);
+        }
+    }
+
+    return '';
+}
+
 function basket_ai_normalize(string $value): string
 {
     if (function_exists('mb_strtolower')) {
