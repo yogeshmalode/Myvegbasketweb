@@ -8,7 +8,14 @@
       <h4 style="color:#fff; font-size:1rem;">Shop</h4>
       <p><a href="<?= BASE_URL ?>/index.php" style="color:#B7C9AC;">All vegetables</a></p>
       <p><a href="<?= BASE_URL ?>/cart.php" style="color:#B7C9AC;">My cart</a></p>
-      <p><a href="<?= BASE_URL ?>/photo_credits.php" style="color:#B7C9AC;">Product photo credits</a></p>
+      <p><a href="<?= BASE_URL ?>/admin/login.php" class="footer-admin-login" aria-label="Admin login" title="Admin login">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M12 3 19 6v5c0 4.7-2.9 8.3-7 10-4.1-1.7-7-5.3-7-10V6l7-3Z"></path>
+          <path d="M9.5 11V9.5a2.5 2.5 0 0 1 5 0V11"></path>
+          <rect x="8.5" y="11" width="7" height="5" rx="1"></rect>
+        </svg>
+        <span>Admin login</span>
+      </a></p>
     </div>
     <div>
       <h4 style="color:#fff; font-size:1rem;">Information</h4>

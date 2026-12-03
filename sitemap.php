@@ -33,14 +33,4 @@ echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
     <priority>0.7</priority>
   </url>
   <?php endforeach; ?>
-  <url>
-    <loc><?= h(SITE_URL) ?>/login.php</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.3</priority>
-  </url>
-  <url>
-    <loc><?= h(SITE_URL) ?>/register.php</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.3</priority>
-  </url>
 </urlset>

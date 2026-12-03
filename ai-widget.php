@@ -322,7 +322,10 @@
         }
       } catch (error) {
         typingBubble.remove();
-        addBubble(error instanceof Error ? error.message : 'Basket could not reply just now. Please try again.', 'assistant');
+        const message = error instanceof TypeError || error instanceof SyntaxError
+          ? 'Basket could not connect right now. Please check your connection and try again.'
+          : error instanceof Error ? error.message : 'Basket could not reply just now. Please try again.';
+        addBubble(message, 'assistant');
       } finally {
         sendButton.disabled = false;
         input.focus();

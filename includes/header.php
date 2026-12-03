@@ -17,9 +17,15 @@ $__page_title_full = isset($page_title_full)
     ? h($page_title_full)
     : (isset($page_title) ? h($page_title) . ' | ' : '') . SITE_NAME;
 $__canonical = SITE_URL . strtok($_SERVER['REQUEST_URI'] ?? '/', '?');
+if (!empty($is_homepage)) {
+    $__canonical = rtrim(SITE_URL, '/') . '/index.php';
+    if (isset($category) && trim((string)$category) !== '' && strcasecmp(trim((string)$category), 'All') !== 0) {
+        $__canonical .= '?category=' . urlencode(trim((string)$category));
+    }
+}
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-IN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -75,7 +81,7 @@ $__canonical = SITE_URL . strtok($_SERVER['REQUEST_URI'] ?? '/', '?');
     'email' => 'myvegbasketcare@gmail.com',
     'image' => SITE_URL . '/assets/images/og-image.png',
     'priceRange' => '₹₹',
-    'areaServed' => ['Hadapsar', 'Pune'],
+    'areaServed' => array_keys(get_serviceable_delivery_areas()),
 ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>
 </script>
 <?php endif; ?>
@@ -165,13 +171,6 @@ $__canonical = SITE_URL . strtok($_SERVER['REQUEST_URI'] ?? '/', '?');
       <?php else: ?>
         <a href="<?= BASE_URL ?>/login.php" class="nav-link">Login</a>
       <?php endif; ?>
-      <a href="<?= BASE_URL ?>/admin/login.php" class="admin-login-shortcut" aria-label="Admin login" title="Admin login">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path d="M12 3 19 6v5c0 4.7-2.9 8.3-7 10-4.1-1.7-7-5.3-7-10V6l7-3Z"></path>
-          <path d="M9.5 11V9.5a2.5 2.5 0 0 1 5 0V11"></path>
-          <rect x="8.5" y="11" width="7" height="5" rx="1"></rect>
-        </svg>
-      </a>
       <button class="cart-btn" id="openCartBtn" type="button">
         🧺 Cart
         <span class="cart-count" id="cartCount"><?= cart_count() ?></span>

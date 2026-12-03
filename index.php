@@ -89,21 +89,25 @@ if ($vegetables): ?>
   "@context": "https://schema.org",
   "@type": "ItemList",
   "itemListElement": [
-    <?php foreach ($vegetables as $i => $veg): ?>
+    <?php foreach ($vegetables as $i => $veg):
+      $schemaImage = !empty($veg['image_path']) ? vegetable_image_url($veg['image_path']) : '';
+      $schemaProductUrl = SITE_URL . '/index.php#product-' . (int)$veg['id'];
+    ?>
     {
       "@type": "ListItem",
       "position": <?= $i + 1 ?>,
       "item": {
         "@type": "Product",
         "name": <?= json_encode($veg['name']) ?>,
+        <?php if ($schemaImage !== ''): ?>"image": <?= json_encode(rtrim(SITE_URL, '/') . $schemaImage, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,<?php endif; ?>
         "description": <?= json_encode($veg['description'] ?: ($veg['name'] . ' available at ' . SITE_NAME)) ?>,
         "category": <?= json_encode($veg['category']) ?>,
         "offers": {
           "@type": "Offer",
           "priceCurrency": "INR",
-          "price": <?= json_encode((string)$veg['price']) ?>,
+          "price": <?= json_encode(number_format(get_effective_price($veg), 2, '.', '')) ?>,
           "availability": "<?= $veg['stock'] > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock' ?>",
-          "url": <?= json_encode(SITE_URL . '/index.php') ?>
+          "url": <?= json_encode($schemaProductUrl, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>
         }
       }
     }<?= $i < count($vegetables) - 1 ? ',' : '' ?>
@@ -244,6 +248,7 @@ $showStorefrontPromotions = $category === '' || $category === 'All';
 ?>
 
 <main class="quick-storefront">
+  <h1 class="visually-hidden">Fresh Vegetables Home Delivery in Hadapsar</h1>
   <?php if ($showStorefrontPromotions): ?>
   <section class="promo-hero" aria-label="Store promotions">
     <div class="container">
