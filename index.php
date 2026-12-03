@@ -333,6 +333,36 @@ $showStorefrontPromotions = $category === '' || $category === 'All';
   </section>
   <?php endif; ?>
 
+  <?php if ($showStorefrontPromotions && $dealTickerItems): ?>
+  <section class="deal-ticker-section container" aria-label="Current deals and price drops">
+    <div class="deal-ticker-shell">
+      <div class="deal-ticker-heading">
+        <span><span class="deal-ticker-live-dot" aria-hidden="true"></span> TODAY'S DEALS</span>
+        <span class="deal-ticker-heading-note">FRESH PICKS · BIG SAVINGS</span>
+      </div>
+      <div class="deal-ticker-window">
+        <div class="deal-ticker-track" id="dealTickerTrack">
+          <?php for ($copy = 0; $copy < 2; $copy++): ?>
+            <div class="deal-ticker-group"<?= $copy === 1 ? ' aria-hidden="true"' : '' ?>>
+              <?php foreach ($dealTickerItems as $tickerItem): ?>
+                <a class="deal-ticker-item" href="<?= h($tickerItem['href']) ?>"<?= $copy === 1 ? ' tabindex="-1"' : '' ?>>
+                  <span class="deal-ticker-image" aria-hidden="true"><?php if (isset($tickerItem['image_html'])): ?><?= $tickerItem['image_html'] ?><?php else: ?><img src="<?= h($tickerItem['image']) ?>" alt="" loading="lazy" decoding="async"><?php endif; ?></span>
+                  <span class="deal-ticker-copy">
+                    <span class="deal-ticker-badge"><?= h($tickerItem['label']) ?></span>
+                    <strong><?= h($tickerItem['title']) ?></strong>
+                    <small><?= h($tickerItem['detail']) ?></small>
+                  </span>
+                  <span class="deal-ticker-cta"><?= h($tickerItem['action']) ?><b aria-hidden="true">→</b></span>
+                </a>
+              <?php endforeach; ?>
+            </div>
+          <?php endfor; ?>
+        </div>
+      </div>
+    </div>
+  </section>
+  <?php endif; ?>
+
   <div class="store-catalog-layout container">
     <aside class="catalog-sidebar" aria-labelledby="categoryHeading">
       <div class="catalog-sidebar-heading">
@@ -411,49 +441,6 @@ $showStorefrontPromotions = $category === '' || $category === 'All';
       </section>
     </div>
   </div>
-  <?php if ($showStorefrontPromotions && $dealTickerItems): ?>
-  <section class="deal-ticker-section container" aria-label="Current deals and price drops">
-    <div class="deal-ticker-shell">
-      <div class="deal-ticker-heading">
-        <span><span class="deal-ticker-live-dot" aria-hidden="true"></span> TODAY'S DEALS</span>
-        <span class="deal-ticker-heading-note">FRESH PICKS · BIG SAVINGS</span>
-      </div>
-      <div class="deal-ticker-window">
-        <div class="deal-ticker-track" id="dealTickerTrack">
-          <?php for ($copy = 0; $copy < 2; $copy++): ?>
-            <div class="deal-ticker-group"<?= $copy === 1 ? ' aria-hidden="true"' : '' ?>>
-              <?php foreach ($dealTickerItems as $tickerItem): ?>
-                <a class="deal-ticker-item" href="<?= h($tickerItem['href']) ?>"<?= $copy === 1 ? ' tabindex="-1"' : '' ?>>
-                  <span class="deal-ticker-image" aria-hidden="true"><?php if (isset($tickerItem['image_html'])): ?><?= $tickerItem['image_html'] ?><?php else: ?><img src="<?= h($tickerItem['image']) ?>" alt="" loading="lazy" decoding="async"><?php endif; ?></span>
-                  <span class="deal-ticker-copy">
-                    <span class="deal-ticker-badge"><?= h($tickerItem['label']) ?></span>
-                    <strong><?= h($tickerItem['title']) ?></strong>
-                    <small><?= h($tickerItem['detail']) ?></small>
-                  </span>
-                  <span class="deal-ticker-cta"><?= h($tickerItem['action']) ?><b aria-hidden="true">→</b></span>
-                </a>
-              <?php endforeach; ?>
-            </div>
-          <?php endfor; ?>
-        </div>
-      </div>
-    </div>
-  </section>
-  <?php endif; ?>
-  <?php if ($showStorefrontPromotions): ?>
-  <section class="home-benefits container" aria-labelledby="whyShopHeading">
-    <header class="home-benefits-heading">
-      <p class="section-kicker">THE MYVEGBASKET DIFFERENCE</p>
-      <h2 id="whyShopHeading">Good food. A little closer to home.</h2>
-      <p lang="mr">ताज्या भाज्या, सोपी ऑर्डर आणि घरपोच सोय.</p>
-    </header>
-    <div class="home-benefits-grid">
-      <article><span aria-hidden="true">🌱</span><div><h3>Fresh, everyday picks</h3><p>Browse a thoughtfully selected range of vegetables and daily essentials.</p></div></article>
-      <article><span aria-hidden="true">🛵</span><div><h3>Local delivery</h3><p>Choose your area and a convenient delivery slot at checkout.</p></div></article>
-      <article><span aria-hidden="true">🧺</span><div><h3>Easy to fill your basket</h3><p>Clear prices, flexible quantities and simple online ordering.</p></div></article>
-    </div>
-  </section>
-  <?php endif; ?>
 </main>
 
 <div id="notifyMeOverlay" role="dialog" aria-modal="true" aria-labelledby="notifyMeTitle"
