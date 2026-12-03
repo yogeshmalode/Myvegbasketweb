@@ -165,6 +165,13 @@ $__canonical = SITE_URL . strtok($_SERVER['REQUEST_URI'] ?? '/', '?');
       <?php else: ?>
         <a href="<?= BASE_URL ?>/login.php" class="nav-link">Login</a>
       <?php endif; ?>
+      <a href="<?= BASE_URL ?>/admin/login.php" class="admin-login-shortcut" aria-label="Admin login" title="Admin login">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M12 3 19 6v5c0 4.7-2.9 8.3-7 10-4.1-1.7-7-5.3-7-10V6l7-3Z"></path>
+          <path d="M9.5 11V9.5a2.5 2.5 0 0 1 5 0V11"></path>
+          <rect x="8.5" y="11" width="7" height="5" rx="1"></rect>
+        </svg>
+      </a>
       <button class="cart-btn" id="openCartBtn" type="button">
         🧺 Cart
         <span class="cart-count" id="cartCount"><?= cart_count() ?></span>

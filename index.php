@@ -331,20 +331,6 @@ $showStorefrontPromotions = $category === '' || $category === 'All';
       </div>
     </div>
   </section>
-
-  <section class="delivery-info-section container" aria-labelledby="deliveryInfoHeading">
-    <div class="delivery-info-intro">
-      <p class="section-kicker">FRESH PRODUCE, DELIVERED LOCALLY</p>
-      <h1 id="deliveryInfoHeading">Fresh Vegetables Home Delivery in Hadapsar</h1>
-      <p lang="mr">हडपसरमध्ये ताज्या भाज्यांची घरपोच डिलिव्हरी — आजच तुमची टोपली भरा.</p>
-    </div>
-    <div class="delivery-info-grid">
-      <article><span aria-hidden="true">🛵</span><h2>Delivery charge</h2><p><?= SITE_CURRENCY ?><?= number_format(DELIVERY_CHARGE, 0) ?> below <?= SITE_CURRENCY ?><?= number_format(DELIVERY_FREE_THRESHOLD, 0) ?>; free from <?= SITE_CURRENCY ?><?= number_format(DELIVERY_FREE_THRESHOLD, 0) ?>.</p><small>डिलिव्हरी शुल्क: <?= SITE_CURRENCY ?><?= number_format(DELIVERY_CHARGE, 0) ?>; पात्र ऑर्डरवर मोफत.</small></article>
-      <article><span aria-hidden="true">🧺</span><h2>Minimum order</h2><p>[Minimum order amount to be confirmed]</p><small>[किमान ऑर्डरची रक्कम कळवायची आहे]</small></article>
-      <article><span aria-hidden="true">🕒</span><h2>Delivery slots</h2><p>[Add available delivery days and time slots]</p><small>[डिलिव्हरीचे दिवस व वेळा भरायच्या आहेत]</small></article>
-      <article><span aria-hidden="true">📍</span><h2>Delivery areas</h2><p>[Add Hadapsar and nearby service areas]</p><small>[हडपसर व जवळच्या सेवा क्षेत्रांची यादी भरायची आहे]</small></article>
-    </div>
-  </section>
   <?php endif; ?>
 
   <div class="store-catalog-layout container">

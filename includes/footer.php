@@ -12,11 +12,11 @@
     </div>
     <div>
       <h4 style="color:#fff; font-size:1rem;">Information</h4>
-      <p><a href="<?= BASE_URL ?>/about.php" style="color:#B7C9AC;">About Us / आमच्याबद्दल</a></p>
-      <p><a href="<?= BASE_URL ?>/faq.php" style="color:#B7C9AC;">FAQ / प्रश्नोत्तरे</a></p>
-      <p><a href="<?= BASE_URL ?>/privacy-policy.php" style="color:#B7C9AC;">Privacy Policy / गोपनीयता</a></p>
-      <p><a href="<?= BASE_URL ?>/terms.php" style="color:#B7C9AC;">Terms / अटी</a></p>
-      <p><a href="<?= BASE_URL ?>/refund-return-policy.php" style="color:#B7C9AC;">Refund &amp; Return / परतावा</a></p>
+      <p><a href="<?= BASE_URL ?>/about.php" style="color:#B7C9AC;">About Us</a></p>
+      <p><a href="<?= BASE_URL ?>/faq.php" style="color:#B7C9AC;">FAQ</a></p>
+      <p><a href="<?= BASE_URL ?>/privacy-policy.php" style="color:#B7C9AC;">Privacy Policy</a></p>
+      <p><a href="<?= BASE_URL ?>/terms.php" style="color:#B7C9AC;">Terms</a></p>
+      <p><a href="<?= BASE_URL ?>/refund-return-policy.php" style="color:#B7C9AC;">Refund &amp; Return</a></p>
     </div>
     <div>
       <h4 style="color:#fff; font-size:1rem;">Contact</h4>
