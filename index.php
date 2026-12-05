@@ -290,7 +290,7 @@ $showStorefrontPromotions = $category === '' || $category === 'All';
   <section class="quick-discovery container" aria-label="Fresh produce categories and offers">
     <div class="quick-promo-banner">
       <div class="quick-promo-copy">
-        <span class="quick-promo-kicker">FRESHNESS, RIGHT ON TIME</span>
+        <span class="quick-promo-kicker">FRESHNESS AT YOUR DOORSTEP</span>
         <h2>Fresh produce<br><span>starting at ₹9</span></h2>
         <p>Picked for your kitchen. Delivered to your doorstep.</p>
         <a href="#shop" class="quick-promo-cta">Shop fresh picks <span aria-hidden="true">→</span></a>
