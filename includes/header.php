@@ -120,7 +120,13 @@ if (!empty($is_homepage)) {
       </span>
       <span class="location-chevron" aria-hidden="true">⌄</span>
     </button>
-    <span class="quick-delivery-promise"><span aria-hidden="true">⚡</span><strong>Delivery in 10–15 mins</strong><small>Estimated, based on your area</small></span>
+    <span class="quick-delivery-promise">
+      <span aria-hidden="true">⚡</span>
+      <span class="quick-delivery-copy">
+        <strong>Delivery in 10–15 min</strong>
+        <small>Estimated for your area</small>
+      </span>
+    </span>
   </div>
   <div class="header-inner">
     <a href="<?= BASE_URL ?>/index.php" class="logo">

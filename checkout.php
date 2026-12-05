@@ -166,9 +166,9 @@ include __DIR__ . '/includes/header.php';
         <input type="date" id="delivery_date" name="delivery_date" min="<?= date('Y-m-d') ?>" value="<?= date('Y-m-d') ?>" required>
       </div>
       <div class="form-group">
-        <label for="delivery_slot">Time slot</label>
-        <select id="delivery_slot" name="delivery_slot" required>
-          <option value="">Select a time slot</option>
+        <label for="delivery_slot">Delivery time</label>
+        <select id="delivery_slot" name="delivery_slot" aria-describedby="deliverySlotHelp" required>
+          <option value="">Choose your preferred time slot</option>
           <option value="8 AM - 10 AM">8 AM - 10 AM</option>
           <option value="10 AM - 12 PM">10 AM - 12 PM</option>
           <option value="12 PM - 2 PM">12 PM - 2 PM</option>
@@ -176,6 +176,7 @@ include __DIR__ . '/includes/header.php';
           <option value="5 PM - 7 PM">5 PM - 7 PM</option>
           <option value="7 PM - 9 PM">7 PM - 9 PM</option>
         </select>
+        <small id="deliverySlotHelp" style="color:#5B6656;">Choose the delivery time slot that works best for you.</small>
       </div>
       </div>
 
