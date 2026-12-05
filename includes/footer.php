@@ -26,6 +26,7 @@
   <div class="footer-bottom">
     <small>&copy; <?= date('Y') ?> MyVegBasket.</small>
     <a href="<?= BASE_URL ?>/employee_login.php" class="footer-team-portal" aria-label="Team Portal" title="Team Portal">
+      <span class="footer-team-portal-icon" aria-hidden="true">👥</span>
       <span>Team Portal</span>
     </a>
   </div>
