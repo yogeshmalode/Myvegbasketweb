@@ -210,7 +210,7 @@ if(isset($_GET['remove'])){
     header('Location: billing.php');
     exit;
 }
-$q=$pdo->prepare("SELECT v.id,v.name,v.image_path,v.unit,v.price,v.sale_price,
+$q=$pdo->prepare("SELECT v.id,v.name,v.image_path,v.category,v.unit,v.price,v.sale_price,
         CASE WHEN v.stock_mode='per_store' THEN COALESCE(si.stock,0) ELSE v.stock END AS stock
     FROM vegetables v
     LEFT JOIN store_inventory si ON si.vegetable_id = v.id AND si.dark_store_id = ?
@@ -219,6 +219,12 @@ $q=$pdo->prepare("SELECT v.id,v.name,v.image_path,v.unit,v.price,v.sale_price,
     ORDER BY v.name");
 $q->execute([$posStoreId]);
 $products=$q->fetchAll();$productVariantsRaw = get_variants_by_vegetable($pdo, array_column($products,'id'));// Deduplicate variants by label (keep lowest price for repeated labels)
+$billingCategoryCounts = [];
+foreach ($products as $product) {
+    $category = trim((string)($product['category'] ?? '')) ?: 'Uncategorized';
+    $billingCategoryCounts[$category] = ($billingCategoryCounts[$category] ?? 0) + 1;
+}
+uksort($billingCategoryCounts, 'strnatcasecmp');
 $productVariants = [];
 foreach ($productVariantsRaw as $vid => $variantsList) {
     $map = [];
@@ -241,11 +247,76 @@ $cart=$_SESSION['billing_cart']??[];$lines=[];$subtotal=0;if($cart){$qItem=$pdo-
 <div class="admin-panel" style="margin-bottom:12px;padding:10px 14px;font-size:13px;font-weight:700">Billing for store: <?php $curS=array_values(array_filter($allStores,fn($s)=>(int)$s['id']===(int)$posStoreId)); echo h($curS[0]['name'] ?? 'Your store'); ?></div>
 <?php endif; ?>
 <div class="billing-grid">
-<section class="admin-panel"><div class="admin-panel-head"><h2>Select Products</h2></div><div class="billing-search"><input id="billSearch" type="search" placeholder="⌕ Search products by name..."></div><div class="billing-product-list">
-<?php foreach($products as $v):$price=($v['sale_price']!==null&&$v['sale_price']<$v['price'])?$v['sale_price']:$v['price'];?><div class="billing-row" data-name="<?=h(strtolower($v['name']))?>"><div class="billing-thumb"><?=veg_thumb_html($v)?></div><div><div class="billing-name"><?=h($v['name'])?></div><div class="billing-meta">₹<?=number_format($price,2)?> / <?=h($v['unit'])?> · <?=$v['stock']?> available</div></div><form method="post" style="display:flex;gap:5px;align-items:center;flex-wrap:wrap"><input type="hidden" name="csrf_token" value="<?=h(csrf_token())?>"><input type="hidden" name="vegetable_id" value="<?=$v['id']?>"><?php if(!empty($productVariants[$v['id']])): ?><select name="variant_id" class="variant-select" style="height:31px;border:1px solid #d8e1dc;border-radius:7px;padding:0 5px;margin-right:5px"><option value="">— No pack (custom weight) —</option><?php foreach($productVariants[$v['id']] as $vv): ?><option value="<?=$vv['id']?>"><?=h($vv['label'])?> — ₹<?=number_format($vv['price'],2)?></option><?php endforeach; ?></select><?php endif; ?><select name="sale_mode" class="sale-mode" data-price-per-kg="<?=h((string)$price)?>" style="height:31px;border:1px solid #d8e1dc;border-radius:7px;padding:0 5px"><option value="weight">Weight (g)</option><option value="price">Price (₹)</option></select><input type="number" name="sale_value" class="sale-value" min="0" step="0.01" value="250" style="width:72px;height:31px;border:1px solid #d8e1dc;border-radius:7px;padding:0 5px"><button class="billing-add" name="add_item" value="1">＋</button></form></div><?php endforeach;?></div></section>
+<section class="admin-panel">
+<div class="admin-panel-head"><h2>Select Products</h2></div>
+<div class="billing-product-filters">
+<label class="billing-filter-control" for="billSearch"><span>Search products</span><input id="billSearch" type="search" placeholder="Search product names..."></label>
+<label class="billing-filter-control" for="billCategory"><span>Category</span><select id="billCategory"><option value="">All categories</option><?php foreach($billingCategoryCounts as $category => $count): ?><option value="<?=h($category)?>"><?=h($category)?> (<?=$count?>)</option><?php endforeach; ?></select></label>
+</div>
+<div class="billing-product-list">
+<?php foreach($products as $v):
+    $price=($v['sale_price']!==null&&$v['sale_price']<$v['price'])?$v['sale_price']:$v['price'];
+    $category=trim((string)($v['category'] ?? '')) ?: 'Uncategorized';
+?>
+<div class="billing-row" data-name="<?=h(strtolower($v['name']))?>" data-category="<?=h($category)?>">
+<div class="billing-thumb"><?=veg_thumb_html($v)?></div>
+<div><div class="billing-name"><?=h($v['name'])?></div><div class="billing-meta">₹<?=number_format($price,2)?> / <?=h($v['unit'])?> · <?=$v['stock']?> available</div></div>
+<form method="post" style="display:flex;gap:5px;align-items:center;flex-wrap:wrap">
+<input type="hidden" name="csrf_token" value="<?=h(csrf_token())?>">
+<input type="hidden" name="vegetable_id" value="<?=$v['id']?>">
+<?php if(!empty($productVariants[$v['id']])): ?><select name="variant_id" class="variant-select" style="height:31px;border:1px solid #d8e1dc;border-radius:7px;padding:0 5px;margin-right:5px"><option value="">— No pack (custom weight) —</option><?php foreach($productVariants[$v['id']] as $vv): ?><option value="<?=$vv['id']?>"><?=h($vv['label'])?> — ₹<?=number_format($vv['price'],2)?></option><?php endforeach; ?></select><?php endif; ?>
+<select name="sale_mode" class="sale-mode" data-price-per-kg="<?=h((string)$price)?>" style="height:31px;border:1px solid #d8e1dc;border-radius:7px;padding:0 5px"><option value="weight">Weight (g)</option><option value="price">Price (₹)</option></select>
+<input type="number" name="sale_value" class="sale-value" min="0" step="0.01" value="250" style="width:72px;height:31px;border:1px solid #d8e1dc;border-radius:7px;padding:0 5px">
+<button class="billing-add" name="add_item" value="1">＋</button>
+</form>
+</div>
+<?php endforeach; ?>
+<div id="billingNoProducts" class="billing-no-products" hidden>No products match these filters.</div>
+</div>
+</section>
 <section class="admin-panel"><div class="admin-panel-head"><h2>Current Bill</h2><span style="font-size:11px;color:#df2e24;font-weight:700"><?=count($lines)?> item(s)</span></div><div class="billing-cart">
 <?php if($lines):?><div class="billing-cart-items"><table class="billing-cart-table"><thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Total</th><th></th></tr></thead><tbody><?php foreach($lines as $x):?><tr><td><?=bill_icon($x['v']['name'])?> <?=h($x['v']['name'])?></td><td><?=$x['qty']?> <?=h($x['unit'] ?? $x['v']['unit'])?></td><td>₹<?=number_format($x['price'],2)?></td><td>₹<?=number_format($x['line'],2)?></td><td><a class="billing-remove" href="billing.php?remove=<?=urlencode($x['key'])?>" title="Remove this item" onclick="return confirm('Remove this item from the bill?')">✕</a></td></tr><?php endforeach;?></tbody></table></div>
 <div class="billing-summary"><div class="billing-summary-line"><span>Subtotal</span><strong>₹<?=number_format($subtotal,2)?></strong></div></div>
 <form method="post"><input type="hidden" name="csrf_token" value="<?=h(csrf_token())?>"><input type="hidden" name="checkout" value="1"><div class="admin-form-grid"><div class="admin-field"><label>Customer</label><input name="customer_name" value="Walk-in Customer" required></div><div class="admin-field"><label>Phone</label><input name="phone" value="0000000000"></div><div class="admin-field"><label>Email</label><input type="email" name="email" value="walkin@local"></div><div class="admin-field"><label>Address</label><input name="address" value="Store counter"></div><div class="admin-field"><label>Discount (%)</label><input id="discount" type="number" name="discount_percent" min="0" max="100" step=".01" value="0"></div><div class="admin-field"><label>Payment</label><select name="payment_method"><option value="cash">Cash Payment</option><option value="upi_qr">UPI Payment</option></select></div></div><div class="billing-summary"><div class="billing-summary-line"><span>Discount</span><strong id="discountValue">- ₹0.00</strong></div><div class="billing-total"><span>Total Payable</span><strong id="grandTotal">₹<?=number_format($subtotal,2)?></strong></div></div><div class="payment-grid"><button type="submit" name="checkout" value="1" class="active">Checkout & Create Bill</button><a class="admin-btn" href="billing.php?clear=1">Clear</a></div></form><?php else:?><div class="admin-empty">Your bill is empty.<br>Add products from the left.</div><?php endif;?></div></section></div>
-<script>const bs=document.getElementById('billSearch');bs?.addEventListener('input',()=>{const q=bs.value.toLowerCase();document.querySelectorAll('.billing-row').forEach(r=>r.style.display=r.dataset.name.includes(q)?'':'none')});document.querySelectorAll('.billing-row form').forEach(form=>{const variantSelect=form.querySelector('.variant-select');const saleMode=form.querySelector('.sale-mode');const saleValue=form.querySelector('.sale-value');if(!saleMode||!saleValue)return;function syncVariantState(){const usingVariant=variantSelect && variantSelect.value !== '';if(usingVariant){saleMode.disabled=true;saleValue.step='1';saleValue.value='1';saleValue.title='Number of packs';}else{saleMode.disabled=false;saleValue.step='0.01';saleValue.title='';}}variantSelect?.addEventListener('change',syncVariantState);syncVariantState();});const d=document.getElementById('discount'),dv=document.getElementById('discountValue'),gt=document.getElementById('grandTotal'),sub=<?=json_encode($subtotal)?>;function calc(){const p=Math.min(100,Math.max(0,parseFloat(d?.value||0)));const x=sub*p/100;dv.textContent='- ₹'+x.toFixed(2);gt.textContent='₹'+(sub-x).toFixed(2)}d?.addEventListener('input',calc);</script>
+<script>
+const bs=document.getElementById('billSearch');
+const categoryFilter=document.getElementById('billCategory');
+const billingRows=Array.from(document.querySelectorAll('.billing-row'));
+const noProducts=document.getElementById('billingNoProducts');
+function filterBillingProducts(){
+    const query=(bs?.value||'').trim().toLowerCase();
+    const category=categoryFilter?.value||'';
+    let visibleCount=0;
+    billingRows.forEach(row=>{
+        const matchesName=(row.dataset.name||'').includes(query);
+        const matchesCategory=!category||row.dataset.category===category;
+        row.hidden=!(matchesName&&matchesCategory);
+        if(!row.hidden) visibleCount++;
+    });
+    noProducts.hidden=visibleCount>0;
+}
+bs?.addEventListener('input',filterBillingProducts);
+categoryFilter?.addEventListener('change',filterBillingProducts);
+document.querySelectorAll('.billing-row form').forEach(form=>{
+    const variantSelect=form.querySelector('.variant-select');
+    const saleMode=form.querySelector('.sale-mode');
+    const saleValue=form.querySelector('.sale-value');
+    if(!saleMode||!saleValue)return;
+    function syncVariantState(){
+        const usingVariant=variantSelect&&variantSelect.value!=='';
+        if(usingVariant){saleMode.disabled=true;saleValue.step='1';saleValue.value='1';saleValue.title='Number of packs';}
+        else{saleMode.disabled=false;saleValue.step='0.01';saleValue.title='';}
+    }
+    variantSelect?.addEventListener('change',syncVariantState);
+    syncVariantState();
+});
+const d=document.getElementById('discount'),dv=document.getElementById('discountValue'),gt=document.getElementById('grandTotal'),sub=<?=json_encode($subtotal)?>;
+function calc(){
+    const p=Math.min(100,Math.max(0,parseFloat(d?.value||0)));
+    const x=sub*p/100;
+    dv.textContent='- ₹'+x.toFixed(2);
+    gt.textContent='₹'+(sub-x).toFixed(2);
+}
+d?.addEventListener('input',calc);
+</script>
 <?php include __DIR__.'/includes/admin_footer.php';
