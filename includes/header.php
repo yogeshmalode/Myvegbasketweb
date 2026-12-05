@@ -141,7 +141,7 @@ if (!empty($is_homepage)) {
         <button type="button" class="header-action-button" id="loginMenuBtn" aria-expanded="false" aria-controls="loginDropdown">
           <?= $__cust ? 'Hi, ' . h(explode(' ', trim($__cust['name'] ?? 'Account'))[0]) : 'Login' ?><span aria-hidden="true">⌄</span>
         </button>
-        <div class="header-dropdown account-dropdown" id="loginDropdown" hidden>
+        <div class="header-dropdown" id="loginDropdown" hidden>
           <?php if (!$__cust): ?>
             <div class="header-dropdown-intro"><strong>Welcome to MyVegBasket</strong><span>Fresh picks are just a few clicks away.</span></div>
             <a href="<?= BASE_URL ?>/login.php">Login to your account</a>
