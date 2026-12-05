@@ -856,8 +856,8 @@ a:has(.offers-ticker-track):hover .offers-ticker-track{
 .site-header .nav-link{font-size:clamp(.78rem,1.05vw,.92rem);line-height:1.2;white-space:nowrap}
 .footer-bottom{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:20px}
 .site-footer .footer-bottom small{margin-top:0}
-.footer-team-portal{display:inline-flex;min-height:30px;padding:0 10px;align-items:center;justify-content:center;gap:6px;border:1px solid rgba(183,201,172,.28);border-radius:9px;color:#d9e7d2!important;font-size:.72rem;font-weight:700;text-decoration:none;transition:background .18s ease,border-color .18s ease,transform .18s ease}
-.footer-team-portal-icon{font-size:.9rem;line-height:1}
+.footer-team-portal{width:34px;height:34px;min-height:34px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(183,201,172,.28);border-radius:9px;color:#fff!important;text-decoration:none;transition:background .18s ease,border-color .18s ease,transform .18s ease}
+.footer-team-portal-icon{font-size:1rem;line-height:1;filter:grayscale(1) brightness(0) invert(1)}
 .footer-team-portal:hover{transform:translateY(-1px);border-color:rgba(183,201,172,.55);background:rgba(255,255,255,.08)}
 .footer-team-portal:focus-visible{outline:3px solid rgba(232,147,74,.45);outline-offset:2px}
 @media(min-width:761px) and (max-width:900px){
