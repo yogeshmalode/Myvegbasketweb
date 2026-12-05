@@ -11,6 +11,8 @@ if (is_customer_logged_in()) {
 }
 
 $search_q = trim($_GET['q'] ?? '');
+$__headerCartSubtotal = (float)cart_total();
+$__headerDeliveryCharge = get_delivery_charge($__headerCartSubtotal);
 
 $__meta_desc = $meta_description ?? SITE_DESCRIPTION;
 $__page_title_full = isset($page_title_full)
@@ -67,7 +69,12 @@ if (!empty($is_homepage)) {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/style.css?v=<?= filemtime(__DIR__ . '/../assets/css/style.css') ?>">
-<script>window.__VEGBASKET_BASE__ = "<?= BASE_URL ?>";</script>
+<script>
+  window.__VEGBASKET_BASE__ = "<?= BASE_URL ?>";
+  window.__VEGBASKET_CURRENCY__ = <?= json_encode(SITE_CURRENCY) ?>;
+  window.__VEGBASKET_DELIVERY_THRESHOLD__ = <?= json_encode((float)DELIVERY_FREE_THRESHOLD) ?>;
+  window.__VEGBASKET_DELIVERY_CHARGE__ = <?= json_encode((float)DELIVERY_CHARGE) ?>;
+</script>
 
 <?php if (!empty($is_homepage)): ?>
 <script type="application/ld+json">
@@ -113,7 +120,7 @@ if (!empty($is_homepage)) {
       </span>
       <span class="location-chevron" aria-hidden="true">⌄</span>
     </button>
-    <span class="location-helper">Delivery address confirmed at checkout</span>
+    <span class="quick-delivery-promise"><span aria-hidden="true">⚡</span><strong>Delivery in 10–15 mins</strong><small>Estimated, based on your area</small></span>
   </div>
   <div class="header-inner">
     <a href="<?= BASE_URL ?>/index.php" class="logo">
@@ -121,58 +128,50 @@ if (!empty($is_homepage)) {
       <span><?= h(SITE_NAME) ?></span>
     </a>
 
-    <form class="search-form" action="<?= BASE_URL ?>/index.php" method="get">
-      <input type="text" name="q" placeholder="Search tomato, onion, spinach..." value="<?= h($search_q) ?>">
+    <form class="search-form" action="<?= BASE_URL ?>/index.php" method="get" role="search" autocomplete="off">
+      <input type="search" name="q" placeholder="Search fruits, vegetables..." value="<?= h($search_q) ?>" aria-label="Search fruits and vegetables" aria-controls="searchSuggestions" aria-expanded="false">
       <button type="button" class="search-mic" id="searchMicBtn" aria-label="Search by voice" title="Search by voice">🎙</button>
       <button type="submit" aria-label="Search">⌕</button>
+      <div class="search-suggestions" id="searchSuggestions" hidden></div>
     </form>
 
     <div class="nav-actions">
-      <button type="button" id="installAppBtn" style="display:none; align-items:center; gap:6px; background:#E8934A; color:#1F2A17; border:none; padding:7px 14px; border-radius:999px; font-weight:700; font-size:0.85rem; cursor:pointer; font-family:inherit;">
-        ⬇ Install App
-      </button>
-      <a href="<?= BASE_URL ?>/index.php" class="nav-link">Shop</a>
-      <a href="<?= BASE_URL ?>/budget_basket.php" class="nav-link">💰 Budget Basket</a>
-      <a href="<?= BASE_URL ?>/offers.php" class="nav-link">🎉 Offers</a>
-      <a href="<?= BASE_URL ?>/track_order.php" class="nav-link">📍 Track Order</a>
-      <a href="<?= BASE_URL ?>/enquiry.php" class="nav-link">💬 Enquire Now</a>
-      <?php if (is_customer_logged_in()): $__cust = current_customer(); ?>
-        <div id="accountMenu" style="position:relative;">
-          <button type="button" id="accountMenuBtn" onclick="event.stopPropagation(); var d=document.getElementById('accountDropdown'); d.style.display = (d.style.display==='block') ? 'none' : 'block';" style="display:flex; align-items:center; gap:9px; background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.3); color:#fff; padding:6px 14px 6px 6px; border-radius:999px; font-family:inherit; font-weight:600; font-size:0.9rem; cursor:pointer;">
-            <span style="width:28px; height:28px; border-radius:50%; background:#E8934A; color:#1F2A17; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.85rem; flex-shrink:0;">
-              <?= h(strtoupper(mb_substr($__cust['name'] ?? '?', 0, 1))) ?>
-            </span>
-            <?= h(explode(' ', trim($__cust['name'] ?? 'Account'))[0]) ?>
-            <span style="font-size:0.7rem; opacity:0.8;">▾</span>
-          </button>
-          <div id="accountDropdown" onclick="event.stopPropagation();" style="display:none; position:absolute; top:calc(100% + 10px); right:0; background:#fff; color:#26301F; border-radius:12px; box-shadow:0 14px 34px rgba(31,77,54,0.25); min-width:220px; padding:8px; z-index:999;">
-            <div style="padding:10px 12px 12px; border-bottom:1px solid #E4E9DD; margin-bottom:6px;">
-              <div style="font-weight:700; color:#1F4D36; font-size:0.95rem;"><?= h($__cust['name'] ?? '') ?></div>
-              <div style="color:#5B6656; font-size:0.78rem; margin-top:2px; word-break:break-all;"><?= h($__cust['email'] ?? '') ?></div>
-            </div>
-            <a href="<?= BASE_URL ?>/my_account.php" onmouseover="this.style.background='#E8F0E2'" onmouseout="this.style.background='transparent'" style="display:flex; align-items:center; gap:9px; padding:10px 12px; border-radius:8px; color:#26301F; text-decoration:none; font-size:0.9rem; font-weight:600;">🧾 My Orders</a>
-            <a href="<?= BASE_URL ?>/logout.php" onmouseover="this.style.background='#FCE8E6'" onmouseout="this.style.background='transparent'" style="display:flex; align-items:center; gap:9px; padding:10px 12px; border-radius:8px; color:#D64545; text-decoration:none; font-size:0.9rem; font-weight:600;">🚪 Log out</a>
-          </div>
+      <?php $__cust = is_customer_logged_in() ? current_customer() : null; ?>
+      <div class="header-menu">
+        <button type="button" class="header-action-button" id="loginMenuBtn" aria-expanded="false" aria-controls="loginDropdown">
+          <?= $__cust ? 'Hi, ' . h(explode(' ', trim($__cust['name'] ?? 'Account'))[0]) : 'Login' ?><span aria-hidden="true">⌄</span>
+        </button>
+        <div class="header-dropdown account-dropdown" id="loginDropdown" hidden>
+          <?php if (!$__cust): ?>
+            <div class="header-dropdown-intro"><strong>Welcome to MyVegBasket</strong><span>Fresh picks are just a few clicks away.</span></div>
+            <a href="<?= BASE_URL ?>/login.php">Login to your account</a>
+            <a href="<?= BASE_URL ?>/register.php">New customer? <strong>Sign up</strong></a>
+            <a href="<?= BASE_URL ?>/my_account.php">My Profile &amp; Orders</a>
+            <span class="header-dropdown-unavailable">Wishlist <small>Coming soon</small></span>
+            <a href="<?= BASE_URL ?>/offers.php">Rewards &amp; offers</a>
+            <span class="header-dropdown-unavailable">Gift Cards <small>Coming soon</small></span>
+          <?php else: ?>
+            <div class="header-dropdown-intro"><strong><?= h($__cust['name'] ?? 'My account') ?></strong><span><?= h($__cust['email'] ?? '') ?></span></div>
+            <a href="<?= BASE_URL ?>/my_account.php">My Profile</a>
+            <a href="<?= BASE_URL ?>/my_account.php">Orders</a>
+            <span class="header-dropdown-unavailable">Wishlist <small>Coming soon</small></span>
+            <a href="<?= BASE_URL ?>/offers.php">Rewards &amp; offers</a>
+            <span class="header-dropdown-unavailable">Gift Cards <small>Coming soon</small></span>
+            <a class="header-dropdown-danger" href="<?= BASE_URL ?>/logout.php">Log out</a>
+          <?php endif; ?>
         </div>
-        <script>
-          // Inline on purpose so the account menu works even if assets/js/script.js
-          // hasn't been re-uploaded yet or is stuck in a browser/host cache.
-          document.addEventListener('click', function () {
-            var d = document.getElementById('accountDropdown');
-            if (d) d.style.display = 'none';
-          });
-          document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape') {
-              var d = document.getElementById('accountDropdown');
-              if (d) d.style.display = 'none';
-            }
-          });
-        </script>
-      <?php else: ?>
-        <a href="<?= BASE_URL ?>/login.php" class="nav-link">Login</a>
-      <?php endif; ?>
-      <button class="cart-btn" id="openCartBtn" type="button">
-        🧺 Cart
+      </div>
+      <div class="header-menu">
+        <button type="button" class="header-action-button" id="moreMenuBtn" aria-expanded="false" aria-controls="moreDropdown">More <span aria-hidden="true">⌄</span></button>
+        <div class="header-dropdown more-dropdown" id="moreDropdown" hidden>
+          <span class="header-dropdown-unavailable">Notification preferences <small>Coming soon</small></span>
+          <a href="<?= BASE_URL ?>/faq.php">24x7 Customer Care</a>
+          <a href="<?= BASE_URL ?>/enquiry.php">Advertise with us</a>
+          <button type="button" id="installAppBtn" class="header-dropdown-install">⬇ Download the app</button>
+        </div>
+      </div>
+      <button class="cart-btn" id="openCartBtn" type="button" aria-label="Open cart">
+        <span aria-hidden="true">🧺</span> Cart
         <span class="cart-count" id="cartCount"><?= cart_count() ?></span>
       </button>
       <button type="button" id="mobileMenuToggle" aria-label="Menu">☰</button>
@@ -318,18 +317,34 @@ if (!empty($is_homepage)) {
 <div class="cart-overlay" id="cartOverlay"></div>
 <aside class="cart-drawer" id="cartDrawer" aria-label="Shopping cart">
   <div class="cart-drawer-head">
-    <strong>Your Basket</strong>
+    <strong>Your basket</strong>
     <button class="cart-close" id="closeCartBtn" aria-label="Close cart">✕</button>
   </div>
   <div class="cart-drawer-body" id="cartDrawerBody">
     <p style="color:#5B6656;">Loading your basket...</p>
   </div>
   <div class="cart-drawer-foot">
-    <div class="cart-total-row">
-      <span>Total</span>
-      <span id="cartDrawerTotal"><?= SITE_CURRENCY ?>0</span>
+    <div class="cart-delivery-summary">
+      <span class="cart-delivery-icon" aria-hidden="true">⌖</span>
+      <span><small>Delivery area · confirm address at checkout</small><strong id="cartDeliveryArea">Choose your area</strong></span>
+      <button type="button" id="cartEditAreaBtn">Edit</button>
     </div>
-    <a href="<?= BASE_URL ?>/checkout.php" class="btn btn-primary btn-block">Proceed to Checkout</a>
+    <div class="cart-bill-summary">
+      <div class="cart-total-row">
+        <span>Subtotal</span>
+        <span id="cartDrawerTotal"><?= SITE_CURRENCY ?><?= number_format($__headerCartSubtotal, 2) ?></span>
+      </div>
+      <div class="cart-total-row cart-delivery-row">
+        <span>Delivery</span>
+        <span id="cartDrawerDelivery"><?= $__headerCartSubtotal > 0 ? ($__headerDeliveryCharge > 0 ? SITE_CURRENCY . number_format($__headerDeliveryCharge, 2) : 'FREE') : '—' ?></span>
+      </div>
+      <div class="cart-total-row cart-grand-row">
+        <span>Estimated total</span>
+        <strong id="cartDrawerGrandTotal"><?= SITE_CURRENCY ?><?= number_format($__headerCartSubtotal > 0 ? $__headerCartSubtotal + $__headerDeliveryCharge : 0, 2) ?></strong>
+      </div>
+    </div>
+    <p class="cart-payment-note">UPI QR at checkout<?= $__cust && in_array($__cust['customer_type'] ?? '', ['hotel', 'shop'], true) ? ' · business credit may be available' : '' ?></p>
+    <a href="<?= BASE_URL ?>/checkout.php" class="btn btn-primary btn-block">Continue to checkout <span aria-hidden="true">→</span></a>
   </div>
 </aside>
 

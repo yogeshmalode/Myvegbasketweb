@@ -8,7 +8,9 @@ $cart = $_SESSION['cart'] ?? [];
   <p style="color:#5B6656; text-align:center; padding:30px 0;">Your basket is empty.<br>Add some fresh vegetables! 🥬</p>
 <?php else: ?>
   <?php foreach ($cart as $item): ?>
-    <div class="cart-item" data-id="<?= h($item['key'] ?? $item['id']) ?>">
+    <div class="cart-item" data-id="<?= h($item['key'] ?? $item['id']) ?>"
+         data-product-id="<?= (int)$item['id'] ?>"
+         data-variant-id="<?= (int)($item['variant_id'] ?? 0) ?>">
       <span class="emoji"><?= veg_emoji($item['name']) ?></span>
       <div>
         <div class="cart-item-name"><?= h($item['name']) ?></div>

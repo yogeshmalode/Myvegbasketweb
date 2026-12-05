@@ -1,8 +1,8 @@
 <?php
 require_once __DIR__ . '/config.php';
 $is_homepage = true;
-$page_title_full = 'Fresh Vegetables Home Delivery in Hadapsar | MyVegBasket';
-$meta_description = 'Fresh vegetables home delivery in Hadapsar, Pune. Order ताज्या भाज्या online with MyVegBasket for farm-fresh produce, vegetables delivery near me, घरपोच भाजी आणि easy UPI payment.';
+$page_title_full = 'Fresh Fruits & Vegetables Home Delivery in Hadapsar | MyVegBasket';
+$meta_description = 'Fresh fruits and vegetables delivered in Hadapsar, Pune. Shop farm-fresh produce online with MyVegBasket for convenient home delivery and easy UPI payment.';
 
 $search_q = trim($_GET['q'] ?? '');
 $category = trim($_GET['category'] ?? '');
@@ -78,6 +78,42 @@ foreach ($aisleRows as $aisleRow) {
     ];
 }
 
+$fruitCategory = null;
+$vegetableCategory = null;
+$fruitProduct = null;
+$vegetableProduct = null;
+$vegetableFallback = null;
+foreach ($aisleCategories as $aisle) {
+    $aisleName = strtolower($aisle['name']);
+    if (in_array($aisleName, ['fruit', 'fruits', 'fresh fruits'], true)) {
+        $fruitCategory = $aisle;
+    }
+    if ($fruitCategory === null && strpos($aisleName, 'fruit') !== false) {
+        $fruitCategory = $aisle;
+    }
+    if (in_array($aisleName, ['vegetable', 'vegetables', 'fresh vegetables'], true)) {
+        $vegetableCategory = $aisle;
+    }
+    if ($vegetableCategory === null && (
+        strpos($aisleName, 'vegetable') !== false
+        || strpos($aisleName, 'leafy') !== false
+        || strpos($aisleName, 'root') !== false
+    )) $vegetableCategory = $aisle;
+}
+foreach ($vegetables as $vegRow) {
+    $productCategory = strtolower((string)$vegRow['category']);
+    if ($fruitProduct === null && strpos($productCategory, 'fruit') !== false) {
+        $fruitProduct = $vegRow;
+    }
+    if ($vegetableFallback === null && strpos($productCategory, 'fruit') === false) {
+        $vegetableFallback = $vegRow;
+    }
+    if ($vegetableProduct === null && preg_match('/vegetable|leafy|root|greens?/', $productCategory)) {
+        $vegetableProduct = $vegRow;
+    }
+}
+$vegetableProduct = $vegetableProduct ?? $vegetableFallback ?? ($vegetables[0] ?? null);
+
 $variantsByVeg = get_variants_by_vegetable($pdo, array_column($vegetables, 'id'));
 $activeOffers = get_active_offers($pdo);
 
@@ -130,12 +166,15 @@ $renderProductCard = static function (array $veg, bool $compact = false, bool $e
     $onSale = !$variants
         && !in_array(current_customer_type(), ['hotel', 'shop'], true)
         && get_effective_price($veg) < (float)$veg['price'];
+    $salePercent = $onSale
+        ? max(1, (int)round((1 - get_effective_price($veg) / (float)$veg['price']) * 100))
+        : 0;
     ob_start();
     ?>
-    <article <?= !$compact ? 'id="product-' . (int)$veg['id'] . '"' : '' ?> class="veg-card quick-product-card<?= $compact ? ' sponsored-product-card' : '' ?>" data-id="<?= (int)$veg['id'] ?>">
+    <article <?= !$compact ? 'id="product-' . (int)$veg['id'] . '"' : '' ?> class="veg-card quick-product-card<?= $compact ? ' sponsored-product-card' : '' ?>" data-id="<?= (int)$veg['id'] ?>" data-product-id="<?= (int)$veg['id'] ?>" data-category="<?= h(strtolower((string)$veg['category'])) ?>">
       <div class="quick-product-image relative w-full aspect-square bg-gray-100 rounded-xl overflow-hidden">
         <?= veg_thumb_html($veg, true, $eagerImage ? 'eager' : 'lazy', $prioritizeImage ? 'high' : 'auto') ?>
-        <?php if ($compact): ?><span class="product-promo-badge">Offer</span><?php endif; ?>
+        <?php if ($onSale): ?><span class="product-card-discount"><?= $salePercent ?>% OFF</span><?php elseif ($compact): ?><span class="product-promo-badge">Offer</span><?php endif; ?>
       </div>
       <div class="quick-product-copy">
         <h3><?= h($veg['name']) ?><?php if (!empty($veg['name_mr'])): ?> <span>/ <?= h($veg['name_mr']) ?></span><?php endif; ?></h3>
@@ -161,9 +200,7 @@ $renderProductCard = static function (array $veg, bool $compact = false, bool $e
           <span class="amount"><?= SITE_CURRENCY ?><?= number_format($onSale ? get_effective_price($veg) : $cartPrice, 2) ?></span>
           <span class="unit"><?= $variants ? 'per pack' : 'per ' . h($veg['unit']) ?></span>
         </div>
-        <?php if ($onSale): ?>
-          <span class="product-sale-badge"><?= (int)round((1 - get_effective_price($veg) / (float)$veg['price']) * 100) ?>% off</span>
-        <?php elseif (in_array(current_customer_type(), ['hotel', 'shop'], true)): ?>
+        <?php if (!$onSale && in_array(current_customer_type(), ['hotel', 'shop'], true)): ?>
           <span class="wholesale-badge">Wholesale</span>
         <?php endif; ?>
       </div>
@@ -248,8 +285,47 @@ $showStorefrontPromotions = $category === '' || $category === 'All';
 ?>
 
 <main class="quick-storefront">
-  <h1 class="visually-hidden">Fresh Vegetables Home Delivery in Hadapsar</h1>
+  <h1 class="visually-hidden">Fresh Fruits and Vegetables Home Delivery in Hadapsar</h1>
   <?php if ($showStorefrontPromotions): ?>
+  <section class="quick-discovery container" aria-label="Fresh produce categories and offers">
+    <div class="quick-promo-banner">
+      <div class="quick-promo-copy">
+        <span class="quick-promo-kicker">FRESHNESS, RIGHT ON TIME</span>
+        <h2>Fresh produce<br><span>starting at ₹9</span></h2>
+        <p>Picked for your kitchen. Delivered to your doorstep.</p>
+        <a href="#shop" class="quick-promo-cta">Shop fresh picks <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="quick-promo-perks" aria-label="Delivery benefits">
+        <span class="quick-promo-sticker" aria-hidden="true">🥬</span>
+        <div><strong>Free delivery over ₹99</strong><small>Our current free-delivery threshold</small></div>
+      </div>
+    </div>
+
+    <div class="quick-category-cards" aria-label="Shop main categories">
+      <a class="quick-category-card quick-category-fruit" href="<?= $fruitCategory ? BASE_URL . '/index.php?category=' . urlencode($fruitCategory['name']) . '#shop' : '#shop' ?>">
+        <span class="quick-category-copy"><small>FRESH EVERY DAY</small><strong>Fresh Fruits</strong><span>Juicy picks for every moment <b aria-hidden="true">→</b></span></span>
+        <span class="quick-category-art" aria-hidden="true">
+          <?php if ($fruitProduct): ?><?= veg_thumb_html($fruitProduct, false, 'eager') ?><?php else: ?>🍊<?php endif; ?>
+        </span>
+      </a>
+      <a class="quick-category-card quick-category-vegetable" href="<?= $vegetableCategory ? BASE_URL . '/index.php?category=' . urlencode($vegetableCategory['name']) . '#shop' : '#shop' ?>">
+        <span class="quick-category-copy"><small>FARM-FRESH FAVOURITES</small><strong>Fresh Vegetables</strong><span>Goodness for your daily meals <b aria-hidden="true">→</b></span></span>
+        <span class="quick-category-art" aria-hidden="true">
+          <?php if ($vegetableProduct): ?><?= veg_thumb_html($vegetableProduct, false, 'eager') ?><?php else: ?>🥦<?php endif; ?>
+        </span>
+      </a>
+    </div>
+
+    <nav class="quick-subcategory-pills" aria-label="Browse produce collections">
+      <span class="quick-subcategory-heading">Browse by need</span>
+      <button type="button" class="quick-filter-pill" data-product-filter="leafy" aria-pressed="false">Leafy Greens <span>पालेभाज्या</span></button>
+      <button type="button" class="quick-filter-pill" data-product-filter="daily" aria-pressed="false">Daily Essentials <span>रोजच्या भाज्या</span></button>
+      <button type="button" class="quick-filter-pill" data-product-filter="seasonal" aria-pressed="false">Seasonal Fruits <span>हंगामी फळे</span></button>
+      <button type="button" class="quick-filter-pill" data-product-filter="cut" aria-pressed="false">Cut &amp; Peeled Veggies <span>कापलेल्या भाज्या</span></button>
+      <button type="button" class="quick-filter-clear" data-product-filter="all" aria-pressed="true">View all</button>
+    </nav>
+  </section>
+
   <section class="promo-hero" aria-label="Store promotions">
     <div class="container">
       <div class="promo-slider" id="promoSlider" aria-roledescription="carousel">
@@ -465,37 +541,5 @@ $showStorefrontPromotions = $category === '' || $category === 'All';
     </form>
   </div>
 </div>
-
-<?php if (!is_customer_logged_in()): ?>
-<!-- Login prompt popup (guests only, shown once per browser session) -->
-<div id="loginPromptOverlay" style="display:none; position:fixed; inset:0; background:rgba(20,30,20,0.55); z-index:999; align-items:center; justify-content:center;">
-  <div style="background:#fff; border-radius:18px; padding:28px 26px; max-width:360px; width:90%; box-shadow:0 20px 50px rgba(0,0,0,0.3); text-align:center; position:relative;">
-    <button type="button" id="loginPromptClose" aria-label="Close" style="position:absolute; top:12px; right:14px; background:none; border:none; font-size:1.3rem; color:#5B6656; cursor:pointer; line-height:1;">&times;</button>
-    <div style="font-size:2.2rem; margin-bottom:8px;">🥕</div>
-    <h3 style="margin:0 0 10px;">Welcome to <?= h(SITE_NAME) ?>!</h3>
-    <p style="color:#5B6656; margin:0 0 20px;">Log in to save your addresses, track orders live, and reorder your basket in one tap.</p>
-    <a href="<?= BASE_URL ?>/login_email_otp.php" class="btn btn-primary btn-block" style="margin-bottom:10px;">📧 Login with an email code</a>
-    <a href="<?= BASE_URL ?>/login.php" class="btn" style="background:#fff; border:1px solid #E4E9DD; width:100%; box-sizing:border-box;">Login with password</a>
-    <p style="margin-top:16px;">
-      <a href="#" id="continueGuestLink" style="color:#5B6656; font-size:0.85rem; text-decoration:underline;">Continue browsing as guest</a>
-    </p>
-  </div>
-</div>
-<script>
-  (function () {
-    const overlay = document.getElementById('loginPromptOverlay');
-    if (!overlay) return;
-    const close = () => overlay.style.display = 'none';
-    document.getElementById('loginPromptClose')?.addEventListener('click', close);
-    document.getElementById('continueGuestLink')?.addEventListener('click', (e) => { e.preventDefault(); close(); });
-    overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
-
-    if (!sessionStorage.getItem('loginPromptSeen')) {
-      overlay.style.display = 'flex';
-      sessionStorage.setItem('loginPromptSeen', '1');
-    }
-  })();
-</script>
-<?php endif; ?>
 
 <?php include __DIR__ . '/includes/footer.php'; ?>

@@ -33,7 +33,24 @@ function showToast(message, duration = 2200) {
 
 function updateCartBadges(count, total) {
   document.querySelectorAll('#cartCount').forEach(el => el.textContent = count);
-  document.querySelectorAll('#cartDrawerTotal').forEach(el => el.textContent = '₹' + total);
+  const currency = window.__VEGBASKET_CURRENCY__ || '₹';
+  document.querySelectorAll('#cartDrawerTotal').forEach(el => el.textContent = currency + total);
+  const subtotal = Number(String(total).replace(/,/g, ''));
+  if (!Number.isFinite(subtotal)) return;
+  const deliveryElement = document.getElementById('cartDrawerDelivery');
+  const grandTotalElement = document.getElementById('cartDrawerGrandTotal');
+  if (subtotal <= 0) {
+    if (deliveryElement) deliveryElement.textContent = '—';
+    if (grandTotalElement) grandTotalElement.textContent = currency + '0.00';
+    return;
+  }
+  const delivery = subtotal >= Number(window.__VEGBASKET_DELIVERY_THRESHOLD__)
+    ? 0
+    : Number(window.__VEGBASKET_DELIVERY_CHARGE__);
+  if (deliveryElement) deliveryElement.textContent = delivery > 0
+    ? currency + delivery.toFixed(2)
+    : 'FREE';
+  if (grandTotalElement) grandTotalElement.textContent = currency + (subtotal + delivery).toFixed(2);
 }
 
 const categoryNavigationStorageKey = 'myvegbasket_category_navigation';
@@ -110,12 +127,112 @@ if (window.location.hash.startsWith('#product-')) {
 }
 
 function refreshCartDrawer() {
-  fetch(apiUrl('/ajax/get_cart.php'))
+  return fetch(apiUrl('/ajax/get_cart.php'))
     .then(r => r.text())
     .then(html => {
       const body = document.getElementById('cartDrawerBody');
-      if (body) body.innerHTML = html;
+      if (body) {
+        body.innerHTML = html;
+        syncProductCardQuantities();
+      }
+      return html;
+    })
+    .catch(error => {
+      console.error('Could not refresh the basket.', error);
+      showToast('Your basket could not be refreshed. Please try again.');
+      return null;
     });
+}
+
+function getProductCartKey(card) {
+  const productId = card.dataset.productId;
+  const variantId = card.querySelector('.variant-select')?.value;
+  return variantId ? `${productId}-${variantId}` : productId;
+}
+
+function setProductCardQuantity(card, quantity) {
+  const footer = card.querySelector('.veg-footer');
+  if (!footer) return;
+
+  const qtyBox = footer.querySelector('.qty-box');
+  const addButton = footer.querySelector('.add-btn');
+  let stepper = footer.querySelector('.product-quantity-stepper');
+  if (quantity > 0 && !stepper) {
+    stepper = document.createElement('div');
+    stepper.className = 'product-quantity-stepper';
+    const minus = document.createElement('button');
+    minus.type = 'button';
+    minus.dataset.quantityChange = '-1';
+    minus.setAttribute('aria-label', 'Decrease quantity');
+    minus.textContent = '−';
+    const output = document.createElement('output');
+    const plus = document.createElement('button');
+    plus.type = 'button';
+    plus.dataset.quantityChange = '1';
+    plus.setAttribute('aria-label', 'Increase quantity');
+    plus.textContent = '+';
+    stepper.append(minus, output, plus);
+    footer.append(stepper);
+  }
+
+  if (stepper) {
+    stepper.hidden = quantity <= 0;
+    stepper.dataset.quantity = String(quantity);
+    stepper.dataset.cartKey = getProductCartKey(card);
+    const output = stepper.querySelector('output');
+    if (output) output.value = String(quantity);
+  }
+  if (qtyBox) qtyBox.hidden = quantity > 0;
+  if (addButton) addButton.hidden = quantity > 0;
+}
+
+function syncProductCardQuantities() {
+  const body = document.getElementById('cartDrawerBody');
+  if (!body) return;
+  const cartItems = Array.from(body.querySelectorAll('.cart-item'));
+
+  document.querySelectorAll('.quick-product-card[data-product-id]').forEach(card => {
+    const selectedVariantId = card.querySelector('.variant-select')?.value || '0';
+    const match = cartItems.find(item =>
+      item.dataset.productId === card.dataset.productId
+      && (item.dataset.variantId || '0') === selectedVariantId
+    );
+    setProductCardQuantity(card, match ? Number(match.querySelector('.cart-qty-input')?.value || 0) : 0);
+  });
+}
+
+async function changeProductCardQuantity(card, change) {
+  const stepper = card.querySelector('.product-quantity-stepper');
+  if (!stepper) return;
+  const currentQuantity = Number(stepper.dataset.quantity || 0);
+  const nextQuantity = Math.max(0, currentQuantity + change);
+  const productId = card.dataset.productId;
+  const variantId = card.querySelector('.variant-select')?.value || '';
+  const endpoint = change > 0 ? '/ajax/add_to_cart.php' : '/ajax/update_cart.php';
+  const body = change > 0
+    ? `id=${encodeURIComponent(productId)}&qty=1&variant_id=${encodeURIComponent(variantId)}`
+    : `id=${encodeURIComponent(stepper.dataset.cartKey)}&qty=${encodeURIComponent(nextQuantity)}`;
+
+  stepper.querySelectorAll('button').forEach(button => { button.disabled = true; });
+  try {
+    const response = await fetch(apiUrl(endpoint), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body
+    });
+    const data = await response.json();
+    if (!response.ok || !data.success) {
+      showToast(data.message || 'Could not update this item.');
+      return;
+    }
+    updateCartBadges(data.cart_count, data.cart_total);
+    await refreshCartDrawer();
+  } catch (error) {
+    console.error('Could not update basket quantity.', error);
+    showToast('Network error. Please try again.');
+  } finally {
+    stepper.querySelectorAll('button').forEach(button => { button.disabled = false; });
+  }
 }
 
 function openCart() {
@@ -131,6 +248,38 @@ function closeCart() {
 document.addEventListener('DOMContentLoaded', () => {
   restoreCategoryNavigationPosition();
   window.addEventListener('hashchange', showLinkedProduct);
+
+  document.querySelectorAll('.header-menu').forEach(menu => {
+    const button = menu.querySelector('.header-action-button');
+    const dropdown = menu.querySelector('.header-dropdown');
+    if (!button || !dropdown) return;
+    button.addEventListener('click', event => {
+      event.stopPropagation();
+      const shouldOpen = dropdown.hidden;
+      document.querySelectorAll('.header-dropdown').forEach(otherDropdown => {
+        otherDropdown.hidden = true;
+        otherDropdown.parentElement?.querySelector('.header-action-button')?.setAttribute('aria-expanded', 'false');
+      });
+      dropdown.hidden = !shouldOpen;
+      button.setAttribute('aria-expanded', String(shouldOpen));
+    });
+  });
+  document.addEventListener('click', event => {
+    if (event.target instanceof Element && event.target.closest('.header-menu')) return;
+    document.querySelectorAll('.header-dropdown').forEach(dropdown => {
+      dropdown.hidden = true;
+      dropdown.parentElement?.querySelector('.header-action-button')?.setAttribute('aria-expanded', 'false');
+    });
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    document.querySelectorAll('.header-dropdown:not([hidden])').forEach(dropdown => {
+      dropdown.hidden = true;
+      const button = dropdown.parentElement?.querySelector('.header-action-button');
+      button?.setAttribute('aria-expanded', 'false');
+      button?.focus();
+    });
+  });
 
   document.addEventListener('click', event => {
     const categoryLink = event.target instanceof Element
@@ -181,6 +330,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const locationValue = document.getElementById('deliveryLocationValue');
   const locationForm = document.getElementById('deliveryLocationForm');
   const locationButton = document.getElementById('deliveryLocationBtn');
+  const cartDeliveryArea = document.getElementById('cartDeliveryArea');
   const storedAreaKey = 'myvegbasket_delivery_area';
   let locationTrigger = null;
   const setLocationModalOpen = isOpen => {
@@ -201,12 +351,14 @@ document.addEventListener('DOMContentLoaded', () => {
   if (locationValue) {
     try {
       locationValue.textContent = localStorage.getItem(storedAreaKey) || 'Choose your area';
+      if (cartDeliveryArea) cartDeliveryArea.textContent = locationValue.textContent;
     } catch (error) {
       console.warn('Delivery area preference storage is unavailable.', error);
     }
   }
 
   locationButton?.addEventListener('click', () => setLocationModalOpen(true));
+  document.getElementById('cartEditAreaBtn')?.addEventListener('click', () => setLocationModalOpen(true));
   document.getElementById('deliveryLocationClose')?.addEventListener('click', () => setLocationModalOpen(false));
   locationModal?.addEventListener('click', event => {
     if (event.target === locationModal) setLocationModalOpen(false);
@@ -221,6 +373,7 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       localStorage.setItem(storedAreaKey, area);
       locationValue.textContent = area;
+      if (cartDeliveryArea) cartDeliveryArea.textContent = area;
       setLocationModalOpen(false);
     } catch (error) {
       console.error('Could not save the delivery area preference.', error);
@@ -230,6 +383,108 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const searchForm = document.querySelector('.search-form');
   const searchInput = searchForm?.querySelector('input[name="q"]');
+  const searchSuggestions = document.getElementById('searchSuggestions');
+  const closeSearchSuggestions = () => {
+    if (searchSuggestions) searchSuggestions.hidden = true;
+    searchInput?.setAttribute('aria-expanded', 'false');
+  };
+  const updateSearchSuggestions = () => {
+    if (!searchInput || !searchSuggestions) return;
+    const query = searchInput.value.trim().toLocaleLowerCase();
+    searchSuggestions.replaceChildren();
+    if (!query) {
+      closeSearchSuggestions();
+      return;
+    }
+
+    const matches = Array.from(document.querySelectorAll('.quick-product-card:not(.sponsored-product-card)'))
+      .filter(card => (card.querySelector('.quick-product-copy h3')?.textContent || '').toLocaleLowerCase().includes(query))
+      .slice(0, 6);
+
+    if (!matches.length) {
+      const empty = document.createElement('div');
+      empty.className = 'search-suggestion-empty';
+      empty.textContent = 'No matching produce here. Press Enter to search the full catalog.';
+      searchSuggestions.append(empty);
+    } else {
+      matches.forEach(card => {
+        const link = document.createElement('a');
+        link.className = 'search-suggestion';
+        link.href = apiUrl(`/index.php#product-${card.dataset.productId}`);
+        const productImage = card.querySelector('.quick-product-image img');
+        if (productImage) {
+          const image = document.createElement('img');
+          image.src = productImage.currentSrc || productImage.src;
+          image.alt = '';
+          image.loading = 'lazy';
+          link.append(image);
+        }
+        const copy = document.createElement('span');
+        copy.className = 'search-suggestion-copy';
+        const title = document.createElement('strong');
+        title.textContent = card.querySelector('.quick-product-copy h3')?.textContent.trim() || 'Fresh produce';
+        const meta = document.createElement('small');
+        const variant = card.querySelector('.variant-select')?.selectedOptions[0]?.dataset.label;
+        meta.textContent = variant || card.querySelector('.quick-product-price .unit')?.textContent.trim() || 'Fresh today';
+        copy.append(title, meta);
+        const price = document.createElement('span');
+        price.className = 'search-suggestion-price';
+        price.textContent = card.querySelector('.quick-product-price .amount')?.textContent.trim() || '';
+        link.append(copy, price);
+        searchSuggestions.append(link);
+      });
+    }
+    searchSuggestions.hidden = false;
+    searchInput.setAttribute('aria-expanded', 'true');
+  };
+  searchInput?.addEventListener('input', updateSearchSuggestions);
+  searchInput?.addEventListener('focus', updateSearchSuggestions);
+  searchInput?.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeSearchSuggestions();
+    if (event.key === 'ArrowDown' && searchSuggestions && !searchSuggestions.hidden) {
+      event.preventDefault();
+      searchSuggestions.querySelector('a')?.focus();
+    }
+  });
+  searchForm?.addEventListener('submit', closeSearchSuggestions);
+  document.addEventListener('click', event => {
+    if (event.target instanceof Element && !event.target.closest('.search-form')) closeSearchSuggestions();
+  });
+
+  const filterPatterns = {
+    leafy: /\b(leaf|leafy|greens?|spinach|palak|methi|fenugreek|amaranth|coriander|mint)\b/i,
+    daily: /\b(daily|essential|vegetable|veggie|onion|potato|tomato|carrot|cabbage|beans?)\b/i,
+    seasonal: /\b(seasonal|fruit|mango|apple|banana|orange|grape|papaya|guava)\b/i,
+    cut: /\b(cut|peeled|chopped|ready.to.cook|pre.cut)\b/i
+  };
+  const filterButtons = Array.from(document.querySelectorAll('.quick-filter-pill, .quick-filter-clear'));
+  filterButtons.forEach(button => {
+    button.addEventListener('click', () => {
+      const activeFilter = button.dataset.productFilter;
+      const productGrid = document.querySelector('.store-catalog-main .veg-grid');
+      if (!productGrid) return;
+      let emptyMessage = productGrid.querySelector('.quick-filter-empty');
+      if (!emptyMessage) {
+        emptyMessage = document.createElement('p');
+        emptyMessage.className = 'quick-filter-empty';
+        emptyMessage.textContent = 'No items in this collection are available in the current results.';
+        productGrid.append(emptyMessage);
+      }
+      let visibleCount = 0;
+      productGrid.querySelectorAll('.quick-product-card').forEach(card => {
+        const searchableText = `${card.dataset.category || ''} ${card.querySelector('.quick-product-copy h3')?.textContent || ''} ${card.querySelector('.veg-desc')?.textContent || ''}`;
+        const matches = activeFilter === 'all' || filterPatterns[activeFilter]?.test(searchableText);
+        card.hidden = !matches;
+        if (matches) visibleCount++;
+      });
+      emptyMessage.hidden = visibleCount > 0;
+      filterButtons.forEach(filterButton => {
+        const selected = filterButton === button;
+        filterButton.setAttribute('aria-pressed', String(selected));
+      });
+    });
+  });
+
   document.getElementById('searchMicBtn')?.addEventListener('click', () => {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition || !searchForm || !searchInput) {
@@ -409,6 +664,7 @@ document.addEventListener('DOMContentLoaded', () => {
         addButton.disabled = unavailable;
         addButton.textContent = unavailable ? 'Price unavailable' : 'ADD';
       }
+      syncProductCardQuantities();
     });
   });
 
@@ -420,6 +676,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const id = btn.dataset.id;
       const variantSelect = card.querySelector('.variant-select');
       const variantId = variantSelect ? variantSelect.value : '';
+      const previousQuantity = Number(card.querySelector('.product-quantity-stepper')?.dataset.quantity || 0);
+      const requestedQuantity = Math.max(1, parseInt(card.querySelector('.qty-input')?.value || '1', 10) || 1);
 
       btn.disabled = true;
       btn.textContent = 'Adding...';
@@ -435,6 +693,8 @@ document.addEventListener('DOMContentLoaded', () => {
           btn.textContent = 'ADD';
           if (data.success) {
             updateCartBadges(data.cart_count, data.cart_total);
+            setProductCardQuantity(card, previousQuantity + requestedQuantity);
+            refreshCartDrawer();
             showToast(data.message);
           } else {
             if (data.out_of_stock) {
@@ -449,6 +709,15 @@ document.addEventListener('DOMContentLoaded', () => {
           showToast('Network error, please try again.');
         });
     });
+  });
+
+  document.addEventListener('click', event => {
+    const quantityButton = event.target instanceof Element
+      ? event.target.closest('.product-quantity-stepper button[data-quantity-change]')
+      : null;
+    if (!quantityButton) return;
+    const card = quantityButton.closest('.quick-product-card');
+    if (card) changeProductCardQuantity(card, Number(quantityButton.dataset.quantityChange));
   });
 
   // Cart drawer: quantity change / remove (event delegation, since content is AJAX-loaded)
