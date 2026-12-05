@@ -49,9 +49,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title><?= h($loginContext['title'] ?? 'Admin / Staff Login') ?> | MyVegBasket</title>
-<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/style.css?v=<?= (int)filemtime(__DIR__ . '/../assets/css/style.css') ?>">
+<style>
+  .admin-login .btn-primary{background:var(--leaf-dark);color:#fff}
+  .admin-login .btn-primary:hover{background:#143A0C;color:#fff}
+</style>
 </head>
-<body style="display:flex; align-items:center; justify-content:center; min-height:100vh;">
+<body class="admin-login" style="display:flex; align-items:center; justify-content:center; min-height:100vh;">
 <div class="form-card" style="max-width:380px; width:100%;">
   <h2 style="margin-bottom:6px; display:flex; align-items:center; justify-content:center; gap:8px;"><img src="<?= BASE_URL ?>/assets/images/logo-icon.png" alt="" style="height:30px; width:auto;"> MyVegBasket <?= h($loginContext['title'] ?? 'Admin / Staff Login') ?></h2>
   <p style="color:#5B6656; margin-bottom:20px; font-size:0.9rem;">Use the username and password assigned to this account.</p>
