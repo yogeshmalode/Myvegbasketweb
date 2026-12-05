@@ -53,7 +53,7 @@ if (!empty($is_homepage)) {
 
 <!-- Installable app (Android/iOS "Add to Home Screen") -->
 <link rel="manifest" href="<?= BASE_URL ?>/manifest.json">
-<meta name="theme-color" content="#232F3E">
+<meta name="theme-color" content="#78B82F">
 <link rel="apple-touch-icon" href="<?= BASE_URL ?>/assets/images/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -181,7 +181,7 @@ if (!empty($is_homepage)) {
   <!-- Mobile menu panel: only ever visible on narrow screens (the toggle
        button itself is hidden on desktop), so this never affects desktop -->
   <div id="mobileMenuPanel" style="display:none; background:#232F3E; border-top:1px solid rgba(255,255,255,0.15); padding:8px 20px 16px;">
-    <button type="button" id="installAppBtnMobile" style="display:none; width:100%; align-items:center; gap:8px; background:#FF9900; color:#232F3E; border:none; padding:12px 4px; border-radius:8px; font-weight:700; font-size:0.95rem; cursor:pointer; font-family:inherit; margin-bottom:8px; text-align:left; justify-content:flex-start; padding-left:12px;">⬇ Install App</button>
+    <button type="button" id="installAppBtnMobile" style="display:none; width:100%; align-items:center; gap:8px; background:#78B82F; color:#232F3E; border:none; padding:12px 4px; border-radius:8px; font-weight:700; font-size:0.95rem; cursor:pointer; font-family:inherit; margin-bottom:8px; text-align:left; justify-content:flex-start; padding-left:12px;">⬇ Install App</button>
     <a href="<?= BASE_URL ?>/index.php" style="display:block; padding:12px 4px; color:#fff; text-decoration:none; font-weight:600; border-bottom:1px solid rgba(255,255,255,0.1);">🛒 Shop</a>
     <a href="<?= BASE_URL ?>/budget_basket.php" style="display:block; padding:12px 4px; color:#fff; text-decoration:none; font-weight:600; border-bottom:1px solid rgba(255,255,255,0.1);">💰 Build a budget basket</a>
     <a href="<?= BASE_URL ?>/offers.php" style="display:block; padding:12px 4px; color:#fff; text-decoration:none; font-weight:600; border-bottom:1px solid rgba(255,255,255,0.1);">🎉 Offers</a>
@@ -235,7 +235,7 @@ if (!empty($is_homepage)) {
   <div style="background:#fff; border-radius:18px; padding:26px 24px; max-width:320px; width:90%; box-shadow:0 20px 50px rgba(0,0,0,0.3); text-align:center;">
     <h3 style="margin:0 0 14px;">Install MyVegBasket</h3>
     <p id="installInstructionsText" style="color:#232F3E; margin:0 0 20px;">Tap the <strong>Share</strong> button <span style="font-size:1.1rem;">⬆️</span> in Safari's toolbar, then choose <strong>"Add to Home Screen."</strong></p>
-    <a href="#" id="iosInstallClose" style="color:#C97700; font-weight:700; text-decoration:none;">Got it</a>
+    <a href="#" id="iosInstallClose" style="color:#5D8F24; font-weight:700; text-decoration:none;">Got it</a>
   </div>
 </div>
 

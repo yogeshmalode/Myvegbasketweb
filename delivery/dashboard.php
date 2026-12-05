@@ -275,7 +275,7 @@ include __DIR__ . '/../includes/header.php';
   .order-progress-step { position: relative; display: grid; justify-items: center; gap: 6px; color: #99a39c; font-size: .62rem; font-weight: 700; text-align: center; }
   .order-progress-step:before { width: 100%; height: 4px; border-radius: 999px; background: #e8eeea; content: ""; }
   .order-progress-step.is-complete:before { background: #63ad70; }
-  .order-progress-step.is-current:before { background: linear-gradient(90deg, #3f8b52, #e8934a); }
+  .order-progress-step.is-current:before { background: linear-gradient(90deg, #3f8b52, #78b82f); }
   .order-progress-step.is-complete,.order-progress-step.is-current { color: #315d3b; }
   .order-card-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(100px, .7fr)); gap: 9px; margin: 0 0 12px; }
   .order-info-tile { min-width: 0; padding: 10px 11px; border: 1px solid #edf1ed; border-radius: 12px; background: #fafcfb; }
@@ -555,7 +555,7 @@ include __DIR__ . '/../includes/header.php';
 
           <p class="order-address"><span class="order-address-icon" aria-hidden="true">📍</span><span><?= nl2br(h($order['address'])) ?><?php if (!empty($order['delivery_area'])): ?><br><strong>Area:</strong> <?= h($order['delivery_area']) ?><?php endif; ?><?php if (!empty($order['delivery_pincode'])): ?> · <?= h($order['delivery_pincode']) ?><?php endif; ?></span></p>
           <?php if (!empty($order['customer_note'])): ?>
-            <p class="address-copy" style="padding:10px 12px;background:#fff8e6;border-radius:10px;color:#684e14;font-size:.8rem;"><strong>📝 Customer note:</strong><br><?= nl2br(h($order['customer_note'])) ?></p>
+            <p class="address-copy" style="padding:10px 12px;background:#FAFAF7;border-radius:10px;color:#232F3E;font-size:.8rem;"><strong>📝 Customer note:</strong><br><?= nl2br(h($order['customer_note'])) ?></p>
           <?php endif; ?>
 
           <?php if (in_array($order['order_status'], ['out_for_delivery', 'arriving_soon'], true)): ?>

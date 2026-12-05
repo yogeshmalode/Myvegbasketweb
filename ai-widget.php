@@ -15,7 +15,7 @@
     place-items: center;
     border: 0;
     border-radius: 50%;
-    background: linear-gradient(135deg, #FF9900, #E68A00);
+    background: linear-gradient(135deg, #78B82F, #639923);
     box-shadow: 0 8px 24px rgba(35, 47, 62, .22);
     color: #232F3E;
     cursor: pointer;
@@ -61,7 +61,7 @@
     align-items: center;
     justify-content: space-between;
     padding: 12px 16px;
-    background: linear-gradient(110deg, #FF9900, #E68A00);
+    background: linear-gradient(110deg, #78B82F, #639923);
     color: #232F3E;
   }
 
@@ -95,7 +95,7 @@
     gap: 12px;
     overflow-y: auto;
     padding: 16px 13px;
-    background: #F2F2F2;
+    background: #FAFAF7;
     overscroll-behavior: contain;
   }
 
@@ -133,7 +133,7 @@
     height: 7px;
     margin-left: 7px;
     border-radius: 50%;
-    background: #FF9900;
+    background: #78B82F;
     content: "";
     animation: basket-ai-pulse .8s ease-in-out infinite alternate;
   }
@@ -158,8 +158,8 @@
   }
 
   .basket-ai-input:focus {
-    border-color: #FF9900;
-    box-shadow: 0 0 0 3px rgba(255, 153, 0, .16);
+    border-color: #78B82F;
+    box-shadow: 0 0 0 3px rgba(120,184,47, .16);
   }
 
   .basket-ai-send {

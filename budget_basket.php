@@ -484,7 +484,7 @@ include __DIR__ . '/includes/header.php';
   .budget-summary-total{color:#1F4D36;font-size:1.15rem;font-weight:850;font-variant-numeric:tabular-nums}
   .budget-summary-meta{color:#697466;font-size:.8rem}
   .budget-progress{height:8px;overflow:hidden;margin-top:11px;border-radius:999px;background:#EAF0E6}
-  .budget-progress-fill{height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#57A765,#E2A550);transition:width .32s ease,background .2s ease}
+  .budget-progress-fill{height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#57A765,#78B82F);transition:width .32s ease,background .2s ease}
   .budget-progress-fill.is-over{background:#C94A3F}
   .budget-summary-actions{display:grid;gap:10px;margin-top:14px}
   .budget-summary-actions>.budget-custom-button,.budget-summary-actions>.budget-add-button{box-sizing:border-box;width:100%;min-width:0;white-space:normal;text-align:center;justify-content:center;line-height:1.25;overflow-wrap:anywhere}

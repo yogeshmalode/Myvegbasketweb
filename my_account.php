@@ -30,12 +30,12 @@ if ($orders) {
 $statusColors = [
     'pending'                => ['bg' => '#EDEDE6', 'fg' => '#5B6656'],
     'placed'                 => ['bg' => '#E3EDFB', 'fg' => '#1F4E8C'],
-    'processing'             => ['bg' => '#FFF1BF', 'fg' => '#8A6D00'],
+    'processing'             => ['bg' => '#EEF6E5', 'fg' => '#4E751F'],
     'ready_for_pickup'       => ['bg' => '#EFE6FF', 'fg' => '#5F38A5'],
     'assigning_rider'        => ['bg' => '#EDF3FF', 'fg' => '#355DA8'],
     'delivery_partner_assigned' => ['bg' => '#E8F5FF', 'fg' => '#0B6B93'],
-    'awaiting_verification'  => ['bg' => '#FFF1BF', 'fg' => '#8A6D00'],
-    'out_for_delivery'       => ['bg' => '#FFE1C2', 'fg' => '#B25B00'],
+    'awaiting_verification'  => ['bg' => '#EEF6E5', 'fg' => '#4E751F'],
+    'out_for_delivery'       => ['bg' => '#E5F0D8', 'fg' => '#4E751F'],
     'arriving_soon'          => ['bg' => '#FFE3EA', 'fg' => '#AD355B'],
     'delivered'              => ['bg' => '#DCEEDB', 'fg' => '#1F4D36'],
     'paid'                   => ['bg' => '#DCEEDB', 'fg' => '#1F4D36'],
@@ -89,7 +89,7 @@ include __DIR__ . '/includes/header.php';
       </div>
       <div style="background:#F6F8F1; border-radius:14px; padding:14px;">
         <div style="color:#5B6656; font-size:0.78rem; font-weight:600; text-transform:uppercase;">Outstanding balance</div>
-        <div style="font-size:1.3rem; font-weight:700; color:<?= $overLimit ? '#9A2E24' : '#B25B00' ?>;"><?= SITE_CURRENCY ?><?= number_format($b2bBalance, 2) ?></div>
+        <div style="font-size:1.3rem; font-weight:700; color:<?= $overLimit ? '#9A2E24' : '#5D8F24' ?>;"><?= SITE_CURRENCY ?><?= number_format($b2bBalance, 2) ?></div>
       </div>
       <div style="background:#F6F8F1; border-radius:14px; padding:14px;">
         <div style="color:#5B6656; font-size:0.78rem; font-weight:600; text-transform:uppercase;">Available credit</div>
@@ -101,7 +101,7 @@ include __DIR__ . '/includes/header.php';
       </div>
     </div>
     <?php if ($pendingOrdersCount > 0): ?>
-      <p style="margin:16px 0 0; background:#FFF1BF; color:#8A6D00; padding:10px 14px; border-radius:10px; font-weight:600;">
+      <p style="margin:16px 0 0; background:#EEF6E5; color:#4E751F; padding:10px 14px; border-radius:10px; font-weight:600;">
         ⏳ You have <?= $pendingOrdersCount ?> order<?= $pendingOrdersCount > 1 ? 's' : '' ?> billed on credit awaiting payment.
       </p>
     <?php endif; ?>

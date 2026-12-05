@@ -185,7 +185,7 @@ include __DIR__ . '/includes/admin_header.php';
   .transfer-item-row select,.transfer-item-row input[type=number]{width:100%;height:42px}
   .transfer-item-stock{min-height:42px;display:flex;align-items:center;padding:8px 11px;border-radius:8px;background:#f0f7f2;color:#385247;font-size:12px;line-height:1.5}
   .transfer-item-row.is-invalid .transfer-item-stock{background:#fff2ef;color:#9a362c}
-  .transfer-shared-confirm{grid-column:1/-1;margin:0;padding:9px 11px;border-radius:8px;background:#fff8ee;color:#5e4a32;font-size:12px}
+  .transfer-shared-confirm{grid-column:1/-1;margin:0;padding:9px 11px;border-radius:8px;background:#FAFAF7;color:#232F3E;font-size:12px}
   .transfer-shared-confirm label{display:flex;align-items:flex-start;gap:8px}
   .transfer-shared-confirm input{margin-top:2px}
   .transfer-remove{height:42px;min-width:42px;border:1px solid #f0d7d2;border-radius:8px;background:#fff;color:#a33d32;font-size:18px;cursor:pointer}
@@ -201,8 +201,8 @@ include __DIR__ . '/includes/admin_header.php';
   .transfer-picker-option small{display:block;color:var(--admin-muted)}
   .transfer-picker-option.is-added{opacity:.55;background:#f2f5f2;cursor:not-allowed}
   .transfer-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px}
-  .transfer-summary{margin-top:14px;padding:12px 14px;border-left:3px solid #e8934a;border-radius:5px;background:#fff8ee;color:#5e4a32;font-size:13px;line-height:1.5}
-  .transfer-confirm{margin-top:14px;padding:12px 14px;border-left:3px solid #e8934a;border-radius:5px;background:#fff8ee;color:#5e4a32;font-size:13px;line-height:1.5}
+  .transfer-summary{margin-top:14px;padding:12px 14px;border-left:3px solid #78B82F;border-radius:5px;background:#FAFAF7;color:#232F3E;font-size:13px;line-height:1.5}
+  .transfer-confirm{margin-top:14px;padding:12px 14px;border-left:3px solid #78B82F;border-radius:5px;background:#FAFAF7;color:#232F3E;font-size:13px;line-height:1.5}
   .transfer-submit-row{display:flex;justify-content:flex-end;margin-top:16px}
   .transfer-submit-row .admin-btn{min-height:44px;padding:0 20px;font-size:14px}
   .transfer-submit-row .admin-btn:disabled{opacity:.5;cursor:not-allowed}
