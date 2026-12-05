@@ -2,25 +2,25 @@
   <div class="container footer-inner">
     <div>
       <img src="<?= BASE_URL ?>/assets/images/logo-horizontal-white.png" alt="MyVegBasket" style="height:34px; width:auto; margin-bottom:10px;">
-      <p style="color:#C5CBD3; max-width:320px;">Fresh vegetables sourced from local farms, delivered to your doorstep the same day.</p>
+      <p style="color:#F0FDF4; max-width:320px;">Fresh vegetables sourced from local farms, delivered to your doorstep the same day.</p>
     </div>
     <div>
       <h4 style="color:#fff; font-size:1rem;">Shop</h4>
-      <p><a href="<?= BASE_URL ?>/index.php" style="color:#C5CBD3;">All vegetables</a></p>
-      <p><a href="<?= BASE_URL ?>/cart.php" style="color:#C5CBD3;">My cart</a></p>
+      <p><a href="<?= BASE_URL ?>/index.php" style="color:#F0FDF4;">All vegetables</a></p>
+      <p><a href="<?= BASE_URL ?>/cart.php" style="color:#F0FDF4;">My cart</a></p>
     </div>
     <div>
       <h4 style="color:#fff; font-size:1rem;">Information</h4>
-      <p><a href="<?= BASE_URL ?>/about.php" style="color:#C5CBD3;">About Us</a></p>
-      <p><a href="<?= BASE_URL ?>/faq.php" style="color:#C5CBD3;">FAQ</a></p>
-      <p><a href="<?= BASE_URL ?>/privacy-policy.php" style="color:#C5CBD3;">Privacy Policy</a></p>
-      <p><a href="<?= BASE_URL ?>/terms.php" style="color:#C5CBD3;">Terms</a></p>
-      <p><a href="<?= BASE_URL ?>/refund-return-policy.php" style="color:#C5CBD3;">Refund &amp; Return</a></p>
+      <p><a href="<?= BASE_URL ?>/about.php" style="color:#F0FDF4;">About Us</a></p>
+      <p><a href="<?= BASE_URL ?>/faq.php" style="color:#F0FDF4;">FAQ</a></p>
+      <p><a href="<?= BASE_URL ?>/privacy-policy.php" style="color:#F0FDF4;">Privacy Policy</a></p>
+      <p><a href="<?= BASE_URL ?>/terms.php" style="color:#F0FDF4;">Terms</a></p>
+      <p><a href="<?= BASE_URL ?>/refund-return-policy.php" style="color:#F0FDF4;">Refund &amp; Return</a></p>
     </div>
     <div>
       <h4 style="color:#fff; font-size:1rem;">Contact</h4>
-      <p style="color:#C5CBD3;"><a href="mailto:myvegbasketcare@gmail.com" style="color:#C5CBD3;">myvegbasketcare@gmail.com</a></p>
-      <p style="color:#C5CBD3;"><a href="tel:+917972381861" style="color:#C5CBD3;">+91 79723 81861</a></p>
+      <p style="color:#F0FDF4;"><a href="mailto:myvegbasketcare@gmail.com" style="color:#F0FDF4;">myvegbasketcare@gmail.com</a></p>
+      <p style="color:#F0FDF4;"><a href="tel:+917972381861" style="color:#F0FDF4;">+91 79723 81861</a></p>
     </div>
   </div>
   <div class="footer-bottom">

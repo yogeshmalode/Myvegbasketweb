@@ -53,7 +53,7 @@ if (!empty($is_homepage)) {
 
 <!-- Installable app (Android/iOS "Add to Home Screen") -->
 <link rel="manifest" href="<?= BASE_URL ?>/manifest.json">
-<meta name="theme-color" content="#78B82F">
+<meta name="theme-color" content="#166534">
 <link rel="apple-touch-icon" href="<?= BASE_URL ?>/assets/images/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
