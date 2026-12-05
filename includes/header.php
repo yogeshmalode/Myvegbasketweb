@@ -124,7 +124,6 @@ if (!empty($is_homepage)) {
       <span aria-hidden="true">⚡</span>
       <span class="quick-delivery-copy">
         <strong>Freshness, delivered fast</strong>
-        <small>Choose a delivery time that suits you</small>
       </span>
     </span>
   </div>
