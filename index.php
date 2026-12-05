@@ -296,8 +296,7 @@ $showStorefrontPromotions = $category === '' || $category === 'All';
         <a href="#shop" class="quick-promo-cta">Shop fresh picks <span aria-hidden="true">→</span></a>
       </div>
       <div class="quick-promo-perks" aria-label="Delivery benefits">
-        <span class="quick-promo-sticker" aria-hidden="true">🥬</span>
-        <div><strong>Free delivery over ₹99</strong><small>Our current free-delivery threshold</small></div>
+        <img class="quick-promo-perks-image" src="<?= BASE_URL ?>/assets/images/free-delivery-over-99.png" alt="Free delivery over ₹99. Shop fresh, save more." width="1152" height="768" loading="lazy" decoding="async">
       </div>
     </div>
 

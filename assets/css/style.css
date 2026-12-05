@@ -1264,11 +1264,8 @@ a:has(.offers-ticker-track):hover .offers-ticker-track{
 .quick-promo-copy p{margin:0;color:#62788a;font-size:.86rem}
 .quick-promo-cta{min-height:39px;margin-top:3px;padding:0 14px;display:inline-flex;align-items:center;gap:12px;border-radius:9px;background:var(--quick-forest);color:#fff;font-size:.79rem;font-weight:800}
 .quick-promo-cta:hover{background:var(--quick-pine)}
-.quick-promo-perks{position:relative;z-index:1;max-width:265px;padding:14px 17px;display:flex;align-items:center;gap:11px;border:1px solid rgba(207,172,40,.35);border-radius:16px;background:rgba(255,255,255,.82);box-shadow:0 12px 25px rgba(71,83,56,.08)}
-.quick-promo-sticker{width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;border-radius:13px;background:#EEF6E5;font-size:1.55rem}
-.quick-promo-perks>div{display:grid;gap:3px}
-.quick-promo-perks strong{color:#38492f;font-size:.83rem}
-.quick-promo-perks small{color:#77816c;font-size:.67rem;line-height:1.35}
+.quick-promo-perks{position:relative;z-index:1;width:clamp(240px,32vw,390px);max-width:38%;flex:0 1 390px;overflow:hidden;padding:0;border:1px solid rgba(207,172,40,.35);border-radius:16px;background:#fff;box-shadow:0 12px 25px rgba(71,83,56,.08)}
+.quick-promo-perks-image{width:100%;height:auto;aspect-ratio:3/2;display:block;object-fit:cover}
 .quick-category-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .quick-category-card{min-height:156px;overflow:hidden;padding:19px 21px;display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #e4ebdf;border-radius:19px;background:linear-gradient(120deg,#f3f9e9,#fff);transition:transform .2s ease,box-shadow .2s ease}
 .quick-category-card:hover{transform:translateY(-3px);box-shadow:0 13px 28px rgba(39,70,44,.1)}
@@ -1315,8 +1312,7 @@ a:has(.offers-ticker-track):hover .offers-ticker-track{
   .cart-btn{min-height:37px;padding:0 9px;font-size:.74rem}
   .quick-discovery{gap:13px}
   .quick-promo-banner{min-height:190px;padding:20px;border-radius:19px}
-  .quick-promo-perks{max-width:205px;padding:10px}
-  .quick-promo-sticker{width:38px;height:38px;flex-basis:38px;font-size:1.3rem}
+  .quick-promo-perks{max-width:38%;border-radius:14px}
   .quick-category-card{min-height:130px;padding:15px;border-radius:16px}
   .quick-category-art{width:88px;height:88px;flex-basis:88px;font-size:2.8rem}
   .quick-category-copy>span{font-size:.66rem}
@@ -1328,15 +1324,12 @@ a:has(.offers-ticker-track):hover .offers-ticker-track{
   .site-header .location-value{max-width:110px}
   .quick-delivery-promise{padding:5px 7px}
   .quick-delivery-promise strong{font-size:.67rem}
-  .quick-promo-banner{min-height:0;align-items:flex-start;padding:18px 16px}
-  .quick-promo-copy{max-width:56%}
+  .quick-promo-banner{min-height:0;flex-direction:column;align-items:stretch;padding:18px 16px}
+  .quick-promo-copy{max-width:none}
   .quick-promo-copy h2{font-size:1.8rem}
   .quick-promo-copy p{font-size:.72rem;line-height:1.4}
   .quick-promo-cta{min-height:35px;padding:0 10px;font-size:.72rem}
-  .quick-promo-perks{max-width:145px;margin-top:12px;padding:8px;display:grid;justify-items:start;gap:6px;border-radius:12px}
-  .quick-promo-sticker{width:31px;height:31px;flex-basis:31px;font-size:1.1rem}
-  .quick-promo-perks strong{font-size:.7rem;line-height:1.25}
-  .quick-promo-perks small{font-size:.61rem}
+  .quick-promo-perks{width:100%;max-width:none;margin-top:4px;border-radius:12px}
   .quick-category-cards{gap:9px}
   .quick-category-card{min-height:123px;padding:12px 10px}
   .quick-category-copy{gap:4px}
@@ -1429,14 +1422,11 @@ a:has(.offers-ticker-track):hover .offers-ticker-track{
 .home-page .quick-promo-banner{border-color:#DDE9CC;background:linear-gradient(112deg,#F0FDF4 0%,#FFFFFF 55%,#D9ECC4 100%)}
 .home-page .quick-promo-kicker,
 .home-page .quick-promo-copy h2 span{color:#5D8F24}
-.home-page .quick-promo-copy h2,
-.home-page .quick-promo-perks strong{color:#232F3E}
-.home-page .quick-promo-copy p,
-.home-page .quick-promo-perks small{color:#66717F}
+.home-page .quick-promo-copy h2{color:#232F3E}
+.home-page .quick-promo-copy p{color:#66717F}
 .home-page .quick-promo-cta{background:#78B82F;color:#232F3E}
 .home-page .quick-promo-cta:hover{background:#639923;color:#232F3E}
 .home-page .quick-promo-perks{border-color:#DEEBCF;background:rgba(255,255,255,.9);box-shadow:0 12px 25px rgba(35,47,62,.08)}
-.home-page .quick-promo-sticker{background:#EEF6E5}
 .home-page .quick-category-card,
 .home-page .quick-category-vegetable{border-color:#E1E4E8;background:linear-gradient(120deg,#FAFAF7,#FFFFFF)}
 .home-page .quick-category-fruit{background:linear-gradient(120deg,#EEF6E5,#FFFFFF 72%,#FAFAF7)}
