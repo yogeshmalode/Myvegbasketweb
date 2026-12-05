@@ -1372,8 +1372,8 @@ a:has(.offers-ticker-track):hover .offers-ticker-track{
 .quick-delivery-promise{border-color:#DFEACF;background:#F4F8ED;color:#232F3E}
 .quick-delivery-promise small{border-color:#DDE9CC;color:#66717F}
 .home-page .quick-storefront{background:linear-gradient(180deg,#FAFAF7 0%,#FFFFFF 48%,#FAFAF7 100%)}
-.home-page .promo-slider{background:linear-gradient(118deg,#232F3E 0%,#2D3C50 68%,#3B4B5F 100%);box-shadow:0 24px 60px rgba(35,47,62,.18)}
-.home-page .promo-eyebrow{border-color:rgba(120,184,47,.48);background:rgba(120,184,47,.14);color:#A5D477}
+.home-page .promo-slider{background:radial-gradient(circle at 84% 12%,rgba(120,184,47,.2),transparent 24%),linear-gradient(118deg,#143A0C 0%,#166534 55%,#1E832A 100%);box-shadow:0 24px 60px rgba(20,66,42,.24)}
+.home-page .promo-eyebrow{border-color:rgba(240,253,244,.32);background:rgba(120,184,47,.18);color:#F0FDF4}
 .home-page .promo-cta{background:#78B82F;color:#232F3E}
 .home-page .promo-cta:hover{background:#639923;color:#232F3E}
 .home-page .promo-art>span{background:linear-gradient(145deg,#fff,#FAFAF7);box-shadow:0 22px 50px rgba(35,47,62,.16)}
@@ -1422,7 +1422,7 @@ a:has(.offers-ticker-track):hover .offers-ticker-track{
 .home-page .quick-product-card .add-btn:disabled{border-color:#D7DADF;background:#FAFAF7;color:#697482}
 .home-page .deal-ticker-shell{background:#FFFFFF}
 .home-page .deal-ticker-heading{background:linear-gradient(100deg,#FAFAF7,#F4F8ED)}
-.home-page .quick-promo-banner{border-color:#DDE9CC;background:linear-gradient(112deg,#FAFAF7 0%,#FFFFFF 55%,#D9ECC4 100%)}
+.home-page .quick-promo-banner{border-color:#DDE9CC;background:linear-gradient(112deg,#F0FDF4 0%,#FFFFFF 55%,#D9ECC4 100%)}
 .home-page .quick-promo-kicker,
 .home-page .quick-promo-copy h2 span{color:#5D8F24}
 .home-page .quick-promo-copy h2,
