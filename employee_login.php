@@ -50,6 +50,8 @@ include __DIR__ . '/includes/header.php';
   .employee-login-card .icon { font-size:2rem; }
   .employee-login-card h2 { margin:0; color:#173b2e; font-size:1.2rem; }
   .employee-login-card p { flex:1; margin:0 0 8px; color:#5b6656; line-height:1.5; }
+  .employee-login-card .admin-login-button { background:#B8382E; color:#fff; }
+  .employee-login-card .admin-login-button:hover { background:#982C24; }
   .team-portal-pin-card { max-width:440px; margin:0 auto; }
 </style>
 
@@ -82,7 +84,7 @@ include __DIR__ . '/includes/header.php';
       <div class="icon" aria-hidden="true">⚙️</div>
       <h2>Admin</h2>
       <p>For administrators managing staff, riders, orders, and reports. Sign in with your admin username and password.</p>
-      <a class="btn btn-block" href="<?= BASE_URL ?>/admin/login.php?employee=admin">Admin Login</a>
+      <a class="btn btn-block admin-login-button" href="<?= BASE_URL ?>/admin/login.php?employee=admin">Admin Login</a>
     </section>
   </div>
   <?php else: ?>
