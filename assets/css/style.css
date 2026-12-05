@@ -600,7 +600,8 @@ a:has(.offers-ticker-track):hover .offers-ticker-track{
 #mobileMenuToggle{color:var(--quick-green)!important;border-color:var(--quick-border)!important;background:#fff!important}
 #mobileMenuPanel{background:#fff!important;border-top:1px solid var(--quick-border)!important}
 #mobileMenuPanel a{color:var(--quick-ink)!important;border-color:var(--quick-border)!important}
-.quick-storefront{display:grid;gap:28px;padding-bottom:44px;background:radial-gradient(ellipse at 8% 8%,rgba(120,184,47,.06),transparent 34%),radial-gradient(ellipse at 92% 26%,rgba(35,47,62,.035),transparent 32%),linear-gradient(180deg,#FFFFFF 0%,#FAFAF7 58%,#FFFFFF 100%)}
+.quick-storefront{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:28px;padding-bottom:44px;background:radial-gradient(ellipse at 8% 8%,rgba(120,184,47,.06),transparent 34%),radial-gradient(ellipse at 92% 26%,rgba(35,47,62,.035),transparent 32%),linear-gradient(180deg,#FFFFFF 0%,#FAFAF7 58%,#FFFFFF 100%)}
+.quick-storefront>*{min-width:0}
 .quick-storefront .container{width:min(100% - 40px,1160px);padding:0;margin-left:auto;margin-right:auto}
 .promo-hero{padding:22px 0 0}
 .promo-slider{position:relative;overflow:hidden;min-height:245px;border-radius:20px;background:linear-gradient(115deg,#FAFAF7 0%,#FFFFFF 58%,#EEF6E5 100%)}
@@ -1169,6 +1170,9 @@ a:has(.offers-ticker-track):hover .offers-ticker-track{
   .home-page .store-catalog-main .deal-section,
   .home-page .store-catalog-main .product-section{gap:14px}
   .home-page .quick-section-heading{align-items:center}
+  .home-page .product-heading{flex-wrap:wrap}
+  .home-page .product-heading>div:last-child{min-width:0;max-width:100%;justify-content:flex-start}
+  .home-page .product-heading .section-text-link{white-space:normal}
   .home-page .quick-section-heading h2{font-size:1.2rem}
   .home-page .section-text-link{padding:7px 10px;font-size:.68rem}
   .home-page .store-catalog-main .veg-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -1499,6 +1503,12 @@ a:has(.offers-ticker-track):hover .offers-ticker-track{
 .site-header #mobileMenuPanel a{color:#166534!important;border-color:#D7E8D2!important}
 @media(max-width:520px){
   .site-header .delivery-location-row{padding:6px 12px 0}
+}
+@media(max-width:360px){
+  .site-header .delivery-location-row{gap:4px;padding-right:6px;padding-left:6px}
+  .site-header .quick-delivery-promise{gap:3px;padding:4px 5px}
+  .site-header .quick-delivery-copy strong{font-size:.56rem}
+  .site-header .location-copy{min-width:0}
 }
 
 .btn-primary,
