@@ -1306,7 +1306,7 @@ a:has(.offers-ticker-track):hover .offers-ticker-track{
   .header-dropdown{position:fixed;top:114px;right:12px}
   .site-header .delivery-location-row{padding:6px 14px 0}
   .quick-delivery-promise{gap:5px;padding:5px 8px;font-size:.69rem}
-  .quick-delivery-promise small{display:block;font-size:.58rem;white-space:nowrap}
+  .quick-delivery-promise small{display:block;font-size:.58rem}
   .site-header .header-inner{grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:7px 14px 10px}
   .site-header .header-inner .logo{grid-column:1;grid-row:1}
   .site-header .header-inner .search-form{grid-column:1/-1;grid-row:2;height:43px}

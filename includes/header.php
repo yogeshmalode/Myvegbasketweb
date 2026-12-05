@@ -123,8 +123,8 @@ if (!empty($is_homepage)) {
     <span class="quick-delivery-promise">
       <span aria-hidden="true">⚡</span>
       <span class="quick-delivery-copy">
-        <strong>Delivery in 10–15 min</strong>
-        <small>Freshness delivered fast</small>
+        <strong>Freshness, delivered fast</strong>
+        <small>Choose a delivery time that suits you</small>
       </span>
     </span>
   </div>
