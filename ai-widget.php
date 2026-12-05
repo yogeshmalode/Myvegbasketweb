@@ -15,16 +15,16 @@
     place-items: center;
     border: 0;
     border-radius: 50%;
-    background: linear-gradient(135deg, #10b981, #047857);
-    box-shadow: 0 8px 24px rgba(4, 120, 87, .35);
-    color: #fff;
+    background: linear-gradient(135deg, #FF9900, #E68A00);
+    box-shadow: 0 8px 24px rgba(35, 47, 62, .22);
+    color: #232F3E;
     cursor: pointer;
     transition: transform .2s ease, box-shadow .2s ease;
   }
 
   .basket-ai-launcher:hover {
     transform: translateY(-2px);
-    box-shadow: 0 11px 28px rgba(4, 120, 87, .42);
+    box-shadow: 0 11px 28px rgba(35, 47, 62, .28);
   }
 
   .basket-ai-launcher svg {
@@ -43,7 +43,7 @@
     min-height: min(330px, calc(100dvh - 120px));
     flex-direction: column;
     overflow: hidden;
-    border: 1px solid #dce9e2;
+    border: 1px solid #E1E4E8;
     border-radius: 18px;
     background: #fff;
     box-shadow: 0 16px 48px rgba(15, 23, 42, .2);
@@ -61,8 +61,8 @@
     align-items: center;
     justify-content: space-between;
     padding: 12px 16px;
-    background: linear-gradient(110deg, #10b981, #047857);
-    color: #fff;
+    background: linear-gradient(110deg, #FF9900, #E68A00);
+    color: #232F3E;
   }
 
   .basket-ai-title {
@@ -72,7 +72,7 @@
 
   .basket-ai-subtitle {
     margin: 3px 0 0;
-    color: rgba(255, 255, 255, .86);
+    color: rgba(35, 47, 62, .78);
     font: 12px/1.3 system-ui, sans-serif;
   }
 
@@ -84,7 +84,7 @@
     border: 0;
     border-radius: 50%;
     background: rgba(255, 255, 255, .15);
-    color: #fff;
+    color: #232F3E;
     cursor: pointer;
   }
 
@@ -95,7 +95,7 @@
     gap: 12px;
     overflow-y: auto;
     padding: 16px 13px;
-    background: #f7faf8;
+    background: #F2F2F2;
     overscroll-behavior: contain;
   }
 
@@ -111,20 +111,20 @@
 
   .basket-ai-bubble--assistant {
     align-self: flex-start;
-    border: 1px solid #e4eee8;
+    border: 1px solid #E1E4E8;
     border-bottom-left-radius: 5px;
-    background: #edf7f0;
+    background: #fff;
   }
 
   .basket-ai-bubble--user {
     align-self: flex-end;
     border-bottom-right-radius: 5px;
-    background: #047857;
+    background: #232F3E;
     color: #fff;
   }
 
   .basket-ai-bubble--typing {
-    color: #557064;
+    color: #66717F;
   }
 
   .basket-ai-bubble--typing::after {
@@ -133,7 +133,7 @@
     height: 7px;
     margin-left: 7px;
     border-radius: 50%;
-    background: #10b981;
+    background: #FF9900;
     content: "";
     animation: basket-ai-pulse .8s ease-in-out infinite alternate;
   }
@@ -142,7 +142,7 @@
     display: flex;
     gap: 8px;
     padding: 11px;
-    border-top: 1px solid #e5eee8;
+    border-top: 1px solid #E1E4E8;
     background: #fff;
   }
 
@@ -150,7 +150,7 @@
     min-width: 0;
     flex: 1;
     padding: 11px 13px;
-    border: 1px solid #d5e2da;
+    border: 1px solid #D5D9DE;
     border-radius: 22px;
     outline: none;
     color: #1f2937;
@@ -158,8 +158,8 @@
   }
 
   .basket-ai-input:focus {
-    border-color: #10b981;
-    box-shadow: 0 0 0 3px rgba(16, 185, 129, .13);
+    border-color: #FF9900;
+    box-shadow: 0 0 0 3px rgba(255, 153, 0, .16);
   }
 
   .basket-ai-send {
@@ -170,7 +170,7 @@
     place-items: center;
     border: 0;
     border-radius: 50%;
-    background: #047857;
+    background: #232F3E;
     color: #fff;
     cursor: pointer;
   }

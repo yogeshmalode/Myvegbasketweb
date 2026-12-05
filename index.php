@@ -525,18 +525,18 @@ $showStorefrontPromotions = $category === '' || $category === 'All';
 </main>
 
 <div id="notifyMeOverlay" role="dialog" aria-modal="true" aria-labelledby="notifyMeTitle"
-     style="display:none; position:fixed; inset:0; background:rgba(20,30,20,0.6); z-index:1100; align-items:center; justify-content:center; padding:20px;">
+     style="display:none; position:fixed; inset:0; background:rgba(35,47,62,0.6); z-index:1100; align-items:center; justify-content:center; padding:20px;">
   <div style="position:relative; width:100%; max-width:390px; box-sizing:border-box; background:#fff; border-radius:16px; padding:28px; box-shadow:0 20px 50px rgba(0,0,0,0.3);">
     <button type="button" id="notifyMeClose" aria-label="Close"
-            style="position:absolute; top:12px; right:14px; background:none; border:0; font-size:1.5rem; color:#5B6656; cursor:pointer;">&times;</button>
+            style="position:absolute; top:12px; right:14px; background:none; border:0; font-size:1.5rem; color:#66717F; cursor:pointer;">&times;</button>
     <div style="font-size:2rem;">📧</div>
     <h2 id="notifyMeTitle" style="margin:8px 0;">Get a back-in-stock email</h2>
-    <p style="color:#5B6656; margin:0 0 18px;">Enter your email and we’ll let you know when this product is available.</p>
+    <p style="color:#66717F; margin:0 0 18px;">Enter your email and we’ll let you know when this product is available.</p>
     <form id="notifyMeForm" novalidate>
       <label for="notifyMeEmail" style="display:block; margin-bottom:6px; font-weight:600;">Email address</label>
       <input type="email" id="notifyMeEmail" name="email" required autocomplete="email"
              placeholder="you@example.com"
-             style="width:100%; box-sizing:border-box; padding:11px 12px; border:1px solid #D9E0CD; border-radius:8px; margin-bottom:14px;">
+             style="width:100%; box-sizing:border-box; padding:11px 12px; border:1px solid #D5D9DE; border-radius:8px; margin-bottom:14px;">
       <button type="submit" id="notifyMeSubmit" class="btn btn-primary btn-block">Notify me</button>
     </form>
   </div>

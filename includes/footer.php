@@ -2,25 +2,25 @@
   <div class="container footer-inner">
     <div>
       <img src="<?= BASE_URL ?>/assets/images/logo-horizontal-white.png" alt="MyVegBasket" style="height:34px; width:auto; margin-bottom:10px;">
-      <p style="color:#B7C9AC; max-width:320px;">Fresh vegetables sourced from local farms, delivered to your doorstep the same day.</p>
+      <p style="color:#C5CBD3; max-width:320px;">Fresh vegetables sourced from local farms, delivered to your doorstep the same day.</p>
     </div>
     <div>
       <h4 style="color:#fff; font-size:1rem;">Shop</h4>
-      <p><a href="<?= BASE_URL ?>/index.php" style="color:#B7C9AC;">All vegetables</a></p>
-      <p><a href="<?= BASE_URL ?>/cart.php" style="color:#B7C9AC;">My cart</a></p>
+      <p><a href="<?= BASE_URL ?>/index.php" style="color:#C5CBD3;">All vegetables</a></p>
+      <p><a href="<?= BASE_URL ?>/cart.php" style="color:#C5CBD3;">My cart</a></p>
     </div>
     <div>
       <h4 style="color:#fff; font-size:1rem;">Information</h4>
-      <p><a href="<?= BASE_URL ?>/about.php" style="color:#B7C9AC;">About Us</a></p>
-      <p><a href="<?= BASE_URL ?>/faq.php" style="color:#B7C9AC;">FAQ</a></p>
-      <p><a href="<?= BASE_URL ?>/privacy-policy.php" style="color:#B7C9AC;">Privacy Policy</a></p>
-      <p><a href="<?= BASE_URL ?>/terms.php" style="color:#B7C9AC;">Terms</a></p>
-      <p><a href="<?= BASE_URL ?>/refund-return-policy.php" style="color:#B7C9AC;">Refund &amp; Return</a></p>
+      <p><a href="<?= BASE_URL ?>/about.php" style="color:#C5CBD3;">About Us</a></p>
+      <p><a href="<?= BASE_URL ?>/faq.php" style="color:#C5CBD3;">FAQ</a></p>
+      <p><a href="<?= BASE_URL ?>/privacy-policy.php" style="color:#C5CBD3;">Privacy Policy</a></p>
+      <p><a href="<?= BASE_URL ?>/terms.php" style="color:#C5CBD3;">Terms</a></p>
+      <p><a href="<?= BASE_URL ?>/refund-return-policy.php" style="color:#C5CBD3;">Refund &amp; Return</a></p>
     </div>
     <div>
       <h4 style="color:#fff; font-size:1rem;">Contact</h4>
-      <p style="color:#B7C9AC;"><a href="mailto:myvegbasketcare@gmail.com" style="color:#B7C9AC;">myvegbasketcare@gmail.com</a></p>
-      <p style="color:#B7C9AC;"><a href="tel:+917972381861" style="color:#B7C9AC;">+91 79723 81861</a></p>
+      <p style="color:#C5CBD3;"><a href="mailto:myvegbasketcare@gmail.com" style="color:#C5CBD3;">myvegbasketcare@gmail.com</a></p>
+      <p style="color:#C5CBD3;"><a href="tel:+917972381861" style="color:#C5CBD3;">+91 79723 81861</a></p>
     </div>
   </div>
   <div class="footer-bottom">
@@ -40,7 +40,7 @@
 
 <a href="https://wa.me/<?= WHATSAPP_NUMBER ?>?text=<?= rawurlencode('Hello, I need help with my order.') ?>"
    target="_blank" rel="noopener noreferrer" title="Chat with us on WhatsApp"
-   style="position:fixed; width:56px; height:56px; bottom:22px; right:22px; background-color:#25D366; color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; box-shadow:2px 2px 10px rgba(0,0,0,0.3); z-index:1000; text-decoration:none; font-size:28px;">
+   style="position:fixed; width:56px; height:56px; bottom:22px; right:22px; background-color:#FF9900; color:#232F3E; border-radius:50%; display:flex; align-items:center; justify-content:center; box-shadow:2px 2px 10px rgba(35,47,62,0.3); z-index:1000; text-decoration:none; font-size:28px;">
   💬
 </a>
 
