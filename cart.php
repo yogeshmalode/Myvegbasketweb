@@ -26,7 +26,8 @@ include __DIR__ . '/includes/header.php';
   .cart-lines{display:grid;gap:11px}
   .cart-line{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px;border:1px solid #e3ebe1;border-radius:16px;background:#fff;box-shadow:0 6px 20px rgba(31,77,54,.045);transition:transform .18s ease,border-color .18s ease}
   .cart-line:hover{transform:translateY(-1px);border-color:#c5d9bf}
-  .cart-line-icon{display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:#f0f7ed;font-size:1.75rem}
+  .cart-line-image{display:grid;place-items:center;width:52px;height:52px;overflow:hidden;border:1px solid #e3ebe1;border-radius:14px;background:#fff}
+  .cart-line-image img{width:100%!important;height:100%!important;padding:4px!important;object-fit:contain!important}
   .cart-line-name{display:block;color:#23352a;font-weight:800}
   .cart-line-meta{display:block;margin-top:4px;color:#6b766e;font-size:.82rem}
   .cart-line-controls{display:flex;align-items:center;gap:9px;margin-top:10px}
@@ -57,7 +58,7 @@ include __DIR__ . '/includes/header.php';
   .cart-empty{padding:42px 20px;border:1px dashed #c9dbc2;border-radius:20px;background:#fbfdf9;text-align:center}
   .cart-empty-icon{font-size:3rem}
   @media(max-width:820px){.cart-layout{grid-template-columns:1fr}.cart-summary{position:static}.cart-summary{order:-1}}
-  @media(max-width:520px){.cart-page{padding-top:22px;padding-bottom:35px}.cart-line{grid-template-columns:44px minmax(0,1fr);gap:10px;padding:12px}.cart-line-icon{width:44px;height:44px;font-size:1.45rem}.cart-line-total{grid-column:2;display:flex;align-items:center;justify-content:space-between;text-align:left}.cart-line-total:before{content:'Item total';color:#6b766e;font-size:.78rem}.cart-line-controls{gap:7px}.cart-summary{padding:17px}.cart-summary{order:initial}}
+  @media(max-width:520px){.cart-page{padding-top:22px;padding-bottom:35px}.cart-line{grid-template-columns:44px minmax(0,1fr);gap:10px;padding:12px}.cart-line-image{width:44px;height:44px}.cart-line-total{grid-column:2;display:flex;align-items:center;justify-content:space-between;text-align:left}.cart-line-total:before{content:'Item total';color:#6b766e;font-size:.78rem}.cart-line-controls{gap:7px}.cart-summary{padding:17px}.cart-summary{order:initial}}
   @media(prefers-reduced-motion:reduce){.cart-line{transition:none}}
 </style>
 
@@ -91,7 +92,7 @@ include __DIR__ . '/includes/header.php';
         <?php foreach ($cart as $item): ?>
           <?php $key = $item['key'] ?? $item['id']; ?>
           <article class="cart-line" data-id="<?= h($key) ?>">
-            <span class="cart-line-icon" aria-hidden="true"><?= veg_emoji($item['name']) ?></span>
+            <span class="cart-line-image"><?= cart_item_image_html($pdo, $item) ?></span>
             <div class="cart-line-info">
               <strong class="cart-line-name"><?= h($item['name']) ?></strong>
               <span class="cart-line-meta"><?= SITE_CURRENCY ?><?= number_format($item['price'], 2) ?> / <?= h($item['unit']) ?></span>

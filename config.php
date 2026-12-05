@@ -2871,13 +2871,17 @@ function delete_vegetable_image_file($relativePath) {
 }
 
 function vegetable_image_url($relativePath) {
+    $relativePath = ltrim(str_replace('\\', '/', (string)$relativePath), '/');
+    if (!in_array(strtolower(pathinfo($relativePath, PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png', 'webp'], true)) {
+        return '';
+    }
+
     $imageFile = resolve_vegetable_image_file($relativePath);
     if ($imageFile) {
         return BASE_URL . '/product_image.php?file=' . rawurlencode(basename($imageFile))
             . '&v=' . (int)filemtime($imageFile);
     }
 
-    $relativePath = ltrim(str_replace('\\', '/', (string)$relativePath), '/');
     $localPath = __DIR__ . '/' . $relativePath;
     if ($relativePath !== '' && is_file($localPath)) {
         return BASE_URL . '/' . $relativePath . '?v=' . (int)filemtime($localPath);
@@ -3188,4 +3192,27 @@ function veg_thumb_html($veg, $showLoader = false, $loading = 'lazy', $fetchPrio
     }
 
     return '<span style="font-size:3.4rem;">' . veg_emoji($veg['name']) . '</span>';
+}
+
+function cart_item_image_html($pdo, $item) {
+    static $productsById = [];
+    $productId = (int)($item['id'] ?? 0);
+
+    if ($productId > 0 && !array_key_exists($productId, $productsById)) {
+        $stmt = $pdo->prepare('SELECT name, image_path FROM vegetables WHERE id = ? LIMIT 1');
+        $stmt->execute([$productId]);
+        $productsById[$productId] = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
+
+    $product = $productId > 0 ? ($productsById[$productId] ?? null) : null;
+    if (!$product) {
+        $productName = trim((string)($item['product_name'] ?? $item['name'] ?? 'Fresh produce'));
+        $productName = preg_replace('/\s+\([^()]*\)$/u', '', $productName) ?: $productName;
+        $product = [
+            'name' => $productName !== '' ? $productName : 'Fresh produce',
+            'image_path' => $item['image_path'] ?? '',
+        ];
+    }
+
+    return veg_thumb_html($product, false, 'lazy');
 }

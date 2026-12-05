@@ -11,8 +11,8 @@ $cart = $_SESSION['cart'] ?? [];
     <div class="cart-item" data-id="<?= h($item['key'] ?? $item['id']) ?>"
          data-product-id="<?= (int)$item['id'] ?>"
          data-variant-id="<?= (int)($item['variant_id'] ?? 0) ?>">
-      <span class="emoji"><?= veg_emoji($item['name']) ?></span>
-      <div>
+      <div class="cart-item-image"><?= cart_item_image_html($pdo, $item) ?></div>
+      <div class="cart-item-info">
         <div class="cart-item-name"><?= h($item['name']) ?></div>
         <div class="cart-item-meta">
           <?= SITE_CURRENCY ?><?= number_format($item['price'],2) ?> x

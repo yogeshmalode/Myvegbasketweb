@@ -453,7 +453,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const filterPatterns = {
     leafy: /\b(leaf|leafy|greens?|spinach|palak|methi|fenugreek|amaranth|coriander|mint)\b/i,
-    daily: /\b(daily|essential|vegetable|veggie|onion|potato|tomato|carrot|cabbage|beans?)\b/i,
+    daily: /\b(daily|essential|onion|potato|tomato|carrot|cabbage|beans?|garlic|ginger|cucumber)\b/i,
     seasonal: /\b(seasonal|fruit|mango|apple|banana|orange|grape|papaya|guava)\b/i,
     cut: /\b(cut|peeled|chopped|ready.to.cook|pre.cut)\b/i
   };
@@ -462,7 +462,11 @@ document.addEventListener('DOMContentLoaded', () => {
     button.addEventListener('click', () => {
       const activeFilter = button.dataset.productFilter;
       const productGrid = document.querySelector('.store-catalog-main .veg-grid');
+      filterButtons.forEach(filterButton => {
+        filterButton.setAttribute('aria-pressed', String(filterButton === button));
+      });
       if (!productGrid) return;
+
       let emptyMessage = productGrid.querySelector('.quick-filter-empty');
       if (!emptyMessage) {
         emptyMessage = document.createElement('p');
@@ -473,14 +477,14 @@ document.addEventListener('DOMContentLoaded', () => {
       let visibleCount = 0;
       productGrid.querySelectorAll('.quick-product-card').forEach(card => {
         const searchableText = `${card.dataset.category || ''} ${card.querySelector('.quick-product-copy h3')?.textContent || ''} ${card.querySelector('.veg-desc')?.textContent || ''}`;
-        const matches = activeFilter === 'all' || filterPatterns[activeFilter]?.test(searchableText);
+        const matches = activeFilter === 'all' || Boolean(filterPatterns[activeFilter]?.test(searchableText));
         card.hidden = !matches;
         if (matches) visibleCount++;
       });
       emptyMessage.hidden = visibleCount > 0;
-      filterButtons.forEach(filterButton => {
-        const selected = filterButton === button;
-        filterButton.setAttribute('aria-pressed', String(selected));
+      document.getElementById('shop')?.scrollIntoView({
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        block: 'start'
       });
     });
   });

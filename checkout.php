@@ -67,6 +67,9 @@ include __DIR__ . '/includes/header.php';
   .checkout-summary h3{margin:0 0 12px;font-size:1.12rem}
   .checkout-items{list-style:none;padding:0;margin:0 0 14px}
   .checkout-item{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #EEF1EA;font-size:.9rem}
+  .checkout-item-product{display:flex;align-items:center;gap:9px;min-width:0}
+  .checkout-item-image{width:42px;height:42px;flex:0 0 42px;overflow:hidden;border:1px solid #E4E9DD;border-radius:9px;background:#fff}
+  .checkout-item-image img{width:100%!important;height:100%!important;padding:4px!important;object-fit:contain!important}
   .checkout-item-name{font-weight:600}
   .checkout-item-meta{display:block;color:#697466;font-size:.78rem;margin-top:3px}
   .checkout-prices{padding-top:4px}
@@ -201,7 +204,10 @@ include __DIR__ . '/includes/header.php';
         <ul class="checkout-items">
           <?php foreach ($cart as $item): ?>
             <li class="checkout-item">
-              <span><span class="checkout-item-name"><?= veg_emoji($item['name']) ?> <?= h($item['name']) ?></span><span class="checkout-item-meta"><?= (int)$item['qty'] ?> <?= h($item['unit']) ?> × <?= SITE_CURRENCY ?><?= number_format($item['price'], 2) ?></span></span>
+              <span class="checkout-item-product">
+                <span class="checkout-item-image"><?= cart_item_image_html($pdo, $item) ?></span>
+                <span><span class="checkout-item-name"><?= h($item['name']) ?></span><span class="checkout-item-meta"><?= (int)$item['qty'] ?> <?= h($item['unit']) ?> × <?= SITE_CURRENCY ?><?= number_format($item['price'], 2) ?></span></span>
+              </span>
               <strong><?= SITE_CURRENCY ?><?= number_format($item['price'] * $item['qty'], 2) ?></strong>
             </li>
           <?php endforeach; ?>

@@ -317,7 +317,7 @@ $showStorefrontPromotions = $category === '' || $category === 'All';
     </div>
 
     <nav class="quick-subcategory-pills" aria-label="Browse produce collections">
-      <span class="quick-subcategory-heading">Browse by need</span>
+      <a class="quick-subcategory-heading" href="#shop">Browse by need <span aria-hidden="true">↓</span></a>
       <button type="button" class="quick-filter-pill" data-product-filter="leafy" aria-pressed="false">Leafy Greens <span>पालेभाज्या</span></button>
       <button type="button" class="quick-filter-pill" data-product-filter="daily" aria-pressed="false">Daily Essentials <span>रोजच्या भाज्या</span></button>
       <button type="button" class="quick-filter-pill" data-product-filter="seasonal" aria-pressed="false">Seasonal Fruits <span>हंगामी फळे</span></button>

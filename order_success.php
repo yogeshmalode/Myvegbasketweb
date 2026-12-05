@@ -55,7 +55,7 @@ include __DIR__ . '/includes/header.php';
         <tbody>
           <?php foreach ($items as $item): ?>
             <tr>
-              <td><?= veg_emoji($item['name']) ?> <?= h($item['name']) ?></td>
+              <td><span class="order-product-image"><?= cart_item_image_html($pdo, ['id' => $item['vegetable_id'] ?? 0, 'name' => $item['name']]) ?></span><?= h($item['name']) ?></td>
               <td><?= (int)$item['quantity'] ?></td>
               <td><?= SITE_CURRENCY ?><?= number_format($item['subtotal'],2) ?></td>
             </tr>
