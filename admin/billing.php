@@ -275,7 +275,23 @@ $cart=$_SESSION['billing_cart']??[];$lines=[];$subtotal=0;if($cart){$qItem=$pdo-
 </div>
 </section>
 <section class="admin-panel"><div class="admin-panel-head"><h2>Current Bill</h2><span style="font-size:11px;color:#df2e24;font-weight:700"><?=count($lines)?> item(s)</span></div><div class="billing-cart">
-<?php if($lines):?><div class="billing-cart-items"><table class="billing-cart-table"><thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Total</th><th></th></tr></thead><tbody><?php foreach($lines as $x):?><tr><td><?=bill_icon($x['v']['name'])?> <?=h($x['v']['name'])?></td><td><?=$x['qty']?> <?=h($x['unit'] ?? $x['v']['unit'])?></td><td>₹<?=number_format($x['price'],2)?></td><td>₹<?=number_format($x['line'],2)?></td><td><a class="billing-remove" href="billing.php?remove=<?=urlencode($x['key'])?>" title="Remove this item" onclick="return confirm('Remove this item from the bill?')">✕</a></td></tr><?php endforeach;?></tbody></table></div>
+<?php if($lines):?>
+<div class="billing-cart-items">
+<table class="billing-cart-table">
+<thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Total</th><th></th></tr></thead>
+<tbody>
+<?php foreach($lines as $x):?>
+<tr>
+<td><div class="billing-cart-product"><span class="billing-cart-thumb"><?=cart_item_image_html($pdo, $x['v'])?></span><span><?=h($x['v']['name'])?></span></div></td>
+<td><?=$x['qty']?> <?=h($x['unit'] ?? $x['v']['unit'])?></td>
+<td>₹<?=number_format($x['price'],2)?></td>
+<td>₹<?=number_format($x['line'],2)?></td>
+<td><a class="billing-remove" href="billing.php?remove=<?=urlencode($x['key'])?>" title="Remove this item from the bill" onclick="return confirm('Remove this item from the bill?')">✕</a></td>
+</tr>
+<?php endforeach;?>
+</tbody>
+</table>
+</div>
 <div class="billing-summary"><div class="billing-summary-line"><span>Subtotal</span><strong>₹<?=number_format($subtotal,2)?></strong></div></div>
 <form method="post"><input type="hidden" name="csrf_token" value="<?=h(csrf_token())?>"><input type="hidden" name="checkout" value="1"><div class="admin-form-grid"><div class="admin-field"><label>Customer</label><input name="customer_name" value="Walk-in Customer" required></div><div class="admin-field"><label>Phone</label><input name="phone" value="0000000000"></div><div class="admin-field"><label>Email</label><input type="email" name="email" value="walkin@local"></div><div class="admin-field"><label>Address</label><input name="address" value="Store counter"></div><div class="admin-field"><label>Discount (%)</label><input id="discount" type="number" name="discount_percent" min="0" max="100" step=".01" value="0"></div><div class="admin-field"><label>Payment</label><select name="payment_method"><option value="cash">Cash Payment</option><option value="upi_qr">UPI Payment</option></select></div></div><div class="billing-summary"><div class="billing-summary-line"><span>Discount</span><strong id="discountValue">- ₹0.00</strong></div><div class="billing-total"><span>Total Payable</span><strong id="grandTotal">₹<?=number_format($subtotal,2)?></strong></div></div><div class="payment-grid"><button type="submit" name="checkout" value="1" class="active">Checkout & Create Bill</button><a class="admin-btn" href="billing.php?clear=1">Clear</a></div></form><?php else:?><div class="admin-empty">Your bill is empty.<br>Add products from the left.</div><?php endif;?></div></section></div>
 <script>
