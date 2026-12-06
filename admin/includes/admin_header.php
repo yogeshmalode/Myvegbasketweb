@@ -12,7 +12,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
 <link rel="stylesheet" href="../assets/css/style.css?v=<?= (int)filemtime(__DIR__ . '/../../assets/css/style.css') ?>">
 <link rel="stylesheet" href="admin.css?v=<?= (int)filemtime(__DIR__ . '/../admin.css') ?>">
 </head>
-<body class="admin-body">
+<body class="admin-body<?= $current_page === 'orders.php' ? ' admin-orders-page' : '' ?>">
 <header class="admin-topbar">
   <div class="admin-topbar-left">
     <button type="button" class="admin-sidebar-toggle" id="adminSidebarToggle" aria-expanded="true" aria-controls="adminSidebar" title="Hide/Show menu">☰</button>

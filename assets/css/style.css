@@ -1653,26 +1653,26 @@ a:has(.offers-ticker-track):hover .offers-ticker-track{
 }
 
 /* Website-wide button text: keep all button labels white. */
-button,
-input[type="button"],
-input[type="submit"],
-.btn,
-[role="button"]{
+body:not(.admin-orders-page) button,
+body:not(.admin-orders-page) input[type="button"],
+body:not(.admin-orders-page) input[type="submit"],
+body:not(.admin-orders-page) .btn,
+body:not(.admin-orders-page) [role="button"]{
   color:#fff !important;
 }
-button:hover,
-button:active,
-button:focus,
-input[type="button"]:hover,
-input[type="button"]:active,
-input[type="submit"]:hover,
-input[type="submit"]:active,
-.btn:hover,
-.btn:active,
-.btn:focus,
-[role="button"]:hover,
-[role="button"]:active,
-[role="button"]:focus{
+body:not(.admin-orders-page) button:hover,
+body:not(.admin-orders-page) button:active,
+body:not(.admin-orders-page) button:focus,
+body:not(.admin-orders-page) input[type="button"]:hover,
+body:not(.admin-orders-page) input[type="button"]:active,
+body:not(.admin-orders-page) input[type="submit"]:hover,
+body:not(.admin-orders-page) input[type="submit"]:active,
+body:not(.admin-orders-page) .btn:hover,
+body:not(.admin-orders-page) .btn:active,
+body:not(.admin-orders-page) .btn:focus,
+body:not(.admin-orders-page) [role="button"]:hover,
+body:not(.admin-orders-page) [role="button"]:active,
+body:not(.admin-orders-page) [role="button"]:focus{
   color:#fff !important;
 }
 
