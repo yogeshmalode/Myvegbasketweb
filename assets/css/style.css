@@ -1612,3 +1612,41 @@ input[type="submit"]:active,
 [role="button"]:focus{
   color:#fff !important;
 }
+
+/* Keep all homepage banner and offer action labels white. */
+.promo-cta,
+.promo-cta *,
+.quick-promo-cta,
+.quick-promo-cta *,
+.partner-spotlight-cta,
+.partner-spotlight-cta *,
+.deal-ticker-cta,
+.deal-ticker-cta *,
+.home-page .promo-cta,
+.home-page .promo-cta *,
+.home-page .quick-promo-cta,
+.home-page .quick-promo-cta *,
+.home-page .partner-spotlight-cta,
+.home-page .partner-spotlight-cta *,
+.home-page .deal-ticker-cta,
+.home-page .deal-ticker-cta *{
+  color:#fff !important;
+}
+.promo-cta:hover,
+.promo-cta:hover *,
+.quick-promo-cta:hover,
+.quick-promo-cta:hover *,
+.partner-spotlight-cta:hover,
+.partner-spotlight-cta:hover *,
+.deal-ticker-cta:hover,
+.deal-ticker-cta:hover *,
+.home-page .promo-cta:hover,
+.home-page .promo-cta:hover *,
+.home-page .quick-promo-cta:hover,
+.home-page .quick-promo-cta:hover *,
+.home-page .partner-spotlight-cta:hover,
+.home-page .partner-spotlight-cta:hover *,
+.home-page .deal-ticker-cta:hover,
+.home-page .deal-ticker-cta:hover *{
+  color:#fff !important;
+}
