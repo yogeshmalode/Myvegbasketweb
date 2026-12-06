@@ -1714,6 +1714,14 @@ body:not(.admin-body):not(.admin-orders-page) [role="button"]:focus{
   color:#fff !important;
 }
 
+.home-page .quick-subcategory-pills .quick-filter-clear,
+.home-page .quick-subcategory-pills .quick-filter-clear:hover,
+.home-page .quick-subcategory-pills .quick-filter-clear:active,
+.home-page .quick-subcategory-pills .quick-filter-clear:focus,
+.home-page .quick-subcategory-pills .quick-filter-clear[aria-pressed="true"]{
+  color:#111827!important;
+}
+
 .btn-danger{
   border-color:#b42318!important;
   background:#d92d20!important;
