@@ -34,7 +34,7 @@ $page_title = 'Reset Password';
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Admin Reset Password | MyVegBasket</title>
-<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/style.css?v=<?= (int)filemtime(__DIR__ . '/../assets/css/style.css') ?>">
 </head>
 <body style="display:flex; align-items:center; justify-content:center; min-height:100vh;">
 <div class="form-card" style="max-width:380px; width:100%;">
@@ -51,7 +51,7 @@ $page_title = 'Reset Password';
     <input type="hidden" name="token" value="<?= h($token) ?>">
     <div class="form-group"><label>New Password</label><input type="password" name="new_password" required minlength="6" autofocus></div>
     <div class="form-group"><label>Confirm New Password</label><input type="password" name="confirm_password" required minlength="6"></div>
-    <button type="submit" class="btn btn-primary btn-block">Reset Password</button>
+    <button type="submit" class="btn btn-danger btn-block">Reset Password</button>
   </form>
   <?php endif; ?>
 </div>

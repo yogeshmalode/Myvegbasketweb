@@ -191,7 +191,7 @@ updateNewUserFields();
             <input type="hidden" name="csrf_token" value="<?= h(csrf_token()) ?>">
             <input type="hidden" name="reset_password" value="1">
             <input type="hidden" name="user_id" value="<?= $u['id'] ?>">
-            <button class="btn" style="padding:4px 10px; font-size:0.78rem;">Reset Password</button>
+            <button class="btn btn-danger" style="padding:4px 10px; font-size:0.78rem;">Reset Password</button>
           </form>
         </td>
       </tr>

@@ -193,7 +193,7 @@ $categories = $pdo->query("
 
 include __DIR__ . '/includes/admin_header.php';
 ?>
-<div class="section-head" style="text-align:left; margin-top:0;">
+<div class="section-head categories-page-heading" style="text-align:left; margin-top:0;">
   <h2 style="display:block;">Categories</h2>
   <p style="color:#5B6656; max-width:720px;">Drag categories using the handle to arrange their order in the storefront. On long lists, move the dragged category near the top or bottom of the screen to scroll automatically. Click Save category order when finished.</p>
 </div>
@@ -203,9 +203,9 @@ include __DIR__ . '/includes/admin_header.php';
   <?php unset($_SESSION['flash']); ?>
 <?php endif; ?>
 
-<div style="display:flex; gap:20px; align-items:flex-start; flex-wrap:wrap;">
-  <div style="flex:2; min-width:420px;">
-    <div class="table-wrap">
+<div class="categories-layout">
+  <div class="categories-main">
+    <div class="table-wrap categories-table-wrap">
       <table>
         <thead>
           <tr>
@@ -224,10 +224,10 @@ include __DIR__ . '/includes/admin_header.php';
             <tr data-category-row data-category-id="<?= (int)$c['id'] ?>">
               <td>
                 <div style="display:flex;align-items:center;gap:5px;">
-                  <button type="button" class="category-drag-handle" draggable="true" aria-label="Drag to arrange <?= h($c['name']) ?>" title="Drag to arrange" style="border:1px solid #D9E0CD;border-radius:8px;background:#F7F9F5;color:#53645a;padding:8px 10px;cursor:grab;font-size:1.1rem;line-height:1;">☰</button>
+                  <button type="button" class="category-drag-handle categories-drag-handle" draggable="true" aria-label="Drag to arrange <?= h($c['name']) ?>" title="Drag to arrange" style="border:1px solid #D9E0CD;border-radius:8px;background:#F7F9F5;color:#53645a;padding:8px 10px;cursor:grab;font-size:1.1rem;line-height:1;">☰</button>
                   <span style="display:flex;flex-direction:column;gap:2px;">
-                    <button type="button" class="category-order-step" data-direction="-1" aria-label="Move <?= h($c['name']) ?> up" title="Move up" style="border:0;background:transparent;cursor:pointer;padding:0 4px;">▲</button>
-                    <button type="button" class="category-order-step" data-direction="1" aria-label="Move <?= h($c['name']) ?> down" title="Move down" style="border:0;background:transparent;cursor:pointer;padding:0 4px;">▼</button>
+                    <button type="button" class="category-order-step categories-step-btn" data-direction="-1" aria-label="Move <?= h($c['name']) ?> up" title="Move up" style="border:0;background:transparent;cursor:pointer;padding:0 4px;">▲</button>
+                    <button type="button" class="category-order-step categories-step-btn" data-direction="1" aria-label="Move <?= h($c['name']) ?> down" title="Move down" style="border:0;background:transparent;cursor:pointer;padding:0 4px;">▼</button>
                   </span>
                 </div>
                 <input type="hidden" form="categoryOrderForm" name="category_ids[]" value="<?= (int)$c['id'] ?>">
@@ -276,7 +276,7 @@ include __DIR__ . '/includes/admin_header.php';
                   <input type="hidden" name="csrf_token" value="<?= h(csrf_token()) ?>">
                   <input type="hidden" name="delete_category" value="1">
                   <input type="hidden" name="category_id" value="<?= $c['id'] ?>">
-                  <button class="btn" style="padding:6px 10px; font-size:0.78rem; background:#FCE8E6; color:#9A2E24; border-color:#f4cfc9;">Delete</button>
+                  <button class="btn btn-danger categories-delete-btn" style="padding:6px 10px; font-size:0.78rem;">Delete</button>
                 </form>
               </td>
             </tr>
@@ -288,8 +288,8 @@ include __DIR__ . '/includes/admin_header.php';
       </table>
     </div>
   </div>
-  <aside style="width:320px;">
-    <div class="form-card">
+  <aside class="categories-sidebar">
+    <div class="form-card categories-form-card">
       <h3>Add category</h3>
       <form method="post" enctype="multipart/form-data">
         <input type="hidden" name="csrf_token" value="<?= h(csrf_token()) ?>">
@@ -308,8 +308,8 @@ include __DIR__ . '/includes/admin_header.php';
         </div>
       </form>
     </div>
-    <div class="form-card" style="margin-top:16px;">
-      <a href="add_vegetable.php" class="btn" style="width:100%; text-align:center; display:block; box-sizing:border-box;">+ Add Vegetable</a>
+    <div class="form-card categories-form-card categories-shortcuts-card">
+      <a href="add_vegetable.php" class="btn categories-add-product">+ Add Vegetable</a>
     </div>
   </aside>
 </div>

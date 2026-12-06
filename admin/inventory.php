@@ -91,7 +91,6 @@ $effectiveStock = function($v) use ($storeFilter, $storeStockMap) {
 $totalProducts=count($vegetables); $lowStock=0; $outStock=0; $stockValue=0;
 foreach($vegetables as $v){$s=$effectiveStock($v);if($s<=0)$outStock++;elseif($s<=10)$lowStock++;$stockValue += $s*(float)$v['cost_price'];}
 include __DIR__ . '/includes/admin_header.php';
-function inv_icon($name){$n=strtolower($name); if(strpos($n,'tomato')!==false)return '🍅';if(strpos($n,'potato')!==false)return '🥔';if(strpos($n,'onion')!==false)return '🧅';if(strpos($n,'carrot')!==false)return '🥕';if(strpos($n,'cucumber')!==false)return '🥒';if(strpos($n,'capsicum')!==false)return '🫑';return '🥬';}
 ?>
 <div class="admin-page-heading"><div><h1>Inventory</h1><p>Manage your vegetable stock, prices and suppliers.</p></div><div class="admin-page-actions"><a class="admin-btn admin-btn-primary" href="add_vegetable.php">＋ Add Product</a></div></div>
 <?php if($flash):?><div class="admin-alert admin-alert-<?=h($flash['type'])?>"><?=h($flash['message'])?></div><?php endif;?>
@@ -125,7 +124,7 @@ function inv_icon($name){$n=strtolower($name); if(strpos($n,'tomato')!==false)re
 <?php foreach($vegetables as $v): $formId='inventory-form-'.$v['id']; $isPerStore = ($v['stock_mode'] ?? 'shared') === 'per_store'; $stock=$effectiveStock($v); $status=$stock<=0?'out':($stock<=10?'low':'in'); $stockEditable = !$isPerStore || $storeFilter !== null; ?>
 <form id="<?=$formId?>" method="post"><input type="hidden" name="csrf_token" value="<?=h(csrf_token())?>"><input type="hidden" name="id" value="<?=$v['id']?>"><input type="hidden" name="store_id" value="<?=h($storeFilter ?? '')?>"></form>
 <tr data-search="<?=h(strtolower($v['name'].' '.$v['category'].' '.($v['supplier_name']??'')))?>" data-stock="<?=$status?>">
-<td class="product-cell"><span style="font-size:22px;vertical-align:middle;margin-right:7px"><?=inv_icon($v['name'])?></span><?=h($v['name'])?><span class="subtext"><?=h($v['unit'])?> &middot; <?= $isPerStore ? 'Per-Store' : 'Shared' ?></span></td>
+<td class="product-cell"><div class="inventory-product-identity"><span class="inventory-product-image"><?= veg_thumb_html($v, false, 'lazy') ?></span><span class="inventory-product-copy"><?= h($v['name']) ?><span class="subtext"><?= h($v['unit']) ?> &middot; <?= $isPerStore ? 'Per-Store' : 'Shared' ?></span></span></div></td>
 <td><?=h($v['category'])?></td><td><input form="<?=$formId?>" name="supplier_name" value="<?=h($v['supplier_name']??'')?>" maxlength="120" style="width:120px"></td>
 <td><input form="<?=$formId?>" type="number" name="cost_price" value="<?=h($v['cost_price'])?>" step=".01" min="0"></td>
 <td><input form="<?=$formId?>" type="number" name="price" value="<?=h($v['price'])?>" step=".01" min=".01"></td>

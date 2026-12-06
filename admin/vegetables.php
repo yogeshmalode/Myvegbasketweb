@@ -209,13 +209,13 @@ include __DIR__ . '/includes/admin_header.php';
                     <input type="hidden" name="veg_id" value="<?= (int)$veg['id'] ?>">
                     <input type="hidden" name="return_category" value="<?= h($selectedCategory) ?>">
                     <input type="hidden" name="visible" value="<?= $veg['is_active'] ? '0' : '1' ?>">
-                    <button type="submit" name="set_visibility" value="1" class="action-link" style="background:none;border:none;padding:0;color:#2a7ae2;cursor:pointer;font-size:.9rem;"><?= $veg['is_active'] ? 'Hide' : 'Show' ?></button>
+                    <button type="submit" name="set_visibility" value="1" class="action-link <?= $veg['is_active'] ? 'action-hide' : 'action-show' ?>"><?= $veg['is_active'] ? 'Hide' : 'Show' ?></button>
                   </form>
                   <form method="post" style="display:inline;">
                     <input type="hidden" name="csrf_token" value="<?= h(csrf_token()) ?>">
                     <input type="hidden" name="veg_id" value="<?= (int)$veg['id'] ?>">
                     <input type="hidden" name="return_category" value="<?= h($selectedCategory) ?>">
-                    <button type="submit" name="recalc_variants" value="1" class="action-link" style="background:none;border:none;padding:0;color:#2a7ae2;cursor:pointer;font-size:.9rem;">Rescale sizes</button>
+                    <button type="submit" name="recalc_variants" value="1" class="action-link action-rescale">Rescale sizes</button>
                   </form>
                   <a href="delete_vegetable.php?id=<?= (int)$veg['id'] ?>" class="action-link delete" onclick="return confirm('Delete <?= h($veg['name']) ?>? This cannot be undone.');">Delete</a>
                 </div>

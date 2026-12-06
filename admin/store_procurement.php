@@ -457,7 +457,7 @@ include __DIR__ . '/includes/admin_header.php';
                     <input type="hidden" name="action" value="delete_inward">
                     <input type="hidden" name="id" value="<?= (int)$row['id'] ?>">
                     <input type="hidden" name="csrf_token" value="<?= h(csrf_token()) ?>">
-                    <button type="submit" class="btn" style="background:#fce8e6; color:#9A2E24; border:1px solid #f4cfc9; min-height:30px; padding:0 10px; font-size:0.72rem; border-radius:8px;">🗑 Delete</button>
+                    <button type="submit" class="btn danger" style="min-height:30px; padding:0 10px; font-size:0.72rem; border-radius:8px;">🗑 Delete</button>
                   </form>
                 </td>
               </tr>

@@ -45,7 +45,7 @@ include __DIR__ . '/includes/header.php';
       <input type="hidden" name="token" value="<?= h($token) ?>">
       <div class="form-group"><label>New Password</label><input type="password" name="new_password" required minlength="6" autofocus></div>
       <div class="form-group"><label>Confirm New Password</label><input type="password" name="confirm_password" required minlength="6"></div>
-      <button type="submit" class="btn btn-primary btn-block">Reset Password</button>
+      <button type="submit" class="btn btn-danger btn-block">Reset Password</button>
     </form>
     <?php endif; ?>
   </div>

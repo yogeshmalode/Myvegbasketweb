@@ -99,9 +99,9 @@ include __DIR__ . '/includes/admin_header.php';
 ?>
 <div class="section-head"><h2>Stores &amp; Branches</h2><p>Manage all physical branches from this central admin. Orders are assigned to the nearest active branch; each branch can have its own staff, riders, stock, and procurement flow. Use the daily figures below to compare branch activity. SaaS tenant setup remains separate from physical branch management.</p></div>
 <?php if(!empty($_SESSION['flash'])){ echo '<div class="alert alert-'.h($_SESSION['flash']['type']).'">'.h($_SESSION['flash']['message']).'</div>'; unset($_SESSION['flash']); } ?>
-<div style="display:flex; gap:20px; align-items:flex-start;">
-  <div style="flex:1;">
-    <div class="table-wrap"><table><thead><tr><th>#</th><th>Branch</th><th>Today</th><th>Riders</th><th>Service Area</th><th>Availability</th><th>Procurement</th><th>Actions</th></tr></thead><tbody>
+<div class="dark-stores-layout">
+  <div class="dark-stores-list">
+    <div class="table-wrap dark-stores-table"><table><thead><tr><th>#</th><th>Branch</th><th>Today</th><th>Riders</th><th>Service Area</th><th>Availability</th><th>Procurement</th><th>Actions</th></tr></thead><tbody>
       <?php foreach($stores as $s): ?>
         <tr>
           <td><?= $s['id'] ?></td>
@@ -116,9 +116,10 @@ include __DIR__ . '/includes/admin_header.php';
             </span>
           </td>
           <td>
-            <details>
+            <div class="store-actions">
+            <details class="store-edit-action">
               <summary>Edit branch</summary>
-              <form method="post" style="min-width:220px;padding:10px;">
+              <form method="post" class="store-edit-form">
                 <input type="hidden" name="csrf_token" value="<?= h(csrf_token()) ?>">
                 <input type="hidden" name="update_store" value="1">
                 <input type="hidden" name="store_id" value="<?= (int)$s['id'] ?>">
@@ -129,24 +130,25 @@ include __DIR__ . '/includes/admin_header.php';
                 <button class="btn btn-primary">Save branch</button>
               </form>
             </details>
-            <form method="post" style="display:inline;">
+            <form method="post" class="store-action-form">
               <input type="hidden" name="csrf_token" value="<?= h(csrf_token()) ?>">
               <input type="hidden" name="toggle_store" value="1">
               <input type="hidden" name="store_id" value="<?= $s['id'] ?>">
               <button class="btn"><?= $s['is_active'] ? 'Deactivate' : 'Activate' ?></button>
             </form>
-            <form method="post" style="display:inline;" onsubmit="return confirm('<?= $s['procurement_mode'] === 'independent' ? 'Switch this store back to centralized buying (its owner loses independent procurement access)?' : 'Make this store independent (its designated owner can then buy stock for it directly, outside the central pool)?' ?>');">
+            <form method="post" class="store-action-form" onsubmit="return confirm('<?= $s['procurement_mode'] === 'independent' ? 'Switch this store back to centralized buying (its owner loses independent procurement access)?' : 'Make this store independent (its designated owner can then buy stock for it directly, outside the central pool)?' ?>');">
               <input type="hidden" name="csrf_token" value="<?= h(csrf_token()) ?>">
               <input type="hidden" name="toggle_procurement_mode" value="1">
               <input type="hidden" name="store_id" value="<?= $s['id'] ?>">
               <button class="btn"><?= $s['procurement_mode'] === 'independent' ? 'Make Centralized' : 'Make Independent' ?></button>
             </form>
+            </div>
           </td>
         </tr>
       <?php endforeach; if(empty($stores)) echo '<tr><td colspan="8" style="text-align:center;color:#5B6656;">No branches yet.</td></tr>'; ?>
     </tbody></table></div>
   </div>
-  <aside style="width:340px;"><div class="form-card"><h3>Add branch</h3>
+  <aside class="dark-stores-add"><div class="form-card"><h3>Add branch</h3>
     <form method="post"><input type="hidden" name="csrf_token" value="<?= h(csrf_token()) ?>"><input type="hidden" name="add_store" value="1">
       <div class="form-group"><label>Branch name</label><input name="name" maxlength="150" required></div>
       <div class="form-group"><label>Latitude</label><input name="lat" type="number" min="-90" max="90" step="0.0000001" required></div>

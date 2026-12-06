@@ -1713,3 +1713,14 @@ body:not(.admin-body):not(.admin-orders-page) [role="button"]:focus{
 .home-page .deal-ticker-cta:hover *{
   color:#fff !important;
 }
+
+.btn-danger{
+  border-color:#b42318!important;
+  background:#d92d20!important;
+  color:#fff!important;
+}
+.btn-danger:hover{
+  border-color:#912018!important;
+  background:#b42318!important;
+  color:#fff!important;
+}

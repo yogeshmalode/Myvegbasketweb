@@ -121,7 +121,21 @@
 .billing-cart-thumb img+span{font-size:20px!important}
 .billing-cart-thumb>span:only-child{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:20px!important}
 
-/* Restore readable forest-green actions after the shared white button-text rule. */
+/* Shared, Orders-inspired forest theme for admin pages other than Orders. */
+.admin-body:not(.admin-orders-page){background:#f4f8f4}
+.admin-body:not(.admin-orders-page) .admin-content{color:#1c3026}
+.admin-body:not(.admin-orders-page) .admin-page-heading h1,
+.admin-body:not(.admin-orders-page) .admin-panel-head h2{color:#193d2d}
+.admin-body:not(.admin-orders-page) .admin-panel,
+.admin-body:not(.admin-orders-page) .admin-table-wrap,
+.admin-body:not(.admin-orders-page) .admin-form-card,
+.admin-body:not(.admin-orders-page) .admin-filter-bar,
+.admin-body:not(.admin-orders-page) .admin-stat-card,
+.admin-body:not(.admin-orders-page) .admin-mini-card,
+.admin-body:not(.admin-orders-page) .report-card{
+  border-color:#dfe8df;
+  box-shadow:0 6px 16px rgba(18,52,40,.05);
+}
 .admin-body:not(.admin-orders-page) button:not(.admin-sidebar-toggle),
 .admin-body:not(.admin-orders-page) input[type="button"],
 .admin-body:not(.admin-orders-page) input[type="submit"],
@@ -130,41 +144,147 @@
 .admin-body:not(.admin-orders-page) .admin-panel-head a,
 .admin-body:not(.admin-orders-page) .quick-links a,
 .admin-body:not(.admin-orders-page) .admin-pagination a{
-  border-color:var(--admin-green)!important;
-  background-color:#2E7D32!important;
-  color:#fff!important;
+  border-color:#cfe0ce!important;
+  background-color:#eef5f1!important;
+  color:#1c4e3d!important;
+  transition:transform .18s ease,background-color .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease;
 }
 .admin-body:not(.admin-orders-page) button:not(.admin-sidebar-toggle):hover,
 .admin-body:not(.admin-orders-page) input[type="button"]:hover,
-.admin-body:not(.admin-orders-page) input[type="submit"]:hover,
 .admin-body:not(.admin-orders-page) .admin-btn:hover,
 .admin-body:not(.admin-orders-page) [role="button"]:hover,
 .admin-body:not(.admin-orders-page) .admin-panel-head a:hover,
 .admin-body:not(.admin-orders-page) .quick-links a:hover,
 .admin-body:not(.admin-orders-page) .admin-pagination a:hover{
-  border-color:#064d3b!important;
-  background-color:#064d3b!important;
+  border-color:#a9ceb0!important;
+  background-color:#f3f8f4!important;
+  color:#0c5a42!important;
+  box-shadow:0 7px 15px rgba(18,52,40,.08);
+  transform:translateY(-1px);
+}
+.admin-body:not(.admin-orders-page) button[type="submit"],
+.admin-body:not(.admin-orders-page) input[type="submit"],
+.admin-body:not(.admin-orders-page) .admin-btn-primary,
+.admin-body:not(.admin-orders-page) button.primary,
+.admin-body:not(.admin-orders-page) .payment-grid button.active,
+.admin-body:not(.admin-orders-page) .admin-pagination .active{
+  border-color:#0c5a42!important;
+  background:linear-gradient(135deg,#0c5a42,#16815c)!important;
+  color:#fff!important;
+}
+.admin-body:not(.admin-orders-page) button[type="submit"]:hover,
+.admin-body:not(.admin-orders-page) input[type="submit"]:hover,
+.admin-body:not(.admin-orders-page) .admin-btn-primary:hover,
+.admin-body:not(.admin-orders-page) button.primary:hover,
+.admin-body:not(.admin-orders-page) .payment-grid button.active:hover{
+  border-color:#0a4b37!important;
+  background:#0a4b37!important;
   color:#fff!important;
 }
 .admin-body:not(.admin-orders-page) button:disabled,
 .admin-body:not(.admin-orders-page) input[type="button"]:disabled,
 .admin-body:not(.admin-orders-page) input[type="submit"]:disabled{
-  border-color:#8aa99a!important;
-  background-color:#8aa99a!important;
-  color:#fff!important;
+  border-color:#d5dfd7!important;
+  background:#e8eee9!important;
+  color:#78847c!important;
   cursor:not-allowed;
-}
-.admin-body:not(.admin-orders-page) .admin-btn-danger,
-.admin-body:not(.admin-orders-page) .admin-icon-btn.danger,
-.admin-body:not(.admin-orders-page) .admin-btn-danger:hover,
-.admin-body:not(.admin-orders-page) .admin-icon-btn.danger:hover{
-  border-color:var(--admin-red)!important;
-  background-color:var(--admin-red)!important;
-  color:#fff!important;
+  opacity:.75;
 }
 .admin-body:not(.admin-orders-page) .admin-sidebar-toggle,
 .admin-body:not(.admin-orders-page) .admin-sidebar-toggle:hover{
   border-color:transparent!important;
-  background-color:transparent!important;
+  background:transparent!important;
+  box-shadow:none;
   color:#fff!important;
+  transform:none;
+}
+.admin-body:not(.admin-orders-page) .btn.danger,
+.admin-body:not(.admin-orders-page) .btn-danger,
+.admin-body:not(.admin-orders-page) .admin-btn-danger,
+.admin-body:not(.admin-orders-page) .admin-icon-btn.danger{
+  border-color:#b42318!important;
+  background:#d92d20!important;
+  color:#fff!important;
+}
+.admin-body:not(.admin-orders-page) .btn.danger:hover,
+.admin-body:not(.admin-orders-page) .btn-danger:hover,
+.admin-body:not(.admin-orders-page) .admin-btn-danger:hover,
+.admin-body:not(.admin-orders-page) .admin-icon-btn.danger:hover{
+  border-color:#912018!important;
+  background:#b42318!important;
+  color:#fff!important;
+}
+
+/* Animated store actions */
+.dark-stores-layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;align-items:start;gap:18px}
+.dark-stores-list{min-width:0}
+.dark-stores-add .form-card{border:1px solid #dfe8df;border-radius:16px;box-shadow:0 10px 24px rgba(18,52,40,.07)}
+.dark-stores-table{overflow-x:auto;border:1px solid #dfe8df;border-radius:16px;background:#fff;box-shadow:0 8px 22px rgba(18,52,40,.05)}
+.dark-stores-table table{min-width:920px}
+.dark-stores-table td:last-child{min-width:255px}
+.store-actions{display:flex;align-items:flex-start;gap:7px;flex-wrap:wrap}
+.store-edit-action{position:relative}
+.store-edit-action summary{padding:7px 11px;border:1px solid #cfe0ce;border-radius:999px;background:#eef5f1;color:#1c4e3d;font-size:12px;font-weight:800;cursor:pointer;list-style:none;transition:transform .18s ease,background-color .18s ease,box-shadow .18s ease}
+.store-edit-action summary::-webkit-details-marker{display:none}
+.store-edit-action summary:after{content:"⌄";margin-left:7px}
+.store-edit-action[open] summary:after{content:"⌃"}
+.store-edit-action summary:hover{transform:translateY(-2px);background:#e2f0e5;box-shadow:0 6px 14px rgba(18,52,40,.1)}
+.store-edit-action[open]{flex:1 1 100%}
+.store-edit-form{position:static;width:min(340px,calc(100vw - 32px));max-width:100%;min-width:220px;padding:15px;border:1px solid #dfe8df;border-radius:14px;background:#fff;box-shadow:0 10px 24px rgba(18,52,40,.12)}
+.store-action-form{display:inline-flex}
+.admin-body:not(.admin-orders-page) .store-actions .btn{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:6px 11px;border:1px solid #cfe0ce!important;border-radius:999px;background:#eef5f1!important;color:#1c4e3d!important;font-size:11px;font-weight:800;text-decoration:none;transition:transform .18s ease,background-color .18s ease,box-shadow .18s ease}
+.admin-body:not(.admin-orders-page) .store-actions .btn:hover{transform:translateY(-2px);border-color:#a9ceb0!important;background:#f3f8f4!important;box-shadow:0 7px 15px rgba(18,52,40,.1)}
+.admin-body:not(.admin-orders-page) .store-actions .btn-primary{border-color:#0c5a42!important;background:linear-gradient(135deg,#0c5a42,#16815c)!important;color:#fff!important}
+.admin-body:not(.admin-orders-page) .store-actions .btn-primary:hover{background:#0a4b37!important}
+
+/* Clear, distinct catalog actions */
+.catalog-row-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.admin-body:not(.admin-orders-page) .catalog-row-actions .action-link{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:5px 10px;border:1px solid #cfe0ce!important;border-radius:999px;background:#eef5f1!important;color:#1c4e3d!important;font-size:12px;font-weight:800;line-height:1.2;text-decoration:none;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,background-color .18s ease}
+.admin-body:not(.admin-orders-page) .catalog-row-actions .action-link:hover{transform:translateY(-2px);box-shadow:0 6px 13px rgba(18,52,40,.1)}
+.admin-body:not(.admin-orders-page) .catalog-row-actions .action-link.edit,
+.admin-body:not(.admin-orders-page) .catalog-row-actions .action-link.action-show{border-color:#b8dfc2!important;background:#e7f7eb!important;color:#176a3c!important}
+.admin-body:not(.admin-orders-page) .catalog-row-actions .action-link.action-hide{border-color:#f1d9a8!important;background:#fff4dc!important;color:#8a5a00!important}
+.admin-body:not(.admin-orders-page) .catalog-row-actions .action-link.action-rescale{border-color:#b9dce0!important;background:#e8f5f5!important;color:#17636a!important}
+.admin-body:not(.admin-orders-page) .catalog-row-actions .action-link.delete{border-color:#f4cfc9!important;background:#fce8e6!important;color:#9a2e24!important}
+
+/* Give Categories a cleaner, responsive management layout. */
+.categories-page-heading{padding:18px 22px;border:1px solid #dfe8df;border-radius:18px;background:radial-gradient(circle at 90% 15%,rgba(53,168,92,.12),transparent 30%),linear-gradient(115deg,#fff,#f0f9f2 68%,#fff7ec);box-shadow:0 10px 26px rgba(18,52,40,.06)}
+.categories-page-heading h2{color:#123d2a}
+.categories-layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;align-items:start;gap:18px}
+.categories-main{min-width:0}
+.categories-sidebar{width:auto}
+.categories-table-wrap{overflow-x:auto;border:1px solid #dfe8df;border-radius:16px;background:#fff;box-shadow:0 8px 22px rgba(18,52,40,.05)}
+.categories-table-wrap table{min-width:900px}
+.categories-table-wrap thead th{background:#eaf3eb;color:#1b342d}
+.categories-table-wrap tbody tr{transition:background-color .16s ease}
+.categories-table-wrap tbody tr:hover{background:#f6fbf7}
+.categories-form-card{border:1px solid #dfe8df;border-radius:16px;background:linear-gradient(150deg,#fff 55%,#f4fcf6);box-shadow:0 10px 24px rgba(18,52,40,.06)}
+.categories-shortcuts-card{margin-top:16px}
+.categories-add-product{display:block;width:100%;padding:11px 14px;border:1px solid #cfe0ce;border-radius:12px;background:#eef5f1;color:#1c4e3d;font-weight:800;text-align:center;text-decoration:none;transition:transform .18s ease,box-shadow .18s ease}
+.categories-add-product:hover{transform:translateY(-2px);box-shadow:0 7px 15px rgba(18,52,40,.1)}
+.admin-body:not(.admin-orders-page) .categories-drag-handle{border-color:#cfe0ce!important;border-radius:9px!important;background:#eef5f1!important;color:#1c4e3d!important;transition:transform .18s ease,background-color .18s ease}
+.categories-drag-handle:hover{transform:scale(1.05);background:#e2f0e5!important}
+.admin-body:not(.admin-orders-page) .categories-step-btn{min-height:21px;border:0!important;border-radius:5px;background:transparent!important;color:#1c4e3d!important;font-size:10px}
+.categories-step-btn:hover{color:#16815c!important}
+.categories-row-dragging{opacity:.55;background:#e8f6ed!important}
+.categories-delete-btn{border-radius:999px!important}
+
+/* Use uploaded or local product photos in the inventory list. */
+.inventory-product-identity{display:flex;align-items:center;gap:10px;min-width:170px}
+.inventory-product-image{display:block;width:46px;height:46px;flex:0 0 46px;overflow:hidden;border:1px solid #dfe8df;border-radius:11px;background:#fff}
+.inventory-product-copy{display:grid;gap:2px;font-weight:700}
+.inventory-product-copy .subtext{font-weight:400}
+@media(max-width:1050px){.dark-stores-layout{grid-template-columns:minmax(0,1fr) 300px}.categories-layout{grid-template-columns:minmax(0,1fr) 290px}}
+@media(max-width:760px){.dark-stores-layout,.categories-layout{grid-template-columns:1fr}.dark-stores-add,.categories-sidebar{width:100%}}
+@media(prefers-reduced-motion:reduce){
+  .store-edit-action summary,
+  .admin-body:not(.admin-orders-page) .store-actions .btn,
+  .admin-body:not(.admin-orders-page) .catalog-row-actions .action-link,
+  .categories-add-product,
+  .categories-table-wrap tbody tr,
+  .categories-drag-handle{transition:none!important}
+  .admin-body:not(.admin-orders-page) .store-actions .btn:hover,
+  .admin-body:not(.admin-orders-page) .catalog-row-actions .action-link:hover,
+  .categories-add-product:hover,
+  .categories-drag-handle:hover{transform:none}
 }
