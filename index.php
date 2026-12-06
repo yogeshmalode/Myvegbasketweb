@@ -321,7 +321,7 @@ $showStorefrontPromotions = $category === '' || $category === 'All';
       <button type="button" class="quick-filter-pill" data-product-filter="daily" aria-pressed="false">Daily Essentials <span>रोजच्या भाज्या</span></button>
       <button type="button" class="quick-filter-pill" data-product-filter="seasonal" aria-pressed="false">Seasonal Fruits <span>हंगामी फळे</span></button>
       <button type="button" class="quick-filter-pill" data-product-filter="cut" aria-pressed="false">Cut &amp; Peeled Veggies <span>कापलेल्या भाज्या</span></button>
-      <button type="button" class="quick-filter-clear" data-product-filter="all" aria-pressed="true">View all</button>
+      <button type="button" class="quick-filter-clear" data-product-filter="all" aria-pressed="true" style="color:#111827!important;">View all</button>
     </nav>
   </section>
 
