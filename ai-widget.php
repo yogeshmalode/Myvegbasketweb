@@ -15,9 +15,9 @@
     place-items: center;
     border: 0;
     border-radius: 50%;
-    background: linear-gradient(135deg, #78B82F, #639923);
-    box-shadow: 0 8px 24px rgba(35, 47, 62, .22);
-    color: #232F3E;
+    background: linear-gradient(135deg, #6366F1, #4338CA);
+    box-shadow: 0 8px 24px rgba(67, 56, 202, .32);
+    color: #fff;
     cursor: pointer;
     transition: transform .2s ease, box-shadow .2s ease;
   }
@@ -61,8 +61,8 @@
     align-items: center;
     justify-content: space-between;
     padding: 12px 16px;
-    background: linear-gradient(110deg, #78B82F, #639923);
-    color: #232F3E;
+    background: linear-gradient(110deg, #6366F1, #4338CA);
+    color: #fff;
   }
 
   .basket-ai-title {
@@ -72,7 +72,7 @@
 
   .basket-ai-subtitle {
     margin: 3px 0 0;
-    color: rgba(35, 47, 62, .78);
+    color: rgba(255, 255, 255, .82);
     font: 12px/1.3 system-ui, sans-serif;
   }
 
@@ -83,8 +83,8 @@
     place-items: center;
     border: 0;
     border-radius: 50%;
-    background: rgba(255, 255, 255, .15);
-    color: #232F3E;
+    background: rgba(255, 255, 255, .18);
+    color: #fff;
     cursor: pointer;
   }
 
@@ -119,7 +119,7 @@
   .basket-ai-bubble--user {
     align-self: flex-end;
     border-bottom-right-radius: 5px;
-    background: #232F3E;
+    background: #4F46E5;
     color: #fff;
   }
 
@@ -133,7 +133,7 @@
     height: 7px;
     margin-left: 7px;
     border-radius: 50%;
-    background: #78B82F;
+    background: #6366F1;
     content: "";
     animation: basket-ai-pulse .8s ease-in-out infinite alternate;
   }
@@ -170,7 +170,7 @@
     place-items: center;
     border: 0;
     border-radius: 50%;
-    background: #232F3E;
+    background: #4F46E5;
     color: #fff;
     cursor: pointer;
   }

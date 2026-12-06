@@ -35,7 +35,7 @@
 
 <a href="https://wa.me/<?= WHATSAPP_NUMBER ?>?text=<?= rawurlencode('Hello, I need help with my order.') ?>"
    target="_blank" rel="noopener noreferrer" title="Chat with us on WhatsApp"
-   style="position:fixed; width:56px; height:56px; bottom:22px; right:22px; background-color:#78B82F; color:#232F3E; border-radius:50%; display:flex; align-items:center; justify-content:center; box-shadow:2px 2px 10px rgba(35,47,62,0.3); z-index:1000; text-decoration:none; font-size:28px;">
+   style="position:fixed; width:56px; height:56px; bottom:22px; right:22px; background-color:#25D366; color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; box-shadow:2px 2px 10px rgba(35,47,62,0.3); z-index:1000; text-decoration:none; font-size:28px;">
   💬
 </a>
 
