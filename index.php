@@ -242,45 +242,6 @@ $renderProductCard = static function (array $veg, bool $compact = false, bool $e
     return (string)ob_get_clean();
 };
 
-$dealProducts = array_values(array_filter(
-    $vegetables,
-    static fn(array $veg): bool => get_effective_price($veg) < (float)$veg['price']
-));
-$dealTickerItems = [];
-foreach (array_slice($activeOffers, 0, 6) as $offer) {
-    $offerBadge = $offer['discount_type'] === 'percent'
-        ? number_format((float)$offer['discount_value'], 0) . '% OFF'
-        : ($offer['discount_type'] === 'flat'
-            ? SITE_CURRENCY . number_format((float)$offer['discount_value'], 0) . ' OFF'
-            : 'FREE DELIVERY');
-    $dealTickerItems[] = [
-        'label' => $offerBadge,
-        'title' => (string)$offer['title'],
-        'detail' => !empty($offer['coupon_code']) ? 'Use code ' . (string)$offer['coupon_code'] : 'Shop this offer',
-        'href' => BASE_URL . '/offers.php#offer-' . (int)$offer['id'],
-        'image' => BASE_URL . '/assets/images/' . (
-            $offer['discount_type'] === 'free_delivery'
-                ? 'free-delivery-weekend-banner.png'
-                : 'welcome-offer-banner.png'
-        ),
-        'action' => 'GET DEAL',
-    ];
-}
-if (!in_array(current_customer_type(), ['hotel', 'shop'], true)) {
-    foreach (array_slice($dealProducts, 0, 6) as $dealProduct) {
-        $regularPrice = (float)$dealProduct['price'];
-        $salePrice = get_effective_price($dealProduct);
-        $discountPercent = max(1, (int)round((1 - $salePrice / $regularPrice) * 100));
-        $dealTickerItems[] = [
-            'label' => $discountPercent . '% PRICE DROP',
-            'title' => (string)$dealProduct['name'],
-            'detail' => 'Now ' . SITE_CURRENCY . number_format($salePrice, 2) . ' / ' . (string)$dealProduct['unit'],
-            'href' => BASE_URL . '/index.php#product-' . (int)$dealProduct['id'],
-            'image_html' => veg_thumb_html($dealProduct, false, 'lazy'),
-            'action' => 'SHOP NOW',
-        ];
-    }
-}
 $showStorefrontPromotions = $category === '' || $category === 'All';
 ?>
 
@@ -413,36 +374,6 @@ $showStorefrontPromotions = $category === '' || $category === 'All';
   </section>
   <?php endif; ?>
 
-  <?php if ($showStorefrontPromotions && $dealTickerItems): ?>
-  <section class="deal-ticker-section container" aria-label="Current deals and price drops">
-    <div class="deal-ticker-shell">
-      <div class="deal-ticker-heading">
-        <span><span class="deal-ticker-live-dot" aria-hidden="true"></span> TODAY'S DEALS</span>
-        <span class="deal-ticker-heading-note">FRESH PICKS · BIG SAVINGS</span>
-      </div>
-      <div class="deal-ticker-window">
-        <div class="deal-ticker-track" id="dealTickerTrack">
-          <?php for ($copy = 0; $copy < 2; $copy++): ?>
-            <div class="deal-ticker-group"<?= $copy === 1 ? ' aria-hidden="true"' : '' ?>>
-              <?php foreach ($dealTickerItems as $tickerItem): ?>
-                <a class="deal-ticker-item" href="<?= h($tickerItem['href']) ?>"<?= $copy === 1 ? ' tabindex="-1"' : '' ?>>
-                  <span class="deal-ticker-image" aria-hidden="true"><?php if (isset($tickerItem['image_html'])): ?><?= $tickerItem['image_html'] ?><?php else: ?><img src="<?= h($tickerItem['image']) ?>" alt="" loading="lazy" decoding="async"><?php endif; ?></span>
-                  <span class="deal-ticker-copy">
-                    <span class="deal-ticker-badge"><?= h($tickerItem['label']) ?></span>
-                    <strong><?= h($tickerItem['title']) ?></strong>
-                    <small><?= h($tickerItem['detail']) ?></small>
-                  </span>
-                  <span class="deal-ticker-cta"><?= h($tickerItem['action']) ?><b aria-hidden="true">→</b></span>
-                </a>
-              <?php endforeach; ?>
-            </div>
-          <?php endfor; ?>
-        </div>
-      </div>
-    </div>
-  </section>
-  <?php endif; ?>
-
   <div class="store-catalog-layout container">
     <aside class="catalog-sidebar" aria-labelledby="categoryHeading">
       <div class="catalog-sidebar-heading">
@@ -466,29 +397,6 @@ $showStorefrontPromotions = $category === '' || $category === 'All';
     </aside>
 
     <div class="store-catalog-main">
-      <?php if ($showStorefrontPromotions): ?>
-      <section class="deal-section" aria-labelledby="dealHeading">
-        <div class="quick-section-heading">
-          <div><p class="section-kicker">LIMITED-TIME SAVINGS</p><h2 id="dealHeading">Today's Offers</h2></div>
-          <a href="<?= BASE_URL ?>/offers.php" class="section-text-link">All offers <span aria-hidden="true">→</span></a>
-        </div>
-        <?php if ($dealProducts): ?>
-          <div class="sponsored-row">
-            <?php foreach (array_slice($dealProducts, 0, 10) as $dealIndex => $dealProduct): ?>
-              <?= $renderProductCard($dealProduct, true, $dealIndex === 0, $dealIndex === 0) ?>
-            <?php endforeach; ?>
-          </div>
-          <p class="ad-disclosure">Deal-priced products shown here. Paid sponsored placements will be labelled when available.</p>
-        <?php else: ?>
-          <a class="empty-ad-slot" href="<?= BASE_URL ?>/enquiry.php">
-            <span class="empty-ad-icon" aria-hidden="true">✳</span>
-            <span><strong>Brand promotion space</strong><small>Contact us to feature a verified campaign here.</small></span>
-            <span class="empty-ad-action">Enquire →</span>
-          </a>
-        <?php endif; ?>
-      </section>
-      <?php endif; ?>
-
       <section class="product-section" id="shop" aria-labelledby="shopHeading">
         <div class="quick-section-heading product-heading">
           <div>
