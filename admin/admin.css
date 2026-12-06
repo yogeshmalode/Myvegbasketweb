@@ -215,10 +215,21 @@
   color:#fff!important;
 }
 
-/* Animated store actions */
-.dark-stores-layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;align-items:start;gap:18px}
+.admin-body.admin-wide-page .admin-content{max-width:none}
+
+/* Expandable, full-width management forms */
+.dark-stores-layout,.riders-page,.categories-layout{display:block;min-width:0}
 .dark-stores-list{min-width:0}
-.dark-stores-add .form-card{border:1px solid #dfe8df;border-radius:16px;box-shadow:0 10px 24px rgba(18,52,40,.07)}
+.dark-stores-add,.rider-add-panel,.categories-add-panel{display:block;margin:0 0 16px;overflow:hidden;border:1px solid #cfe0d3;border-radius:15px;background:#fff;box-shadow:0 8px 20px rgba(18,52,40,.07)}
+.dark-stores-add>summary,.rider-add-panel>summary,.categories-add-panel>summary{display:flex;align-items:center;min-height:52px;padding:13px 18px;background:linear-gradient(110deg,#0c5a42,#16815c);color:#fff;font-size:14px;font-weight:800;cursor:pointer;list-style:none}
+.dark-stores-add>summary::-webkit-details-marker,.rider-add-panel>summary::-webkit-details-marker,.categories-add-panel>summary::-webkit-details-marker{display:none}
+.dark-stores-add>summary:after,.rider-add-panel>summary:after,.categories-add-panel>summary:after{content:"＋";margin-left:auto;font-size:20px;line-height:1}
+.dark-stores-add[open]>summary:after,.rider-add-panel[open]>summary:after,.categories-add-panel[open]>summary:after{content:"−"}
+.dark-stores-add>summary:hover,.rider-add-panel>summary:hover,.categories-add-panel>summary:hover{background:linear-gradient(110deg,#084a37,#0f704f)}
+.dark-stores-add-body,.rider-add-body,.categories-add-body{padding:18px;border-top:1px solid #e6eee8}
+.store-add-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.store-add-fields .form-group,.rider-add-fields .form-group,.categories-add-fields .form-group{margin:0;min-width:0}
+.store-add-submit,.rider-add-submit{display:flex;justify-content:flex-end;margin-top:14px}
 .dark-stores-table{overflow-x:auto;border:1px solid #dfe8df;border-radius:16px;background:#fff;box-shadow:0 8px 22px rgba(18,52,40,.05)}
 .dark-stores-table table{min-width:920px}
 .dark-stores-table td:last-child{min-width:255px}
@@ -237,6 +248,18 @@
 .admin-body:not(.admin-orders-page) .store-actions .btn-primary{border-color:#0c5a42!important;background:linear-gradient(135deg,#0c5a42,#16815c)!important;color:#fff!important}
 .admin-body:not(.admin-orders-page) .store-actions .btn-primary:hover{background:#0a4b37!important}
 
+/* Keep rider details readable and make availability immediately visible. */
+.rider-add-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.riders-table-wrap{min-width:0;overflow-x:auto;border:1px solid #dfe8df;border-radius:16px;background:#fff;box-shadow:0 8px 22px rgba(18,52,40,.05)}
+.riders-table-wrap .table-wrap{overflow:visible}
+.riders-table-wrap table{min-width:1050px}
+.rider-availability-select{min-height:34px!important;padding:0 28px 0 11px!important;border:1px solid transparent!important;border-radius:999px!important;color:#fff!important;font-size:12px!important;font-weight:800!important;cursor:pointer}
+.rider-availability-select.availability-available{background:#16803c!important;border-color:#126d32!important}
+.rider-availability-select.availability-busy{background:#c77708!important;border-color:#a86406!important}
+.rider-availability-select.availability-offline{background:#b42318!important;border-color:#912018!important}
+.rider-availability-select option{background:#fff;color:#1c3026}
+.rider-availability-select:focus-visible{outline:3px solid rgba(22,128,60,.25);outline-offset:2px}
+
 /* Clear, distinct catalog actions */
 .catalog-row-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .admin-body:not(.admin-orders-page) .catalog-row-actions .action-link{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:5px 10px;border:1px solid #cfe0ce!important;border-radius:999px;background:#eef5f1!important;color:#1c4e3d!important;font-size:12px;font-weight:800;line-height:1.2;text-decoration:none;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,background-color .18s ease}
@@ -247,21 +270,21 @@
 .admin-body:not(.admin-orders-page) .catalog-row-actions .action-link.action-rescale{border-color:#b9dce0!important;background:#e8f5f5!important;color:#17636a!important}
 .admin-body:not(.admin-orders-page) .catalog-row-actions .action-link.delete{border-color:#f4cfc9!important;background:#fce8e6!important;color:#9a2e24!important}
 
-/* Give Categories a cleaner, responsive management layout. */
+/* Keep category creation compact until requested, with the table full width. */
 .categories-page-heading{padding:18px 22px;border:1px solid #dfe8df;border-radius:18px;background:radial-gradient(circle at 90% 15%,rgba(53,168,92,.12),transparent 30%),linear-gradient(115deg,#fff,#f0f9f2 68%,#fff7ec);box-shadow:0 10px 26px rgba(18,52,40,.06)}
 .categories-page-heading h2{color:#123d2a}
-.categories-layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;align-items:start;gap:18px}
 .categories-main{min-width:0}
-.categories-sidebar{width:auto}
+.categories-toolbar{display:flex;align-items:flex-start;gap:12px;margin-bottom:16px}
+.categories-add-panel{flex:1;min-width:0;margin:0}
+.categories-add-fields{display:grid;grid-template-columns:minmax(200px,1fr) minmax(260px,1.3fr) auto;align-items:end;gap:14px}
+.categories-add-submit{padding-bottom:0}
+.categories-add-product{display:inline-flex;align-items:center;justify-content:center;min-height:52px;flex:0 0 auto;padding:11px 16px!important;border:1px solid #0c5a42!important;border-radius:12px!important;background:linear-gradient(110deg,#0c5a42,#16815c)!important;color:#fff!important;font-weight:800;text-align:center;text-decoration:none;transition:transform .18s ease,box-shadow .18s ease}
+.categories-add-product:hover{transform:translateY(-2px);box-shadow:0 7px 15px rgba(18,52,40,.15)}
 .categories-table-wrap{overflow-x:auto;border:1px solid #dfe8df;border-radius:16px;background:#fff;box-shadow:0 8px 22px rgba(18,52,40,.05)}
 .categories-table-wrap table{min-width:900px}
 .categories-table-wrap thead th{background:#eaf3eb;color:#1b342d}
 .categories-table-wrap tbody tr{transition:background-color .16s ease}
 .categories-table-wrap tbody tr:hover{background:#f6fbf7}
-.categories-form-card{border:1px solid #dfe8df;border-radius:16px;background:linear-gradient(150deg,#fff 55%,#f4fcf6);box-shadow:0 10px 24px rgba(18,52,40,.06)}
-.categories-shortcuts-card{margin-top:16px}
-.categories-add-product{display:block;width:100%;padding:11px 14px;border:1px solid #cfe0ce;border-radius:12px;background:#eef5f1;color:#1c4e3d;font-weight:800;text-align:center;text-decoration:none;transition:transform .18s ease,box-shadow .18s ease}
-.categories-add-product:hover{transform:translateY(-2px);box-shadow:0 7px 15px rgba(18,52,40,.1)}
 .admin-body:not(.admin-orders-page) .categories-drag-handle{border-color:#cfe0ce!important;border-radius:9px!important;background:#eef5f1!important;color:#1c4e3d!important;transition:transform .18s ease,background-color .18s ease}
 .categories-drag-handle:hover{transform:scale(1.05);background:#e2f0e5!important}
 .admin-body:not(.admin-orders-page) .categories-step-btn{min-height:21px;border:0!important;border-radius:5px;background:transparent!important;color:#1c4e3d!important;font-size:10px}
@@ -274,15 +297,19 @@
 .inventory-product-image{display:block;width:46px;height:46px;flex:0 0 46px;overflow:hidden;border:1px solid #dfe8df;border-radius:11px;background:#fff}
 .inventory-product-copy{display:grid;gap:2px;font-weight:700}
 .inventory-product-copy .subtext{font-weight:400}
-@media(max-width:1050px){.dark-stores-layout{grid-template-columns:minmax(0,1fr) 300px}.categories-layout{grid-template-columns:minmax(0,1fr) 290px}}
-@media(max-width:760px){.dark-stores-layout,.categories-layout{grid-template-columns:1fr}.dark-stores-add,.categories-sidebar{width:100%}}
+@media(max-width:1050px){.store-add-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.rider-add-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.categories-toolbar{flex-direction:column}.categories-add-panel,.categories-add-product{width:100%}.categories-add-fields{grid-template-columns:1fr}}
+@media(max-width:600px){.store-add-fields,.rider-add-fields{grid-template-columns:1fr}.dark-stores-add-body,.rider-add-body,.categories-add-body{padding:14px}}
 @media(prefers-reduced-motion:reduce){
   .store-edit-action summary,
   .admin-body:not(.admin-orders-page) .store-actions .btn,
   .admin-body:not(.admin-orders-page) .catalog-row-actions .action-link,
   .categories-add-product,
   .categories-table-wrap tbody tr,
-  .categories-drag-handle{transition:none!important}
+  .categories-drag-handle,
+  .dark-stores-add>summary,
+  .rider-add-panel>summary,
+  .categories-add-panel>summary{transition:none!important}
   .admin-body:not(.admin-orders-page) .store-actions .btn:hover,
   .admin-body:not(.admin-orders-page) .catalog-row-actions .action-link:hover,
   .categories-add-product:hover,

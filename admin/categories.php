@@ -203,8 +203,31 @@ include __DIR__ . '/includes/admin_header.php';
   <?php unset($_SESSION['flash']); ?>
 <?php endif; ?>
 
+<div class="categories-toolbar">
+  <details class="categories-add-panel">
+    <summary>Add category</summary>
+    <div class="categories-add-body">
+      <form method="post" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="<?= h(csrf_token()) ?>">
+        <input type="hidden" name="add_category" value="1">
+        <div class="categories-add-fields">
+          <div class="form-group">
+            <label for="name">Category name</label>
+            <input type="text" id="name" name="name" placeholder="e.g. Exotic Vegetables" required>
+          </div>
+          <div class="form-group">
+            <label for="newCategoryImage">Category image or logo (optional)</label>
+            <input type="file" id="newCategoryImage" name="category_image" accept="image/jpeg,image/png,image/webp">
+            <small style="color:#5B6656;">JPG, PNG, or WEBP; up to 5 MB.</small>
+          </div>
+          <div class="categories-add-submit"><button class="btn btn-primary">Add category</button></div>
+        </div>
+      </form>
+    </div>
+  </details>
+  <a href="add_vegetable.php" class="btn categories-add-product">+ Add Vegetable</a>
+</div>
 <div class="categories-layout">
-  <div class="categories-main">
     <div class="table-wrap categories-table-wrap">
       <table>
         <thead>
@@ -287,31 +310,6 @@ include __DIR__ . '/includes/admin_header.php';
         </tbody>
       </table>
     </div>
-  </div>
-  <aside class="categories-sidebar">
-    <div class="form-card categories-form-card">
-      <h3>Add category</h3>
-      <form method="post" enctype="multipart/form-data">
-        <input type="hidden" name="csrf_token" value="<?= h(csrf_token()) ?>">
-        <input type="hidden" name="add_category" value="1">
-        <div class="form-group">
-          <label for="name">Category name</label>
-          <input type="text" id="name" name="name" placeholder="e.g. Exotic Vegetables" required>
-        </div>
-        <div class="form-group">
-          <label for="newCategoryImage">Category image or logo (optional)</label>
-          <input type="file" id="newCategoryImage" name="category_image" accept="image/jpeg,image/png,image/webp">
-          <small style="color:#5B6656;">JPG, PNG, or WEBP; up to 5 MB.</small>
-        </div>
-        <div style="text-align:right;">
-          <button class="btn btn-primary">Add category</button>
-        </div>
-      </form>
-    </div>
-    <div class="form-card categories-form-card categories-shortcuts-card">
-      <a href="add_vegetable.php" class="btn categories-add-product">+ Add Vegetable</a>
-    </div>
-  </aside>
 </div>
 
 <script>

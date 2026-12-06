@@ -100,6 +100,22 @@ include __DIR__ . '/includes/admin_header.php';
 <div class="section-head"><h2>Stores &amp; Branches</h2><p>Manage all physical branches from this central admin. Orders are assigned to the nearest active branch; each branch can have its own staff, riders, stock, and procurement flow. Use the daily figures below to compare branch activity. SaaS tenant setup remains separate from physical branch management.</p></div>
 <?php if(!empty($_SESSION['flash'])){ echo '<div class="alert alert-'.h($_SESSION['flash']['type']).'">'.h($_SESSION['flash']['message']).'</div>'; unset($_SESSION['flash']); } ?>
 <div class="dark-stores-layout">
+  <details class="dark-stores-add">
+    <summary>Add a branch</summary>
+    <div class="dark-stores-add-body">
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="<?= h(csrf_token()) ?>">
+        <input type="hidden" name="add_store" value="1">
+        <div class="store-add-fields">
+          <div class="form-group"><label>Branch name</label><input name="name" maxlength="150" required></div>
+          <div class="form-group"><label>Latitude</label><input name="lat" type="number" min="-90" max="90" step="0.0000001" required></div>
+          <div class="form-group"><label>Longitude</label><input name="lng" type="number" min="-180" max="180" step="0.0000001" required></div>
+          <div class="form-group"><label>Service radius (km)</label><input name="service_radius_km" type="number" min="0.1" max="1000" step="0.1" value="5" required></div>
+        </div>
+        <div class="store-add-submit"><button class="btn btn-primary">Add branch</button></div>
+      </form>
+    </div>
+  </details>
   <div class="dark-stores-list">
     <div class="table-wrap dark-stores-table"><table><thead><tr><th>#</th><th>Branch</th><th>Today</th><th>Riders</th><th>Service Area</th><th>Availability</th><th>Procurement</th><th>Actions</th></tr></thead><tbody>
       <?php foreach($stores as $s): ?>
@@ -148,13 +164,5 @@ include __DIR__ . '/includes/admin_header.php';
       <?php endforeach; if(empty($stores)) echo '<tr><td colspan="8" style="text-align:center;color:#5B6656;">No branches yet.</td></tr>'; ?>
     </tbody></table></div>
   </div>
-  <aside class="dark-stores-add"><div class="form-card"><h3>Add branch</h3>
-    <form method="post"><input type="hidden" name="csrf_token" value="<?= h(csrf_token()) ?>"><input type="hidden" name="add_store" value="1">
-      <div class="form-group"><label>Branch name</label><input name="name" maxlength="150" required></div>
-      <div class="form-group"><label>Latitude</label><input name="lat" type="number" min="-90" max="90" step="0.0000001" required></div>
-      <div class="form-group"><label>Longitude</label><input name="lng" type="number" min="-180" max="180" step="0.0000001" required></div>
-      <div class="form-group"><label>Service radius (km)</label><input name="service_radius_km" type="number" min="0.1" max="1000" step="0.1" value="5" required></div>
-      <div style="text-align:right;"><button class="btn btn-primary">Add branch</button></div>
-    </form></div></aside>
 </div>
 <?php include __DIR__ . '/includes/admin_footer.php'; ?>

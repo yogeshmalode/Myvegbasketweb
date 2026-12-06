@@ -2,6 +2,8 @@
 $admin_username = $_SESSION['admin_username'] ?? 'Admin';
 $admin_role_label = ucfirst($_SESSION['admin_role'] ?? 'admin');
 $current_page = basename($_SERVER['PHP_SELF']);
+$wideAdminPages = ['dark_stores.php', 'deliveries.php', 'riders.php', 'categories.php'];
+$wideAdminClass = in_array($current_page, $wideAdminPages, true) ? ' admin-wide-page' : '';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -12,7 +14,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
 <link rel="stylesheet" href="../assets/css/style.css?v=<?= (int)filemtime(__DIR__ . '/../../assets/css/style.css') ?>">
 <link rel="stylesheet" href="admin.css?v=<?= (int)filemtime(__DIR__ . '/../admin.css') ?>">
 </head>
-<body class="admin-body<?= $current_page === 'orders.php' ? ' admin-orders-page' : '' ?>">
+<body class="admin-body<?= $current_page === 'orders.php' ? ' admin-orders-page' : '' ?><?= $wideAdminClass ?>">
 <header class="admin-topbar">
   <div class="admin-topbar-left">
     <button type="button" class="admin-sidebar-toggle" id="adminSidebarToggle" aria-expanded="true" aria-controls="adminSidebar" title="Hide/Show menu">☰</button>

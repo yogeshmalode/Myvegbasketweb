@@ -11,6 +11,15 @@ $stats = [
 
 $activeDeliveries = $pdo->query("SELECT o.id, o.customer_name, o.phone, o.address, o.order_status, o.delivery_lat, o.delivery_lng, r.name AS rider_name FROM orders o LEFT JOIN riders r ON r.id = o.rider_id WHERE o.order_status IN ('delivery_partner_assigned','out_for_delivery','arriving_soon') ORDER BY o.updated_at DESC LIMIT 20")->fetchAll();
 $pendingDeliveries = $pdo->query("SELECT o.id, o.customer_name, o.phone, o.address, o.order_status, r.name AS rider_name FROM orders o LEFT JOIN riders r ON r.id = o.rider_id WHERE o.order_status IN ('placed','processing','ready_for_pickup','assigning_rider') ORDER BY o.created_at DESC LIMIT 20")->fetchAll();
+$deliveryStatusClasses = [
+    'delivery_partner_assigned' => 'assigned',
+    'out_for_delivery' => 'out-for-delivery',
+    'arriving_soon' => 'arriving-soon',
+    'placed' => 'placed',
+    'processing' => 'processing',
+    'ready_for_pickup' => 'ready',
+    'assigning_rider' => 'assigning',
+];
 $orderLiveRefreshScope = 'admin';
 $orderLiveRefreshVersion = get_admin_order_refresh_version($pdo);
 $orderLiveRefreshPage = 'deliveries.php';
@@ -145,13 +154,24 @@ include __DIR__ . '/includes/admin_header.php';
   .delivery-panel tbody tr:last-child td { border-bottom: none; }
   .status-tag {
     display: inline-flex;
-    padding: 5px 8px;
+    align-items: center;
+    min-height: 28px;
+    padding: 5px 11px;
     border-radius: 999px;
     font-size: 0.72rem;
-    font-weight: 700;
-    background: #edf7f1;
-    color: #0d7a59;
+    font-weight: 800;
+    color: #fff;
+    white-space: nowrap;
+    box-shadow: 0 3px 8px rgba(20, 42, 33, .13);
   }
+  .status-tag.status-assigned { background: #2563a6; }
+  .status-tag.status-out-for-delivery { background: #14804a; }
+  .status-tag.status-arriving-soon { background: #087f8c; }
+  .status-tag.status-placed { background: #b96c05; }
+  .status-tag.status-processing { background: #7746ae; }
+  .status-tag.status-ready { background: #3156a3; }
+  .status-tag.status-assigning { background: #b45309; }
+  .status-tag.status-pending { background: #596661; }
   .empty-state {
     text-align: center;
     color: #68736f;
@@ -228,7 +248,7 @@ include __DIR__ . '/includes/admin_header.php';
                 <td>#ORD-<?= str_pad((int)$order['id'],5,'0',STR_PAD_LEFT) ?></td>
                 <td><?= h($order['customer_name']) ?></td>
                 <td><?= h($order['rider_name'] ?? 'Unassigned') ?></td>
-                <td><span class="status-tag"><?= h(get_order_status_options()[$order['order_status']] ?? ucfirst(str_replace('_',' ',$order['order_status']))) ?></span></td>
+                <td><span class="status-tag status-<?= h($deliveryStatusClasses[$order['order_status']] ?? 'pending') ?>"><?= h(get_order_status_options()[$order['order_status']] ?? ucfirst(str_replace('_',' ',$order['order_status']))) ?></span></td>
                 <td><?= $order['delivery_lat'] && $order['delivery_lng'] ? 'Live GPS' : 'Awaiting GPS' ?></td>
               </tr>
             <?php endforeach; if(!$activeDeliveries): ?><tr><td colspan="5" class="empty-state">No active deliveries.</td></tr><?php endif; ?>
@@ -250,7 +270,7 @@ include __DIR__ . '/includes/admin_header.php';
                 <td>#ORD-<?= str_pad((int)$order['id'],5,'0',STR_PAD_LEFT) ?></td>
                 <td><?= h($order['customer_name']) ?></td>
                 <td><?= h($order['rider_name'] ?? 'Unassigned') ?></td>
-                <td><span class="status-tag"><?= h(get_order_status_options()[$order['order_status']] ?? ucfirst(str_replace('_',' ',$order['order_status']))) ?></span></td>
+                <td><span class="status-tag status-<?= h($deliveryStatusClasses[$order['order_status']] ?? 'pending') ?>"><?= h(get_order_status_options()[$order['order_status']] ?? ucfirst(str_replace('_',' ',$order['order_status']))) ?></span></td>
                 <td><?= h(substr($order['address'],0,50)) ?></td>
               </tr>
             <?php endforeach; if(!$pendingDeliveries): ?><tr><td colspan="5" class="empty-state">No pending orders.</td></tr><?php endif; ?>

@@ -91,10 +91,42 @@ include __DIR__ . '/includes/admin_header.php';
 ?>
 <div class="section-head"><h2>Delivery Riders</h2><p>Manage rider accounts, login access, availability, and delivery store. Riders sign in at <a href="../delivery/login.php" target="_blank" rel="noopener">Rider Login</a>.</p></div>
 <?php if(!empty($_SESSION['flash'])){ echo '<div class="alert alert-'.h($_SESSION['flash']['type']).'">'.h($_SESSION['flash']['message']).'</div>'; unset($_SESSION['flash']); } ?>
-<div style="display:flex; gap:20px; align-items:flex-start;">
-  <div style="flex:1;">
+<div class="riders-page">
+  <details class="rider-add-panel">
+    <summary>Add rider</summary>
+    <div class="rider-add-body">
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="<?= h(csrf_token()) ?>">
+        <input type="hidden" name="add_rider" value="1">
+        <div class="rider-add-fields">
+          <div class="form-group"><label>Name</label><input name="name" required></div>
+          <div class="form-group"><label>Phone</label><input name="phone" required></div>
+          <div class="form-group"><label for="riderEmploymentType">Worker type <span aria-hidden="true">*</span></label>
+            <select name="employment_type" id="riderEmploymentType" required>
+              <option value="">Select permanent, part-time, or gig</option>
+              <option value="full_time">Permanent / full-time</option>
+              <option value="part_time">Part-time</option>
+              <option value="gig">Gig rider</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Vehicle</label><input name="vehicle"></div>
+          <div class="form-group"><label>Dark Store</label>
+            <select name="dark_store_id">
+              <option value="">— None —</option>
+              <?php foreach($darkStores as $ds): ?><option value="<?= $ds['id'] ?>"><?= h($ds['name']) ?></option><?php endforeach; ?>
+            </select>
+          </div>
+          <div class="form-group"><label>Login PIN</label><input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4,6}" minlength="4" maxlength="6" required placeholder="4-6 digits"></div>
+        </div>
+        <div class="rider-add-submit"><button class="btn btn-primary">Create rider account</button></div>
+      </form>
+    </div>
+  </details>
+  <div class="riders-table-wrap">
     <div class="table-wrap"><table><thead><tr><th>#</th><th>Name</th><th>Phone</th><th>Worker type</th><th>Vehicle</th><th>Login PIN</th><th>Dark Store</th><th>Availability</th><th>Active</th></tr></thead><tbody>
       <?php foreach($riders as $r): ?>
+        <?php $availability = $r['availability_status'] ?? 'available'; ?>
+        <?php if (!in_array($availability, ['available', 'busy', 'offline'], true)) $availability = 'available'; ?>
         <tr>
           <td><?= $r['id'] ?></td>
           <td><?= h($r['name']) ?></td>
@@ -117,7 +149,7 @@ include __DIR__ . '/includes/admin_header.php';
                   <option value="<?= $ds['id'] ?>" <?= (int)($r['dark_store_id'] ?? 0) === (int)$ds['id'] ? 'selected' : '' ?>><?= h($ds['name']) ?></option>
                 <?php endforeach; ?>
               </select>
-              <input type="hidden" name="availability_status" value="<?= h($r['availability_status'] ?? 'available') ?>">
+              <input type="hidden" name="availability_status" value="<?= h($availability) ?>">
             </form>
           </td>
           <td>
@@ -126,9 +158,9 @@ include __DIR__ . '/includes/admin_header.php';
               <input type="hidden" name="update_rider" value="1">
               <input type="hidden" name="rider_id" value="<?= $r['id'] ?>">
               <input type="hidden" name="dark_store_id" value="<?= (int)($r['dark_store_id'] ?? 0) ?>">
-              <select name="availability_status" onchange="this.form.submit()" style="min-height:30px;">
+              <select class="rider-availability-select availability-<?= h($availability) ?>" name="availability_status" onchange="this.form.submit()">
                 <?php foreach(['available'=>'Available','busy'=>'Busy','offline'=>'Offline'] as $val=>$label): ?>
-                  <option value="<?= $val ?>" <?= ($r['availability_status'] ?? 'available') === $val ? 'selected' : '' ?>><?= $label ?></option>
+                  <option value="<?= $val ?>" <?= $availability === $val ? 'selected' : '' ?>><?= $label ?></option>
                 <?php endforeach; ?>
               </select>
             </form>
@@ -138,27 +170,5 @@ include __DIR__ . '/includes/admin_header.php';
       <?php endforeach; if(empty($riders)) echo '<tr><td colspan="9" style="text-align:center;color:#5B6656;">No riders yet.</td></tr>'; ?>
     </tbody></table></div>
   </div>
-  <aside style="width:340px;"><div class="form-card"><h3>Add rider</h3>
-    <form method="post"><input type="hidden" name="csrf_token" value="<?= h(csrf_token()) ?>"><input type="hidden" name="add_rider" value="1">
-      <div class="form-group"><label>Name</label><input name="name" required></div>
-      <div class="form-group"><label>Phone</label><input name="phone" required></div>
-      <div class="form-group"><label for="riderEmploymentType">Worker type <span aria-hidden="true">*</span></label>
-        <select name="employment_type" id="riderEmploymentType" required>
-          <option value="">Select permanent, part-time, or gig</option>
-          <option value="full_time">Permanent / full-time</option>
-          <option value="part_time">Part-time</option>
-          <option value="gig">Gig rider</option>
-        </select>
-      </div>
-      <div class="form-group"><label>Vehicle</label><input name="vehicle"></div>
-      <div class="form-group"><label>Dark Store</label>
-        <select name="dark_store_id">
-          <option value="">— None —</option>
-          <?php foreach($darkStores as $ds): ?><option value="<?= $ds['id'] ?>"><?= h($ds['name']) ?></option><?php endforeach; ?>
-        </select>
-      </div>
-      <div class="form-group"><label>Login PIN</label><input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4,6}" minlength="4" maxlength="6" required placeholder="4-6 digits"></div>
-      <div style="text-align:right;"><button class="btn btn-primary">Add rider</button></div>
-    </form></div></aside>
 </div>
 <?php include __DIR__ . '/includes/admin_footer.php'; ?>
