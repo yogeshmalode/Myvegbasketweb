@@ -14,30 +14,99 @@
 @media(max-width:900px){.admin-topbar{padding:0 16px}.admin-brand{position:static;transform:none}.admin-brand{font-size:19px}.admin-user-copy,.admin-user-chevron{display:none}.admin-sidebar{transform:translateX(-100%);width:276px}.admin-sidebar-mobile-open .admin-sidebar{transform:translateX(0)}.admin-main,.admin-sidebar-collapsed .admin-main{margin-left:0}.admin-sidebar-collapsed .admin-sidebar{width:276px;transform:translateX(-100%)}.admin-sidebar-mobile-open .admin-sidebar-collapsed .admin-sidebar{transform:translateX(0)}.admin-sidebar-overlay{display:block;position:fixed;inset:68px 0 0;background:rgba(0,0,0,.28);z-index:80;opacity:0;pointer-events:none;transition:opacity .2s}.admin-sidebar-mobile-open .admin-sidebar-overlay{opacity:1;pointer-events:auto}.admin-content{padding:24px 16px 40px}}
 @media(max-width:600px){.admin-stat-grid,.report-cards,.admin-card-grid,.admin-form-grid,.admin-form-grid.three{grid-template-columns:1fr}.admin-page-heading{align-items:flex-start;flex-direction:column}.admin-page-heading h1{font-size:27px}.admin-brand span{display:none}.admin-content{padding:20px 12px 30px}.admin-user-top{min-width:auto}.payment-grid{grid-template-columns:1fr}.wastage-layout{grid-template-columns:1fr}}
 
-/* Admin-wide button text: keep all button labels white. */
-.admin-body:not(.admin-orders-page) button,
+.b2b-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 20px}.b2b-overview>div{display:flex;flex-direction:column;gap:7px;background:#fff;border:1px solid var(--admin-line);border-radius:13px;padding:17px 19px;box-shadow:var(--admin-shadow)}.b2b-overview span{color:var(--admin-muted);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}.b2b-overview strong{font-size:23px;color:var(--admin-green)}.b2b-create-account{max-width:680px;padding:0 18px}.b2b-create-account summary{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer;list-style:none}.b2b-create-account summary::-webkit-details-marker{display:none}.b2b-create-account summary>span:first-child{display:grid;gap:5px}.b2b-create-account summary strong{font-size:16px;color:var(--admin-text)}.b2b-create-account summary small{font-size:12px;color:var(--admin-muted)}.b2b-create-icon{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--admin-soft);color:var(--admin-green);font-size:20px;transition:transform .2s}.b2b-create-account[open] .b2b-create-icon{transform:rotate(45deg)}.b2b-create-account form{padding:4px 0 18px}.b2b-table-tools,.b2b-price-search{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px;background:#fff;border-bottom:1px solid var(--admin-line)}.b2b-table-tools label,.b2b-price-search label{font-size:12px;font-weight:700;color:#56635e}.b2b-table-tools input,.b2b-price-search input{height:38px;min-width:220px;flex:1;border:1px solid #d8e1dc;border-radius:8px;padding:0 11px;font:inherit;font-size:13px}.b2b-table-tools>span,.b2b-price-search>span{color:var(--admin-muted);font-size:12px;font-weight:700;white-space:nowrap}.b2b-price-search{max-width:720px;margin:0 0 14px;border:1px solid var(--admin-line);border-radius:12px}.b2b-price-search input{flex:1}.b2b-price-row input{width:145px;max-width:100%;height:36px;border:1px solid #d8e1dc;border-radius:7px;padding:0 8px;font:inherit}.b2b-price-preview{font-size:12px;font-weight:700;color:var(--admin-green);white-space:nowrap}.b2b-save-prices{min-height:42px;padding:0 18px}.b2b-quantity-form{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.b2b-quantity-form input{width:74px;height:33px;border:1px solid #d8e1dc;border-radius:7px;padding:0 7px;font:inherit}.b2b-quantity-form button{height:32px;border:1px solid #d8e1dc;border-radius:7px;background:#f7faf8;color:var(--admin-green);font-size:11px;font-weight:700;cursor:pointer}.billing-add{min-height:36px;padding:0 10px}.billing-search{display:flex;align-items:center;gap:10px}.billing-search input{flex:1}.billing-search span{font-size:11px;color:var(--admin-muted);white-space:nowrap}.billing-row{min-height:64px}.billing-row:hover{background:#f7faf8}.billing-row[hidden],.b2b-customer-row[hidden],.b2b-price-row[hidden]{display:none!important}
+/* Orders page theme shared across every other admin and dashboard page. */
+.admin-body:not(.admin-orders-page){
+  background:#f4f8f4;
+}
+.admin-body:not(.admin-orders-page) .admin-content{
+  color:#1c3026;
+}
+.admin-body:not(.admin-orders-page) .admin-page-heading h1,
+.admin-body:not(.admin-orders-page) .admin-panel-head h2{
+  color:#193d2d;
+}
+.admin-body:not(.admin-orders-page) .admin-panel,
+.admin-body:not(.admin-orders-page) .admin-table-wrap,
+.admin-body:not(.admin-orders-page) .admin-form-card,
+.admin-body:not(.admin-orders-page) .admin-filter-bar,
+.admin-body:not(.admin-orders-page) .admin-stat-card,
+.admin-body:not(.admin-orders-page) .admin-mini-card,
+.admin-body:not(.admin-orders-page) .report-card{
+  border-color:#dfe8df;
+  box-shadow:0 6px 16px rgba(18,52,40,.05);
+}
+.admin-body:not(.admin-orders-page) button:not(.admin-sidebar-toggle),
 .admin-body:not(.admin-orders-page) input[type="button"],
 .admin-body:not(.admin-orders-page) input[type="submit"],
 .admin-body:not(.admin-orders-page) .admin-btn,
-.admin-body:not(.admin-orders-page) .billing-add,
-.admin-body:not(.admin-orders-page) .payment-grid button,
-.admin-body:not(.admin-orders-page) [role="button"]{
-  color:#fff !important;
+.admin-body:not(.admin-orders-page) [role="button"],
+.admin-body:not(.admin-orders-page) .admin-panel-head a,
+.admin-body:not(.admin-orders-page) .quick-links a,
+.admin-body:not(.admin-orders-page) .admin-pagination a{
+  border-color:#cfe0ce!important;
+  background-color:#eef5f1!important;
+  color:#1c4e3d!important;
+  transition:transform .18s ease,background-color .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease;
 }
-.admin-body:not(.admin-orders-page) button:hover,
-.admin-body:not(.admin-orders-page) button:active,
-.admin-body:not(.admin-orders-page) button:focus,
+.admin-body:not(.admin-orders-page) button:not(.admin-sidebar-toggle):hover,
 .admin-body:not(.admin-orders-page) input[type="button"]:hover,
 .admin-body:not(.admin-orders-page) input[type="submit"]:hover,
 .admin-body:not(.admin-orders-page) .admin-btn:hover,
-.admin-body:not(.admin-orders-page) .admin-btn:active,
-.admin-body:not(.admin-orders-page) .billing-add:hover,
-.admin-body:not(.admin-orders-page) .payment-grid button:hover,
 .admin-body:not(.admin-orders-page) [role="button"]:hover,
-.admin-body:not(.admin-orders-page) [role="button"]:active{
-  color:#fff !important;
+.admin-body:not(.admin-orders-page) .admin-panel-head a:hover,
+.admin-body:not(.admin-orders-page) .quick-links a:hover,
+.admin-body:not(.admin-orders-page) .admin-pagination a:hover{
+  border-color:#a9ceb0!important;
+  background-color:#f3f8f4!important;
+  color:#0c5a42!important;
+  box-shadow:0 7px 15px rgba(18,52,40,.08);
+  transform:translateY(-1px);
 }
-.b2b-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 20px}.b2b-overview>div{display:flex;flex-direction:column;gap:7px;background:#fff;border:1px solid var(--admin-line);border-radius:13px;padding:17px 19px;box-shadow:var(--admin-shadow)}.b2b-overview span{color:var(--admin-muted);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}.b2b-overview strong{font-size:23px;color:var(--admin-green)}.b2b-create-account{max-width:680px;padding:0 18px}.b2b-create-account summary{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer;list-style:none}.b2b-create-account summary::-webkit-details-marker{display:none}.b2b-create-account summary>span:first-child{display:grid;gap:5px}.b2b-create-account summary strong{font-size:16px;color:var(--admin-text)}.b2b-create-account summary small{font-size:12px;color:var(--admin-muted)}.b2b-create-icon{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--admin-soft);color:var(--admin-green);font-size:20px;transition:transform .2s}.b2b-create-account[open] .b2b-create-icon{transform:rotate(45deg)}.b2b-create-account form{padding:4px 0 18px}.b2b-table-tools,.b2b-price-search{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px;background:#fff;border-bottom:1px solid var(--admin-line)}.b2b-table-tools label,.b2b-price-search label{font-size:12px;font-weight:700;color:#56635e}.b2b-table-tools input,.b2b-price-search input{height:38px;min-width:220px;flex:1;border:1px solid #d8e1dc;border-radius:8px;padding:0 11px;font:inherit;font-size:13px}.b2b-table-tools>span,.b2b-price-search>span{color:var(--admin-muted);font-size:12px;font-weight:700;white-space:nowrap}.b2b-price-search{max-width:720px;margin:0 0 14px;border:1px solid var(--admin-line);border-radius:12px}.b2b-price-search input{flex:1}.b2b-price-row input{width:145px;max-width:100%;height:36px;border:1px solid #d8e1dc;border-radius:7px;padding:0 8px;font:inherit}.b2b-price-preview{font-size:12px;font-weight:700;color:var(--admin-green);white-space:nowrap}.b2b-save-prices{min-height:42px;padding:0 18px}.b2b-quantity-form{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.b2b-quantity-form input{width:74px;height:33px;border:1px solid #d8e1dc;border-radius:7px;padding:0 7px;font:inherit}.b2b-quantity-form button{height:32px;border:1px solid #d8e1dc;border-radius:7px;background:#f7faf8;color:var(--admin-green);font-size:11px;font-weight:700;cursor:pointer}.billing-add{min-height:36px;padding:0 10px}.billing-search{display:flex;align-items:center;gap:10px}.billing-search input{flex:1}.billing-search span{font-size:11px;color:var(--admin-muted);white-space:nowrap}.billing-row{min-height:64px}.billing-row:hover{background:#f7faf8}.billing-row[hidden],.b2b-customer-row[hidden],.b2b-price-row[hidden]{display:none!important}
+.admin-body:not(.admin-orders-page) button[type="submit"],
+.admin-body:not(.admin-orders-page) input[type="submit"],
+.admin-body:not(.admin-orders-page) .admin-btn-primary,
+.admin-body:not(.admin-orders-page) button.primary,
+.admin-body:not(.admin-orders-page) .payment-grid button.active,
+.admin-body:not(.admin-orders-page) .admin-pagination .active{
+  border-color:#0c5a42!important;
+  background:linear-gradient(135deg,#0c5a42,#16815c)!important;
+  color:#fff!important;
+}
+.admin-body:not(.admin-orders-page) button[type="submit"]:hover,
+.admin-body:not(.admin-orders-page) input[type="submit"]:hover,
+.admin-body:not(.admin-orders-page) .admin-btn-primary:hover,
+.admin-body:not(.admin-orders-page) button.primary:hover,
+.admin-body:not(.admin-orders-page) .payment-grid button.active:hover{
+  border-color:#0a4b37!important;
+  background:#0a4b37!important;
+  color:#fff!important;
+}
+.admin-body:not(.admin-orders-page) .admin-btn-danger,
+.admin-body:not(.admin-orders-page) .admin-icon-btn.danger,
+.admin-body:not(.admin-orders-page) .admin-btn-danger:hover,
+.admin-body:not(.admin-orders-page) .admin-icon-btn.danger:hover{
+  border-color:#f4cfc9!important;
+  background:#fce8e6!important;
+  color:#9a2e24!important;
+}
+.admin-body:not(.admin-orders-page) button:disabled,
+.admin-body:not(.admin-orders-page) input[type="button"]:disabled,
+.admin-body:not(.admin-orders-page) input[type="submit"]:disabled{
+  border-color:#d5dfd7!important;
+  background:#e8eee9!important;
+  color:#78847c!important;
+  cursor:not-allowed;
+  opacity:.75;
+}
+.admin-body:not(.admin-orders-page) .admin-sidebar-toggle,
+.admin-body:not(.admin-orders-page) .admin-sidebar-toggle:hover{
+  border-color:transparent!important;
+  background:transparent!important;
+  box-shadow:none;
+  color:#fff!important;
+  transform:none;
+}
 @media(max-width:700px){.b2b-overview{grid-template-columns:1fr}.b2b-price-search{align-items:stretch}.b2b-price-search input{min-width:0}.b2b-table-tools{align-items:stretch}.b2b-table-tools input{min-width:0}.billing-search{align-items:stretch;flex-wrap:wrap}.billing-search input{min-width:100%}.billing-search span{width:100%}.b2b-quantity-form{min-width:150px}}
 .billing-product-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(170px,.65fr);gap:10px;margin:0 20px 12px}
 .billing-filter-control{display:block;min-width:0;color:var(--admin-muted);font-size:11px;font-weight:700}
