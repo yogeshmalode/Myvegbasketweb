@@ -1589,6 +1589,69 @@ a:has(.offers-ticker-track):hover .offers-ticker-track{
   color:#fff;
 }
 
+/* Add a little motion and stronger hierarchy to the browse-by-need area. */
+.quick-discovery .quick-category-card{
+  animation:quick-discovery-enter .55s cubic-bezier(.2,.7,.25,1) both;
+}
+.quick-discovery .quick-category-card:nth-child(2){
+  animation-delay:.1s;
+}
+.quick-discovery .quick-category-art{
+  transition:transform .35s cubic-bezier(.2,.7,.25,1),box-shadow .35s ease;
+}
+.quick-discovery .quick-category-card:hover .quick-category-art{
+  transform:scale(1.07) rotate(-4deg);
+  box-shadow:0 12px 28px rgba(35,47,62,.14);
+}
+.quick-subcategory-pills{
+  padding:8px 10px;
+  border:1px solid #E1E4E8;
+  border-radius:16px;
+  background:linear-gradient(110deg,#fff,#F4F8ED,#fff);
+  background-size:200% 100%;
+  animation:quick-browse-shimmer 8s ease-in-out infinite;
+}
+.quick-subcategory-heading{
+  color:#111827!important;
+}
+.quick-subcategory-heading span{
+  display:inline-block;
+  animation:quick-browse-arrow 1.8s ease-in-out infinite;
+}
+.quick-filter-pill,
+.quick-filter-clear{
+  transition:transform .22s ease,box-shadow .22s ease,background-color .22s ease,border-color .22s ease,color .22s ease;
+}
+.quick-filter-pill:hover,
+.quick-filter-clear:hover{
+  transform:translateY(-3px);
+  box-shadow:0 7px 16px rgba(22,101,52,.16);
+}
+@keyframes quick-discovery-enter{
+  from{opacity:0;transform:translateY(14px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes quick-browse-shimmer{
+  0%,100%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+}
+@keyframes quick-browse-arrow{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(3px)}
+}
+@media(prefers-reduced-motion:reduce){
+  .quick-discovery .quick-category-card,
+  .quick-subcategory-pills,
+  .quick-subcategory-heading span{
+    animation:none!important;
+  }
+  .quick-discovery .quick-category-art,
+  .quick-filter-pill,
+  .quick-filter-clear{
+    transition:none!important;
+  }
+}
+
 /* Website-wide button text: keep all button labels white. */
 button,
 input[type="button"],

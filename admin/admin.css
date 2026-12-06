@@ -51,3 +51,51 @@
 .billing-cart-thumb img{width:100%!important;height:100%!important;max-width:100%;padding:3px!important;border-radius:8px!important;background:transparent!important;object-fit:contain}
 .billing-cart-thumb img+span{font-size:20px!important}
 .billing-cart-thumb>span:only-child{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:20px!important}
+
+/* Restore readable forest-green actions after the shared white button-text rule. */
+.admin-body button:not(.admin-sidebar-toggle),
+.admin-body input[type="button"],
+.admin-body input[type="submit"],
+.admin-body .admin-btn,
+.admin-body [role="button"],
+.admin-body .admin-panel-head a,
+.admin-body .quick-links a,
+.admin-body .admin-pagination a{
+  border-color:var(--admin-green)!important;
+  background-color:var(--admin-green)!important;
+  color:#fff!important;
+}
+.admin-body button:not(.admin-sidebar-toggle):hover,
+.admin-body input[type="button"]:hover,
+.admin-body input[type="submit"]:hover,
+.admin-body .admin-btn:hover,
+.admin-body [role="button"]:hover,
+.admin-body .admin-panel-head a:hover,
+.admin-body .quick-links a:hover,
+.admin-body .admin-pagination a:hover{
+  border-color:#064d3b!important;
+  background-color:#064d3b!important;
+  color:#fff!important;
+}
+.admin-body button:disabled,
+.admin-body input[type="button"]:disabled,
+.admin-body input[type="submit"]:disabled{
+  border-color:#8aa99a!important;
+  background-color:#8aa99a!important;
+  color:#fff!important;
+  cursor:not-allowed;
+}
+.admin-body .admin-btn-danger,
+.admin-body .admin-icon-btn.danger,
+.admin-body .admin-btn-danger:hover,
+.admin-body .admin-icon-btn.danger:hover{
+  border-color:var(--admin-red)!important;
+  background-color:var(--admin-red)!important;
+  color:#fff!important;
+}
+.admin-body .admin-sidebar-toggle,
+.admin-body .admin-sidebar-toggle:hover{
+  border-color:transparent!important;
+  background-color:transparent!important;
+  color:#fff!important;
+}
