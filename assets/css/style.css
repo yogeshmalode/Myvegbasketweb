@@ -1588,3 +1588,27 @@ a:has(.offers-ticker-track):hover .offers-ticker-track{
 .home-page .quick-product-card .add-btn:not(:disabled):active{
   color:#fff;
 }
+
+/* Website-wide button text: keep all button labels white. */
+button,
+input[type="button"],
+input[type="submit"],
+.btn,
+[role="button"]{
+  color:#fff !important;
+}
+button:hover,
+button:active,
+button:focus,
+input[type="button"]:hover,
+input[type="button"]:active,
+input[type="submit"]:hover,
+input[type="submit"]:active,
+.btn:hover,
+.btn:active,
+.btn:focus,
+[role="button"]:hover,
+[role="button"]:active,
+[role="button"]:focus{
+  color:#fff !important;
+}
