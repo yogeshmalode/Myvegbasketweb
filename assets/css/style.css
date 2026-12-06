@@ -1484,9 +1484,9 @@ a:has(.offers-ticker-track):hover .offers-ticker-track{
 .site-header .header-inner{background:#F0FDF4;color:#166534}
 .site-header .header-inner .logo,
 .site-header .header-inner .logo span{color:#166534}
-.site-header .header-action-button{border-color:#267A46;background:#267A46;color:#FFFFFF}
+.site-header .header-action-button{border-color:#1E832A;background:#1E832A;color:#FFFFFF}
 .site-header .header-action-button:hover,
-.site-header .header-action-button[aria-expanded="true"]{border-color:#1F693A;background:#1F693A;color:#FFFFFF}
+.site-header .header-action-button[aria-expanded="true"]{border-color:#166534;background:#166534;color:#FFFFFF}
 .site-header .search-form{border-color:#C8DEC5;background:#FFFFFF}
 .site-header .search-form:focus-within{border-color:#166534;box-shadow:0 0 0 3px rgba(22,101,52,.16)}
 .site-header .search-form button{color:#166534}
