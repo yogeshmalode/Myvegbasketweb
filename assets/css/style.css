@@ -338,7 +338,7 @@ h1,h2,h3,h4{ font-family:var(--font-display); margin:0; color:var(--leaf-dark); 
   width:36px; text-align:center; border:none; font-family:var(--font-mono);
 }
 .add-btn{
-  flex:1; background:var(--leaf); color:var(--leaf-dark); border:none;
+  flex:1; background:var(--leaf); color:#fff; border:none;
   border-radius:8px; font-weight:700; font-size:0.86rem;
 }
 .add-btn:hover{ background:var(--leaf-dark); }
@@ -720,8 +720,8 @@ a:has(.offers-ticker-track):hover .offers-ticker-track{
 .quick-product-card .qty-box{min-width:0;height:34px;justify-content:space-between;border-color:#E1E4E8}
 .quick-product-card .qty-box button{width:26px;height:32px;color:#232F3E;background:#EEF6E5}
 .quick-product-card .qty-box input{width:25px;min-width:0;padding:0;color:#232F3E;font-size:.75rem}
-.quick-product-card .add-btn,.quick-product-card .notify-btn{min-width:0;min-height:36px;padding:7px 5px;border:1px solid var(--quick-green);border-radius:8px;background:#fff;color:var(--quick-green);font-size:.72rem;font-weight:800;transition:transform .25s cubic-bezier(.34,1.56,.64,1),background .2s ease,color .2s ease,box-shadow .2s ease}
-.quick-product-card .add-btn:hover{background:var(--quick-green);color:#232F3E}
+.quick-product-card .add-btn,.quick-product-card .notify-btn{min-width:0;min-height:36px;padding:7px 5px;border:1px solid var(--quick-green);border-radius:8px;background:var(--quick-green);color:#fff;font-size:.72rem;font-weight:800;transition:transform .25s cubic-bezier(.34,1.56,.64,1),background .2s ease,color .2s ease,box-shadow .2s ease}
+.quick-product-card .add-btn:hover{background:var(--quick-green);color:#fff}
 .quick-product-card .add-btn:hover,.quick-product-card .notify-btn:hover{box-shadow:0 8px 18px rgba(35,47,62,.16)}
 .quick-product-card button:active,.site-header button:active,.quick-storefront .promo-cta:active,.quick-storefront .partner-spotlight-cta:active{transform:scale(.95)}
 .quick-product-card .add-btn:disabled{border-color:#D7DADF;background:#FAFAF7;color:#697482}
@@ -1412,9 +1412,9 @@ a:has(.offers-ticker-track):hover .offers-ticker-track{
 .home-page .quick-product-copy .veg-desc,
 .home-page .quick-product-price .unit{color:#66717F}
 .home-page .quick-product-card .add-btn,
-.home-page .quick-product-card .notify-btn{border-color:#78B82F;background:#78B82F;color:#232F3E}
+.home-page .quick-product-card .notify-btn{border-color:#78B82F;background:#78B82F;color:#fff}
 .home-page .quick-product-card .add-btn:hover,
-.home-page .quick-product-card .notify-btn:hover{background:#639923;color:#232F3E}
+.home-page .quick-product-card .notify-btn:hover{background:#639923;color:#fff}
 .home-page .quick-product-card .qty-box{border-color:#E1E4E8;background:#FAFAF7}
 .home-page .quick-product-card .qty-box button{background:#EEF6E5;color:#232F3E}
 .home-page .product-card-discount{background:#78B82F;color:#232F3E}
@@ -1572,4 +1572,19 @@ a:has(.offers-ticker-track):hover .offers-ticker-track{
 .home-page .product-quantity-stepper button:not(:disabled):active,
 .cart-drawer-foot .btn-primary:not(:disabled):active{
   transform:scale(.97);
+}
+
+/* Keep the ADD action label readable in white across every storefront layout and state. */
+.add-btn:not(:disabled),
+.quick-product-card .add-btn:not(:disabled),
+.home-page .quick-product-card .add-btn:not(:disabled){
+  color:#fff;
+}
+.add-btn:not(:disabled):hover,
+.add-btn:not(:disabled):active,
+.quick-product-card .add-btn:not(:disabled):hover,
+.quick-product-card .add-btn:not(:disabled):active,
+.home-page .quick-product-card .add-btn:not(:disabled):hover,
+.home-page .quick-product-card .add-btn:not(:disabled):active{
+  color:#fff;
 }
