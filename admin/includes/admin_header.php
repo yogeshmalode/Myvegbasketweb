@@ -63,6 +63,7 @@ $wideAdminClass = in_array($current_page, $wideAdminPages, true) ? ' admin-wide-
         ['billing.php','▤','Billing (POS)'],
         ['wastage.php','♜','Wastage'],
         ['procurement.php','🧾','Procurement'],
+        ['farmer_portal.php','🌱','Farmer Portal'],
         ['daily_procurement_dashboard.php','📈','Daily Procurement'],
         ['stock_transfer.php','🚛','Stock Transfer'],
         ['store_procurement.php','🏪','Store Procurement'],
@@ -95,7 +96,7 @@ $wideAdminClass = in_array($current_page, $wideAdminPages, true) ? ' admin-wide-
         // Buying/distribution is a central, admin-only job under the
         // centralized-procurement model — never show these to staff/delivery
         // even if role_page_permissions were ever edited to include them.
-        $adminOnlyPages = ['users.php', 'team_portal_access.php', 'customers.php', 'management_check.php', 'role_permissions.php', 'tenants.php', 'daily_procurement_dashboard.php', 'stock_transfer.php', 'b2b_customers.php', 'b2b_wholesale_prices.php', 'b2b_ledger.php'];
+        $adminOnlyPages = ['users.php', 'team_portal_access.php', 'customers.php', 'management_check.php', 'role_permissions.php', 'tenants.php', 'daily_procurement_dashboard.php', 'stock_transfer.php', 'b2b_customers.php', 'b2b_wholesale_prices.php', 'b2b_ledger.php', 'farmer_portal.php'];
         if (in_array($item[0], $adminOnlyPages, true) && !is_admin_role()) return false;
         if ($roleAllowedPages !== null && !in_array($item[0], rbac_always_allowed_pages(), true) && !in_array($item[0], $roleAllowedPages, true)) return false;
         return true;
@@ -106,7 +107,7 @@ $wideAdminClass = in_array($current_page, $wideAdminPages, true) ? ' admin-wide-
       <?php foreach ($visibleItems as $item):
         $active = $current_page === $item[0] || ($item[0]==='dashboard.php' && $current_page==='index.php');
       ?>
-        <a class="admin-side-link <?= $active ? 'active' : '' ?>" href="<?= h($item[0]) ?>"><span class="admin-side-icon"><?= $item[1] ?></span><span class="admin-side-text"><?= h($item[2]) ?></span></a>
+        <a class="admin-side-link <?= $active ? 'active' : '' ?>" href="<?= h($item[0]) ?>"<?= $item[0] === 'farmer_portal.php' ? ' target="_blank" rel="noopener"' : '' ?>><span class="admin-side-icon"><?= $item[1] ?></span><span class="admin-side-text"><?= h($item[2]) ?></span></a>
       <?php endforeach; ?>
     <?php endforeach; ?>
     <a class="admin-side-link" href="<?= BASE_URL ?>/index.php" target="_blank"><span class="admin-side-icon">▣</span><span class="admin-side-text">View Store</span><span class="admin-external">↗</span></a>
