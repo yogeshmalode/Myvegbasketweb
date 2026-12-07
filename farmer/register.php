@@ -7,13 +7,26 @@ if (!empty($_SESSION['farmer_id']) && (int) ($_SESSION['farmer_auth_expires'] ??
 }
 
 $language = $_SESSION['farmer_language'] ?? 'mr';
-$products = $pdo->query(
-    'SELECT p.id, p.name_mr, p.name_en, p.unit
-     FROM farmer_portal_products p
-     JOIN vegetables v ON v.id = p.vegetable_id
-     WHERE p.active = 1 AND v.is_active = 1
-     ORDER BY p.name_en'
-)->fetchAll();
+$loadProducts = function () use ($pdo) {
+    return $pdo->query(
+        'SELECT p.id, p.name_mr, p.name_en, p.unit
+         FROM farmer_portal_products p
+         JOIN vegetables v ON v.id = p.vegetable_id
+         WHERE p.active = 1 AND v.is_active = 1
+         ORDER BY p.name_en'
+    )->fetchAll();
+};
+$products = $loadProducts();
+if (!$products) {
+    $pdo->exec(
+        "INSERT INTO farmer_portal_products (vegetable_id, name_mr, name_en, unit)
+         SELECT v.id, LEFT(COALESCE(NULLIF(TRIM(v.name_mr), ''), v.name), 160), LEFT(v.name, 160), v.unit
+         FROM vegetables v
+         WHERE v.is_active = 1
+         ON DUPLICATE KEY UPDATE vegetable_id = VALUES(vegetable_id)"
+    );
+    $products = $loadProducts();
+}
 require_once __DIR__ . '/layout.php';
 farmer_page_start($language === 'mr' ? 'शेतकरी नोंदणी' : 'Farmer registration');
 ?>

@@ -73,7 +73,9 @@ function farmer_send_email_code(string $email, string $purpose, ?int $accountId,
         return [
             'success' => false,
             'status' => 503,
-            'message' => $language === 'mr' ? 'ईमेल पाठवता आला नाही. पासवर्ड वापरा किंवा व्यवस्थापकांशी संपर्क करा.' : 'Could not send email. Use your password or contact the manager.',
+            'message' => $purpose === 'registration'
+                ? ($language === 'mr' ? 'नोंदणीचा OTP पाठवता आला नाही. व्यवस्थापकांनी ईमेल SMTP सेटिंग तपासावे.' : 'Could not send the registration code. Ask the manager to check the email SMTP setup.')
+                : ($language === 'mr' ? 'ईमेल OTP पाठवता आला नाही. पासवर्डने लॉग इन करा किंवा व्यवस्थापकांशी संपर्क करा.' : 'Could not send the email code. Sign in with your password or contact the manager.'),
         ];
     }
 

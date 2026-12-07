@@ -14,13 +14,13 @@ Using the existing site's database in phpMyAdmin, select **Import** and import `
 
 1. Sign in to the existing MyVegBasket admin panel as an admin.
 2. Open **Farmer Portal** in the admin sidebar.
-3. Add portal products by selecting the matching active product from the existing website catalog. Older portal products can be linked to catalog items from the same page. This link is required for live procurement suggestions.
+3. Add portal products by selecting the matching active product from the existing website catalog. Older portal products can be linked to catalog items from the same page. If no active portal products exist, the farmer registration page initializes the portal list from active vegetables in the existing catalog. This link is required for live procurement suggestions.
 4. Existing farmers can be given portal access by entering a unique email address and an initial password (at least 8 characters), then selecting the products they can supply. Share the password privately; admins can reset it by saving the account again.
 5. New farmers can register from the Farmer Login page. They select products, set a password, and become active immediately after verifying their email OTP. Their farmer record and product assignments are added to the existing `farmers` table and portal tables.
 
 ## 4. Farmer sign-in
 
-Farmers can sign in using either **Email + Password** or **Email OTP**. New registration and forgotten-password recovery both require email OTP verification. Password login does not require an SMS or email provider. Email OTP uses the site's existing transactional email helper, which tries configured SMTP and then the host's `mail()` function. Configure working SMTP/mail settings and verify inbox delivery before relying on registration, recovery, or Email OTP. Email has no SMS-provider charge, but delivery and provider limits depend on the host/email provider. The farmer portal does not use customer login/session cookies.
+Farmers can sign in using either **Email + Password** or **Email OTP**. New registration and forgotten-password recovery both require email OTP verification. Password login does not require an SMS or email provider. Email OTP uses the site's transactional email helper, which tries configured SMTP and then the host's `mail()` function. For Gmail SMTP, create an App Password after enabling 2-Step Verification and set it on the server as the `MYVEGBASKET_SMTP_APP_PASSWORD` environment variable; do not use the normal Gmail password or commit the App Password. The site code contains no working SMTP secret by default. Configure working SMTP/mail settings and verify inbox delivery before relying on registration, recovery, or Email OTP. Check spam/junk if the app confirms that a code was sent. Email has no SMS-provider charge, but delivery and provider limits depend on the host/email provider. The farmer portal does not use customer login/session cookies.
 
 ## 5. Create and manage requests
 

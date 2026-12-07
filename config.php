@@ -65,12 +65,13 @@ $adminAlertEmailEnabled = true;
 //   2. Turn on 2-Step Verification: https://myaccount.google.com/security
 //   3. Create an App Password: https://myaccount.google.com/apppasswords
 //      (choose app "Mail", device "Other" -> name it "MyVegBasket")
-//   4. Paste that 16-character app password below (NOT your normal Gmail password).
+//   4. Set MYVEGBASKET_SMTP_APP_PASSWORD on the server (not your normal Gmail password).
 define('SMTP_ENABLED', true);
 define('SMTP_HOST', 'smtp.gmail.com');
 define('SMTP_PORT', 587);
 define('SMTP_USERNAME', 'myvegbasketcare@gmail.com');
-define('SMTP_APP_PASSWORD', 'PASTE_YOUR_16_CHAR_GMAIL_APP_PASSWORD_HERE');
+$smtpAppPassword = getenv('MYVEGBASKET_SMTP_APP_PASSWORD');
+define('SMTP_APP_PASSWORD', $smtpAppPassword !== false ? trim($smtpAppPassword) : 'PASTE_YOUR_16_CHAR_GMAIL_APP_PASSWORD_HERE');
 define('SMTP_FROM_NAME', 'MyVegBasket Alerts');
 
 // ---- Site settings ----
