@@ -6,13 +6,16 @@ if (is_tenant_request()) {
     exit('Photo not found.');
 }
 
+$offerId = filter_var($_GET['offer_id'] ?? null, FILTER_VALIDATE_INT);
 $itemId = filter_var($_GET['item_id'] ?? null, FILTER_VALIDATE_INT);
-if (!$itemId) {
+if ((!$offerId && !$itemId) || ($offerId && $itemId)) {
     http_response_code(404);
     exit('Photo not found.');
 }
-$stmt = $pdo->prepare('SELECT photo_path FROM farmer_portal_deliveries WHERE request_item_id = ?');
-$stmt->execute([(int) $itemId]);
+$stmt = $offerId
+    ? $pdo->prepare('SELECT photo_path FROM farmer_portal_offers WHERE id = ?')
+    : $pdo->prepare('SELECT photo_path FROM farmer_portal_deliveries WHERE request_item_id = ?');
+$stmt->execute([(int) ($offerId ?: $itemId)]);
 $filename = $stmt->fetchColumn();
 if (!$filename || basename((string) $filename) !== $filename) {
     http_response_code(404);

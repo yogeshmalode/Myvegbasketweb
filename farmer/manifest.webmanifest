@@ -6,8 +6,8 @@
   "start_url": "./login.php",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f5f8f2",
-  "theme_color": "#166534",
+  "background_color": "#f3f7ed",
+  "theme_color": "#155d3b",
   "icons": [
     {
       "src": "../assets/images/icon-192.png",

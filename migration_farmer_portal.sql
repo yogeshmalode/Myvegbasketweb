@@ -1,7 +1,9 @@
 CREATE TABLE IF NOT EXISTS farmer_portal_accounts (
     id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
     farmer_id INT NOT NULL UNIQUE,
-    mobile VARCHAR(20) NOT NULL UNIQUE,
+    mobile VARCHAR(20) NULL UNIQUE,
+    email VARCHAR(190) NULL UNIQUE,
+    password_hash VARCHAR(255) NULL,
     upi_id VARCHAR(190) NULL,
     bank_name VARCHAR(120) NULL,
     bank_account VARCHAR(64) NULL,

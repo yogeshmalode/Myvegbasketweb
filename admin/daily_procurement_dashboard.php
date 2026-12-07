@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/includes/auth.php';
+require_once __DIR__ . '/includes/procurement_suggestions.php';
 require_role('admin');
 $page_title = 'Daily Procurement & Pricing Dashboard';
 
@@ -307,38 +308,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $flash = $_SESSION['flash'] ?? null;
 unset($_SESSION['flash']);
 
-$vegetables = $pdo->query("SELECT v.*, COALESCE(od.active_order_qty, 0) AS active_order_qty,
-    GREATEST(COALESCE(od.active_order_qty, 0) + COALESCE(v.min_buffer_stock, 0) - v.stock, 0) AS suggested_purchase_qty
-    FROM vegetables v
-    LEFT JOIN (
-        SELECT oi.vegetable_id, SUM(oi.quantity) AS active_order_qty
-        FROM order_items oi
-        JOIN orders o ON o.id = oi.order_id
-        WHERE o.order_status NOT IN ('cancelled', 'delivered')
-        GROUP BY oi.vegetable_id
-    ) od ON od.vegetable_id = v.id
-    WHERE v.is_active = 1
-    ORDER BY v.category, v.name")->fetchAll();
-
-// For per_store products, "available stock" to cover demand is both what's
-// still sitting in the central pool (not yet sent to any store) AND what's
-// already been transferred out to centralized-mode stores — all of it was
-// already bought by central, just not necessarily sold yet. Independent
-// stores are deliberately excluded here: they buy their own stock on Store
-// Procurement, so their numbers aren't central's responsibility to cover.
-foreach ($vegetables as &$veg) {
-    if ($veg['stock_mode'] === 'per_store') {
-        $distSt = $pdo->prepare("SELECT COALESCE(SUM(si.stock),0) FROM store_inventory si
-            JOIN dark_stores ds ON ds.id = si.dark_store_id
-            WHERE si.vegetable_id = ? AND ds.procurement_mode = 'centralized'");
-        $distSt->execute([$veg['id']]);
-        $distributed = (float)$distSt->fetchColumn();
-        $total = (float)$veg['stock'] + $distributed;
-        $veg['stock'] = $total;
-        $veg['suggested_purchase_qty'] = max((float)$veg['active_order_qty'] + (float)$veg['min_buffer_stock'] - $total, 0);
-    }
-}
-unset($veg);
+$vegetables = get_daily_procurement_suggestions($pdo);
 
 $piq = "SELECT pi.*, v.name AS vegetable_name, v.unit FROM procurement_inward pi JOIN vegetables v ON v.id = pi.vegetable_id ORDER BY pi.id DESC LIMIT 20";
 $purchaseRows = $pdo->query($piq)->fetchAll();

@@ -2,50 +2,37 @@
 function farmer_page_start(string $title): void
 {
     $language = $_SESSION['farmer_language'] ?? 'mr';
+    $currentPage = basename((string) ($_SERVER['SCRIPT_NAME'] ?? ''));
     ?>
     <!doctype html>
     <html lang="<?= h($language === 'mr' ? 'mr-IN' : 'en') ?>">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="theme-color" content="#166534">
+        <meta name="theme-color" content="#155d3b">
         <title><?= h($title) ?> | MyVegBasket Farmer Portal</title>
         <link rel="stylesheet" href="<?= h(BASE_URL) ?>/assets/css/style.css">
+        <link rel="stylesheet" href="<?= h(BASE_URL) ?>/assets/css/farmer-portal.css?v=<?= h((string) filemtime(__DIR__ . '/../assets/css/farmer-portal.css')) ?>">
         <link rel="manifest" href="<?= h(farmer_url('manifest.webmanifest')) ?>">
-        <style>
-            .farmer-app{max-width:980px;margin:26px auto 60px;padding:0 16px;font-size:1.05rem}
-            .farmer-bar{background:#166534;color:#fff;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-            .farmer-bar a{color:inherit;text-decoration:none}
-            .farmer-brand{font-size:1.05rem;font-weight:800}
-            .farmer-nav{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
-            .farmer-panel,.farmer-card{background:#fff;border:1px solid #dfe8df;border-radius:14px;padding:18px;margin:14px 0}
-            .farmer-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
-            .farmer-card h2{margin:0 0 8px}
-            .farmer-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
-            .farmer-actions form{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-            .farmer-card input,.farmer-card select,.farmer-panel input,.farmer-panel select{min-height:44px;padding:8px 10px}
-            .farmer-status{font-weight:700;color:#166534}
-            .farmer-notice{padding:12px 14px;border-radius:9px;margin:12px 0;background:#eef7eb}
-            .farmer-error{background:#fff0ed;color:#8f2f25}
-            .farmer-form{display:grid;gap:12px}
-            .farmer-form label{display:grid;gap:5px;font-weight:600}
-            .farmer-app button,.farmer-app .btn{min-height:48px;font-size:1rem}
-            .farmer-countdown{color:#785200;font-weight:700}
-            @media(max-width:560px){.farmer-bar{align-items:flex-start;flex-direction:column}.farmer-nav{gap:10px}.farmer-actions form{width:100%}.farmer-actions button{flex:1}}
-        </style>
     </head>
-    <body>
+    <body class="farmer-body">
     <header class="farmer-bar">
-        <a class="farmer-brand" href="<?= h(farmer_url('dashboard.php')) ?>">🌱 MyVegBasket Farmer Portal</a>
+        <a class="farmer-brand" href="<?= h(farmer_url('requirements.php')) ?>">
+            <span class="farmer-brand-mark" aria-hidden="true"><img src="<?= h(BASE_URL) ?>/assets/images/logo-icon.png" alt="" width="34" height="34"></span>
+            <span><strong>MyVegBasket</strong><small>FARMER PORTAL</small></span>
+        </a>
         <nav class="farmer-nav" aria-label="Farmer portal">
             <?php if (!empty($_SESSION['farmer_id'])): ?>
-                <a href="<?= h(farmer_url('dashboard.php')) ?>"><?= $language === 'mr' ? 'उद्याची मागणी' : 'Requests' ?></a>
-                <a href="<?= h(farmer_url('history.php')) ?>"><?= $language === 'mr' ? 'इतिहास' : 'History' ?></a>
-                <a href="<?= h(farmer_url('profile.php')) ?>"><?= $language === 'mr' ? 'माझी माहिती' : 'Profile' ?></a>
-                <a href="<?= h(farmer_url('logout.php')) ?>"><?= $language === 'mr' ? 'बाहेर पडा' : 'Sign out' ?></a>
+                <a class="farmer-nav-link<?= $currentPage === 'requirements.php' ? ' is-active' : '' ?>" href="<?= h(farmer_url('requirements.php')) ?>"<?= $currentPage === 'requirements.php' ? ' aria-current="page"' : '' ?>><?= $language === 'mr' ? 'उद्याची गरज' : 'Offers' ?></a>
+                <a class="farmer-nav-link<?= $currentPage === 'dashboard.php' ? ' is-active' : '' ?>" href="<?= h(farmer_url('dashboard.php')) ?>"<?= $currentPage === 'dashboard.php' ? ' aria-current="page"' : '' ?>><?= $language === 'mr' ? 'मंजूर ऑर्डर' : 'My orders' ?></a>
+                <a class="farmer-nav-link<?= $currentPage === 'history.php' ? ' is-active' : '' ?>" href="<?= h(farmer_url('history.php')) ?>"<?= $currentPage === 'history.php' ? ' aria-current="page"' : '' ?>><?= $language === 'mr' ? 'इतिहास' : 'History' ?></a>
+                <a class="farmer-nav-link<?= $currentPage === 'profile.php' ? ' is-active' : '' ?>" href="<?= h(farmer_url('profile.php')) ?>"<?= $currentPage === 'profile.php' ? ' aria-current="page"' : '' ?>><?= $language === 'mr' ? 'माझी माहिती' : 'Profile' ?></a>
+                <a class="farmer-nav-link farmer-signout-link" href="<?= h(farmer_url('logout.php')) ?>"><?= $language === 'mr' ? 'बाहेर पडा' : 'Sign out' ?></a>
             <?php endif; ?>
-            <a href="?lang=mr">मराठी</a>
-            <a href="?lang=en">English</a>
+            <span class="farmer-language-switch" aria-label="<?= $language === 'mr' ? 'भाषा निवडा' : 'Choose language' ?>">
+                <a href="?lang=mr"<?= $language === 'mr' ? ' aria-current="true"' : '' ?>>मराठी</a>
+                <a href="?lang=en"<?= $language === 'en' ? ' aria-current="true"' : '' ?>>EN</a>
+            </span>
         </nav>
     </header>
     <main class="farmer-app">

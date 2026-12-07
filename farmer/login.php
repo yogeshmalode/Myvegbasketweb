@@ -2,7 +2,7 @@
 require_once __DIR__ . '/bootstrap.php';
 
 if (!empty($_SESSION['farmer_id']) && (int) ($_SESSION['farmer_auth_expires'] ?? 0) > time()) {
-    header('Location: ' . farmer_url('dashboard.php'), true, 303);
+    header('Location: ' . farmer_url('requirements.php'), true, 303);
     exit;
 }
 
@@ -11,80 +11,154 @@ $language = $_SESSION['farmer_language'] ?? 'mr';
 farmer_page_start($language === 'mr' ? 'शेतकरी लॉग इन' : 'Farmer sign in');
 ?>
 <section class="farmer-panel" style="max-width:480px;margin:0 auto">
-    <p><?= $language === 'mr' ? 'तुमच्या नोंदणीकृत मोबाईलवर OTP मागवा.' : 'Request an OTP on your registered mobile number.' ?></p>
+    <div class="farmer-auth-banner">
+        <span class="farmer-auth-mark" aria-hidden="true">🔐</span>
+        <div>
+            <p class="farmer-eyebrow"><?= $language === 'mr' ? 'शेतकऱ्यांसाठी सुरक्षित प्रवेश' : 'SECURE FARMER ACCESS' ?></p>
+            <p><?= $language === 'mr' ? 'ईमेल आणि पासवर्डने लॉग इन करा किंवा ईमेलवर OTP मागवा.' : 'Sign in with your email and password, or request a one-time email code.' ?></p>
+        </div>
+    </div>
+    <div class="farmer-actions" role="group" aria-label="<?= $language === 'mr' ? 'लॉग इन पद्धत' : 'Sign-in method' ?>">
+        <button id="farmerPasswordTab" class="btn btn-primary" type="button" aria-pressed="true"><?= $language === 'mr' ? 'पासवर्ड' : 'Password' ?></button>
+        <button id="farmerEmailOtpTab" class="btn btn-secondary" type="button" aria-pressed="false"><?= $language === 'mr' ? 'ईमेल OTP' : 'Email OTP' ?></button>
+    </div>
     <div id="farmerMessage" class="farmer-notice" role="status" hidden></div>
-    <div id="farmerPhoneStep" class="farmer-form">
-        <label><?= $language === 'mr' ? 'मोबाईल नंबर' : 'Mobile number' ?>
-            <span style="display:flex;gap:8px;align-items:center">+91 <input id="farmerPhone" type="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" autocomplete="tel-national" required></span>
+    <form id="farmerPasswordForm" class="farmer-form">
+        <label>Email
+            <input name="email" type="email" maxlength="190" autocomplete="username" required>
         </label>
-        <button id="farmerSendOtp" class="btn btn-primary btn-block" type="button"><?= $language === 'mr' ? 'OTP पाठवा' : 'Send OTP' ?></button>
-    </div>
-    <div id="farmerOtpStep" class="farmer-form" hidden>
-        <label><?= $language === 'mr' ? 'OTP कोड' : 'OTP code' ?>
-            <input id="farmerOtp" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code">
+        <label><?= $language === 'mr' ? 'पासवर्ड' : 'Password' ?>
+            <input name="password" type="password" maxlength="72" autocomplete="current-password" required>
         </label>
-        <button id="farmerVerifyOtp" class="btn btn-primary btn-block" type="button"><?= $language === 'mr' ? 'पडताळा आणि लॉग इन' : 'Verify and sign in' ?></button>
-        <button id="farmerChangePhone" class="btn btn-secondary btn-block" type="button"><?= $language === 'mr' ? 'दुसरा नंबर वापरा' : 'Change number' ?></button>
-    </div>
+        <button class="btn btn-primary" type="submit"><?= $language === 'mr' ? 'लॉग इन' : 'Sign in' ?></button>
+        <a href="<?= h(farmer_url('forgot_password.php')) ?>"><?= $language === 'mr' ? 'पासवर्ड विसरलात?' : 'Forgot password?' ?></a>
+    </form>
+    <form id="farmerEmailOtpForm" class="farmer-form" hidden>
+        <label>Email
+            <input name="email" type="email" maxlength="190" autocomplete="email" required>
+        </label>
+        <button class="btn btn-primary" type="submit"><?= $language === 'mr' ? 'ईमेलवर OTP पाठवा' : 'Send email code' ?></button>
+    </form>
+    <form id="farmerEmailOtpVerifyForm" class="farmer-form" hidden>
+        <label>Email
+            <input name="email" type="email" maxlength="190" autocomplete="email" readonly required>
+        </label>
+        <label><?= $language === 'mr' ? 'ईमेलवर आलेला ६ अंकी OTP' : '6-digit code from your email' ?>
+            <input name="otp" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
+        </label>
+        <button class="btn btn-primary" type="submit"><?= $language === 'mr' ? 'पडताळा आणि लॉग इन' : 'Verify and sign in' ?></button>
+        <button id="farmerChangeEmail" class="btn btn-secondary" type="button"><?= $language === 'mr' ? 'ईमेल बदला' : 'Change email' ?></button>
+    </form>
     <input type="hidden" id="farmerCsrf" value="<?= h(csrf_token()) ?>">
+    <p><?= $language === 'mr' ? 'नवीन शेतकरी आहात?' : 'New farmer?' ?> <a href="<?= h(farmer_url('register.php')) ?>"><?= $language === 'mr' ? 'नोंदणी करा' : 'Register' ?></a></p>
 </section>
 <script>
 const farmerText = {
-    invalid: <?= json_encode($language === 'mr' ? 'योग्य १० अंकी मोबाईल नंबर टाका.' : 'Enter a valid 10-digit mobile number.') ?>,
-    sent: <?= json_encode($language === 'mr' ? 'OTP पाठवला आहे.' : 'OTP sent.') ?>,
-    failed: <?= json_encode($language === 'mr' ? 'OTP पाठवता आला नाही. पुन्हा प्रयत्न करा.' : 'Could not send OTP. Try again.') ?>,
-    enterOtp: <?= json_encode($language === 'mr' ? 'OTP कोड टाका.' : 'Enter the OTP code.') ?>,
-    network: <?= json_encode($language === 'mr' ? 'नेटवर्क समस्या. पुन्हा प्रयत्न करा.' : 'Network error. Please try again.') ?>
+    sent: <?= json_encode($language === 'mr' ? 'हा ईमेल नोंदणीकृत असल्यास OTP पाठवला आहे. Inbox तपासा.' : 'If this email is registered, a code has been sent. Check your inbox.') ?>,
+    failed: <?= json_encode($language === 'mr' ? 'लॉग इन करता आले नाही. पुन्हा प्रयत्न करा.' : 'Could not sign in. Try again.') ?>,
+    network: <?= json_encode($language === 'mr' ? 'नेटवर्क समस्या. पुन्हा प्रयत्न करा.' : 'Network error. Please try again.') ?>,
+    enterCode: <?= json_encode($language === 'mr' ? 'ईमेलवरील ६ अंकी OTP टाका.' : 'Enter the 6-digit code from your email.') ?>
 };
 const farmerMessage = document.getElementById('farmerMessage');
-const farmerPhone = document.getElementById('farmerPhone');
-const farmerPhoneStep = document.getElementById('farmerPhoneStep');
-const farmerOtpStep = document.getElementById('farmerOtpStep');
+const passwordTab = document.getElementById('farmerPasswordTab');
+const emailOtpTab = document.getElementById('farmerEmailOtpTab');
+const passwordForm = document.getElementById('farmerPasswordForm');
+const emailOtpForm = document.getElementById('farmerEmailOtpForm');
+const emailOtpVerifyForm = document.getElementById('farmerEmailOtpVerifyForm');
 const farmerCsrf = document.getElementById('farmerCsrf').value;
+const requirementsUrl = <?= json_encode(farmer_url('requirements.php')) ?>;
+
 function showFarmerMessage(text, error) {
     farmerMessage.textContent = text;
     farmerMessage.hidden = false;
     farmerMessage.classList.toggle('farmer-error', !!error);
 }
+function setFarmerMethod(method) {
+    const usePassword = method === 'password';
+    passwordForm.hidden = !usePassword;
+    emailOtpForm.hidden = usePassword || !emailOtpVerifyForm.hidden;
+    emailOtpTab.setAttribute('aria-pressed', String(!usePassword));
+    passwordTab.setAttribute('aria-pressed', String(usePassword));
+    farmerMessage.hidden = true;
+}
 async function farmerRequest(action, data) {
     const body = new URLSearchParams(Object.assign({action: action, csrf_token: farmerCsrf}, data));
-    const response = await fetch('otp.php', {method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: body});
-    return response.json();
+    const response = await fetch('auth.php', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: body
+    });
+    const result = await response.json();
+    return result;
 }
-document.getElementById('farmerSendOtp').addEventListener('click', async function () {
-    const phone = farmerPhone.value.replace(/\D/g, '');
-    if (!/^[6-9][0-9]{9}$/.test(phone)) return showFarmerMessage(farmerText.invalid, true);
-    this.disabled = true;
+passwordTab.addEventListener('click', function () {
+    emailOtpVerifyForm.hidden = true;
+    setFarmerMethod('password');
+});
+emailOtpTab.addEventListener('click', function () {
+    emailOtpVerifyForm.hidden = true;
+    setFarmerMethod('email_otp');
+});
+passwordForm.addEventListener('submit', async function (event) {
+    event.preventDefault();
+    const button = passwordForm.querySelector('button[type="submit"]');
+    button.disabled = true;
     try {
-        const result = await farmerRequest('send', {phone: phone});
+        const values = new FormData(passwordForm);
+        const result = await farmerRequest('password_login', {
+            email: values.get('email'),
+            password: values.get('password')
+        });
         if (!result.success) return showFarmerMessage(result.message || farmerText.failed, true);
-        farmerPhoneStep.hidden = true;
-        farmerOtpStep.hidden = false;
-        document.getElementById('farmerOtp').focus();
-        showFarmerMessage(farmerText.sent, false);
+        location.href = requirementsUrl;
     } catch (error) {
         showFarmerMessage(farmerText.network, true);
     } finally {
-        this.disabled = false;
+        button.disabled = false;
     }
 });
-document.getElementById('farmerVerifyOtp').addEventListener('click', async function () {
-    const otp = document.getElementById('farmerOtp').value.trim();
-    if (!/^[0-9]{6}$/.test(otp)) return showFarmerMessage(farmerText.enterOtp, true);
-    this.disabled = true;
+emailOtpForm.addEventListener('submit', async function (event) {
+    event.preventDefault();
+    const button = emailOtpForm.querySelector('button[type="submit"]');
+    button.disabled = true;
     try {
-        const result = await farmerRequest('verify', {otp: otp});
+        const values = new FormData(emailOtpForm);
+        const email = values.get('email');
+        const result = await farmerRequest('send_email_otp', {email: email});
         if (!result.success) return showFarmerMessage(result.message || farmerText.failed, true);
-        location.href = <?= json_encode(farmer_url('dashboard.php')) ?>;
+        emailOtpVerifyForm.elements.email.value = email;
+        emailOtpForm.hidden = true;
+        emailOtpVerifyForm.hidden = false;
+        emailOtpVerifyForm.elements.otp.focus();
+        showFarmerMessage(result.message || farmerText.sent, false);
     } catch (error) {
         showFarmerMessage(farmerText.network, true);
     } finally {
-        this.disabled = false;
+        button.disabled = false;
     }
 });
-document.getElementById('farmerChangePhone').addEventListener('click', function () {
-    farmerOtpStep.hidden = true;
-    farmerPhoneStep.hidden = false;
+emailOtpVerifyForm.addEventListener('submit', async function (event) {
+    event.preventDefault();
+    const button = emailOtpVerifyForm.querySelector('button[type="submit"]');
+    const otp = emailOtpVerifyForm.elements.otp.value.trim();
+    if (!/^[0-9]{6}$/.test(otp)) return showFarmerMessage(farmerText.enterCode, true);
+    button.disabled = true;
+    try {
+        const result = await farmerRequest('verify_email_otp', {
+            email: emailOtpVerifyForm.elements.email.value,
+            otp: otp
+        });
+        if (!result.success) return showFarmerMessage(result.message || farmerText.failed, true);
+        location.href = requirementsUrl;
+    } catch (error) {
+        showFarmerMessage(farmerText.network, true);
+    } finally {
+        button.disabled = false;
+    }
+});
+document.getElementById('farmerChangeEmail').addEventListener('click', function () {
+    emailOtpVerifyForm.hidden = true;
+    emailOtpForm.hidden = false;
     farmerMessage.hidden = true;
 });
 </script>

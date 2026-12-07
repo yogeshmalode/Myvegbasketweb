@@ -75,6 +75,97 @@ function farmer_product_name(array $row): string
         : (string) $row['name_mr'];
 }
 
+function farmer_product_image_url(array $row): ?string
+{
+    $imageByName = [
+        'amaranth' => 'amaranth.webp',
+        'rajgira' => 'amaranth.webp',
+        'apple' => 'apple.webp',
+        'banana' => 'banana.webp',
+        'beet' => 'beetroot.webp',
+        'beetroot' => 'beetroot.webp',
+        'bittergourd' => 'bittergourd.webp',
+        'bittermelon' => 'bittergourd.webp',
+        'karela' => 'bittergourd.webp',
+        'bottlegourd' => 'bottlegourd.webp',
+        'lauki' => 'bottlegourd.webp',
+        'dudhi' => 'bottlegourd.webp',
+        'brinjal' => 'brinjal.webp',
+        'eggplant' => 'brinjal.webp',
+        'aubergine' => 'brinjal.webp',
+        'broccoli' => 'broccoli.webp',
+        'cabbage' => 'cabbage.webp',
+        'capsicum' => 'capsicum.webp',
+        'bellpepper' => 'capsicum.webp',
+        'carrot' => 'carrot.webp',
+        'cauliflower' => 'cauliflower.webp',
+        'gobi' => 'cauliflower.webp',
+        'chilli' => 'chilli.webp',
+        'chili' => 'chilli.webp',
+        'greenchilli' => 'chilli.webp',
+        'coconut' => 'coconut.webp',
+        'coriander' => 'coriander.webp',
+        'cilantro' => 'coriander.webp',
+        'corn' => 'corn.webp',
+        'sweetcorn' => 'corn.webp',
+        'cucumber' => 'cucumber.webp',
+        'curryleaves' => 'curryleaves.webp',
+        'fenugreek' => 'fenugreek.webp',
+        'methi' => 'fenugreek.webp',
+        'garlic' => 'garlic.webp',
+        'ginger' => 'ginger.webp',
+        'grapes' => 'grapes.webp',
+        'greenbeans' => 'greenbeans.webp',
+        'frenchbeans' => 'greenbeans.webp',
+        'guava' => 'guava.webp',
+        'ladyfinger' => 'ladyfinger.webp',
+        'okra' => 'ladyfinger.webp',
+        'bhindi' => 'ladyfinger.webp',
+        'lettuce' => 'lettuce.webp',
+        'mango' => 'mango.webp',
+        'mint' => 'mint.webp',
+        'onion' => 'onion.webp',
+        'orange' => 'orange.webp',
+        'papaya' => 'papaya.webp',
+        'peas' => 'peas.webp',
+        'greenpeas' => 'peas.webp',
+        'pineapple' => 'pineapple.webp',
+        'pomegranate' => 'pomegranate.webp',
+        'anar' => 'pomegranate.webp',
+        'potato' => 'potato.webp',
+        'radish' => 'radish.webp',
+        'mooli' => 'radish.webp',
+        'spinach' => 'spinach.webp',
+        'palak' => 'spinach.webp',
+        'sweetpotato' => 'sweetpotato.webp',
+        'tomato' => 'tomato.webp',
+        'watermelon' => 'watermelon.webp',
+        'chikoo' => 'Chikoo.webp',
+        'sapota' => 'Chikoo.webp',
+        'milk' => 'milk.webp',
+    ];
+
+    $aliases = array_keys($imageByName);
+    usort($aliases, function ($left, $right) {
+        return strlen($right) - strlen($left);
+    });
+
+    foreach (['name_en', 'name_mr'] as $nameField) {
+        $name = strtolower((string) ($row[$nameField] ?? ''));
+        $name = preg_replace('/[^a-z0-9]/', '', $name);
+        if (isset($imageByName[$name])) {
+            return rtrim(BASE_URL, '/') . '/img/' . rawurlencode($imageByName[$name]);
+        }
+        foreach ($aliases as $alias) {
+            if (strlen($alias) >= 4 && strpos($name, $alias) !== false) {
+                return rtrim(BASE_URL, '/') . '/img/' . rawurlencode($imageByName[$alias]);
+            }
+        }
+    }
+
+    return null;
+}
+
 if (isset($_GET['lang']) && in_array($_GET['lang'], ['mr', 'en'], true)) {
     $_SESSION['farmer_language'] = $_GET['lang'];
 }

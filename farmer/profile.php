@@ -48,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $stmt = $pdo->prepare(
-    'SELECT f.name, f.village, a.mobile, a.upi_id, a.bank_name, a.bank_account, a.bank_ifsc
+    'SELECT f.name, f.village, f.phone, a.email, a.upi_id, a.bank_name, a.bank_account, a.bank_ifsc
      FROM farmers f JOIN farmer_portal_accounts a ON a.farmer_id = f.id
      WHERE f.id = ? AND a.active = 1'
 );
@@ -71,11 +71,19 @@ farmer_page_start($language === 'mr' ? 'माझी माहिती' : 'My p
 ?>
 <?php if ($message): ?><div class="farmer-notice<?= $isError ? ' farmer-error' : '' ?>" role="status"><?= h($message) ?></div><?php endif; ?>
 <section class="farmer-panel">
+    <div class="farmer-section-heading">
+        <span class="farmer-product-icon" aria-hidden="true">👤</span>
+        <div>
+            <p class="farmer-eyebrow"><?= $language === 'mr' ? 'माझे खाते' : 'MY ACCOUNT' ?></p>
+            <h2><?= $language === 'mr' ? 'तुमची माहिती' : 'Your details' ?></h2>
+        </div>
+    </div>
     <form method="post" class="farmer-form">
         <input type="hidden" name="csrf_token" value="<?= h(csrf_token()) ?>">
         <label><?= $language === 'mr' ? 'नाव' : 'Name' ?><input name="name" maxlength="150" value="<?= h($profile['name']) ?>" required></label>
         <label><?= $language === 'mr' ? 'गाव' : 'Village' ?><input name="village" maxlength="120" value="<?= h($profile['village'] ?? '') ?>"></label>
-        <label><?= $language === 'mr' ? 'मोबाईल नंबर (बदलण्यासाठी व्यवस्थापकांशी संपर्क करा)' : 'Mobile number (contact the manager to change it)' ?><input value="<?= h($profile['mobile']) ?>" readonly></label>
+        <label><?= $language === 'mr' ? 'लॉग इन ईमेल (बदलण्यासाठी व्यवस्थापकांशी संपर्क करा)' : 'Login email (contact the manager to change it)' ?><input type="email" value="<?= h($profile['email']) ?>" readonly></label>
+        <label><?= $language === 'mr' ? 'मोबाईल नंबर' : 'Mobile number' ?><input value="<?= h($profile['phone'] ?? '') ?>" readonly></label>
         <label>UPI ID<input name="upi_id" maxlength="190" value="<?= h($profile['upi_id'] ?? '') ?>"></label>
         <label><?= $language === 'mr' ? 'बँकेचे नाव' : 'Bank name' ?><input name="bank_name" maxlength="120" value="<?= h($profile['bank_name'] ?? '') ?>"></label>
         <label><?= $language === 'mr' ? 'खाते क्रमांक' : 'Account number' ?><input name="bank_account" inputmode="numeric" maxlength="64" value="<?= h($profile['bank_account'] ?? '') ?>"></label>
@@ -84,7 +92,13 @@ farmer_page_start($language === 'mr' ? 'माझी माहिती' : 'My p
     </form>
 </section>
 <section class="farmer-panel">
-    <h2><?= $language === 'mr' ? 'मी पुरवू शकणारे उत्पादने' : 'Products I can supply' ?></h2>
+    <div class="farmer-section-heading">
+        <span class="farmer-product-icon" aria-hidden="true">🌿</span>
+        <div>
+            <p class="farmer-eyebrow"><?= $language === 'mr' ? 'उत्पादन यादी' : 'PRODUCT LIST' ?></p>
+            <h2><?= $language === 'mr' ? 'मी पुरवू शकणारी उत्पादने' : 'Products I can supply' ?></h2>
+        </div>
+    </div>
     <?php if (!$products): ?><p><?= $language === 'mr' ? 'माहिती उपलब्ध नाही. व्यवस्थापकांशी संपर्क करा.' : 'No products listed. Contact the manager.' ?></p><?php endif; ?>
     <ul><?php foreach ($products as $product): ?><li><?= h(farmer_product_name($product)) ?> (<?= h($product['unit']) ?>)</li><?php endforeach; ?></ul>
 </section>

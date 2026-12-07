@@ -96,13 +96,11 @@ if (!empty($is_homepage)) {
 <body<?= !empty($is_homepage) ? ' class="home-page"' : '' ?>>
 
 <style>
-  .farmer-portal-nav-link{white-space:nowrap;text-decoration:none;}
   /* Mobile menu: hidden on desktop, shown only on narrow screens where the
      horizontal nav links get hidden by the existing responsive CSS. This
      guarantees Login/My Orders/Track Order/Admin stay reachable on phones. */
   #mobileMenuToggle{ display:none; }
   @media (max-width: 560px){
-    .farmer-portal-nav-link{display:none!important;}
     #mobileMenuToggle{
       display:flex; align-items:center; justify-content:center;
       width:38px; height:38px; background:rgba(255,255,255,0.12);
@@ -144,7 +142,6 @@ if (!empty($is_homepage)) {
 
     <div class="nav-actions">
       <?php $__cust = is_customer_logged_in() ? current_customer() : null; ?>
-      <a class="header-action-button farmer-portal-nav-link" href="<?= BASE_URL ?>/farmer/login.php">🌱 Farmer Login</a>
       <div class="header-menu">
         <button type="button" class="header-action-button" id="loginMenuBtn" aria-expanded="false" aria-controls="loginDropdown">
           <?= $__cust ? 'Hi, ' . h(explode(' ', trim($__cust['name'] ?? 'Account'))[0]) : 'Login' ?><span aria-hidden="true">⌄</span>
@@ -197,7 +194,6 @@ if (!empty($is_homepage)) {
     <a href="<?= BASE_URL ?>/offers.php" style="display:block; padding:12px 4px; color:#fff; text-decoration:none; font-weight:600; border-bottom:1px solid rgba(255,255,255,0.1);">🎉 Offers</a>
     <a href="<?= BASE_URL ?>/track_order.php" style="display:block; padding:12px 4px; color:#fff; text-decoration:none; font-weight:600; border-bottom:1px solid rgba(255,255,255,0.1);">📍 Track Order</a>
     <a href="<?= BASE_URL ?>/enquiry.php" style="display:block; padding:12px 4px; color:#fff; text-decoration:none; font-weight:600; border-bottom:1px solid rgba(255,255,255,0.1);">💬 Enquire Now</a>
-    <a href="<?= BASE_URL ?>/farmer/login.php" style="display:block; padding:12px 4px; color:#fff; text-decoration:none; font-weight:600; border-bottom:1px solid rgba(255,255,255,0.1);">🌱 Farmer Login</a>
     <?php if (is_customer_logged_in()): ?>
       <a href="<?= BASE_URL ?>/my_account.php" style="display:block; padding:12px 4px; color:#fff; text-decoration:none; font-weight:600; border-bottom:1px solid rgba(255,255,255,0.1);">🧾 My Orders</a>
       <a href="<?= BASE_URL ?>/logout.php" style="display:block; padding:12px 4px; color:#FFB4A8; text-decoration:none; font-weight:600; border-bottom:1px solid rgba(255,255,255,0.1);">🚪 Log out</a>
