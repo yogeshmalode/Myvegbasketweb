@@ -91,6 +91,7 @@ farmer_page_start($language === 'mr' ? 'माझे मंजूर ऑर्�
                     — ₹<?= h(number_format((float) $order['payment_amount'], 2)) ?>
                 </p>
                 <?php if ($order['paid_at']): ?><p><?= h(date('d M Y', strtotime($order['paid_at']))) ?> · <?= h($order['reference'] ?? '') ?></p><?php endif; ?>
+                <a class="btn btn-secondary" href="<?= h(farmer_url('bill.php?item_id=' . (int) $order['item_id'])) ?>"><?= $language === 'mr' ? 'बिल पहा / प्रिंट करा' : 'View / print bill' ?></a>
             <?php endif; ?>
         </article>
     <?php endforeach; ?>

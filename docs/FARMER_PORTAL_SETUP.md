@@ -1,6 +1,6 @@
 # Farmer Portal setup
 
-The Farmer Portal runs inside this website at `/farmer/`. It uses the existing MySQL connection but keeps its own farmer login session and prefixed portal tables. It does not read or write customer accounts or customer orders.
+The Farmer Portal runs inside this website at `/farmer/`. It uses the existing MySQL connection but keeps its own farmer login session and prefixed portal tables. It reads active customer-order totals and inventory only to calculate suggested procurement quantities; it does not read customer accounts or write customer orders or stock.
 
 ## 1. Back up the website and database
 
@@ -26,7 +26,7 @@ Farmers can sign in using either **Email + Password** or **Email OTP**. New regi
 
 From **Farmer Portal**, select a linked catalog product and publish its next-day requirement. The suggested quantity uses the existing procurement formula (`active order quantity + buffer stock - available stock`, never below zero); the admin can edit it before publishing. The suggestion reads existing order and stock data but does not write to customer orders or stock. Only active farmers assigned to that product see the requirement, and farmers never see stock figures.
 
-Farmers submit the quantity they can supply with a required JPG, PNG, or WebP photo. The offer remains pending until reviewed. Admin approval creates a final order and payment record for that farmer; approval cannot exceed the remaining requirement. Declining an offer or closing a requirement does not create an order. Farmers see final orders in **My orders** only after approval.
+Farmers submit the quantity they can supply, a required JPG, PNG, or WebP photo, and their proposed per-unit price. No catalog or live selling price is shown to farmers. The price discussion is a price-only thread: the admin can accept the farmer's price or counter it, and the farmer can accept the counter or propose another price. After both sides agree, the admin confirms the final quantity. Only that final confirmation creates the farmer order, payment record, and printable bill; the confirmed quantity cannot exceed the remaining requirement. Declining an offer or closing a requirement does not create a bill. Farmers see the bill and final order only after admin confirmation.
 
 After delivery, record received quantity and quality; an optional JPG, PNG, or WebP photo is stored outside the website document root in `farmer_portal_private_uploads/`. Record payment by entering the UPI/UTR reference.
 
@@ -36,7 +36,7 @@ Farmers use **Farmer Login** inside the public Login dropdown, or open `/farmer/
 
 ## Current scope
 
-- Suggested purchase quantities are read from live site stock and active orders; the admin can override the suggestion before publishing. Customer data is not displayed to farmers, and this workflow does not write to customer orders or stock. CSV/Excel upload is not enabled.
+- Suggested purchase quantities are read from live site stock and active orders; the admin can override the suggestion before publishing. Customer data and catalog/live prices are not displayed to farmers, and this workflow does not write to customer orders or stock. CSV/Excel upload is not enabled.
 - The existing admin login manages the portal; farmer accounts cannot access admin pages.
 - SMS reminders/payment notifications and WhatsApp notifications are not configured.
 - The portal is on the existing domain and database, but uses an independent farmer-only session cookie and its own farmer-facing pages.

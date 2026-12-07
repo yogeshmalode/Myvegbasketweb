@@ -401,6 +401,41 @@ body.farmer-body::before {
     background: #d97764;
 }
 
+.farmer-status.status-awaiting_farmer {
+    border-color: #f1dfaa;
+    background: #fff8e4;
+    color: #805c0a !important;
+}
+
+.farmer-status.status-awaiting_farmer::before {
+    background: #e7ae31;
+}
+
+.farmer-price-thread {
+    margin: 4px 0 12px;
+    padding: 14px;
+    border: 1px solid #e6ecdf;
+    border-radius: 15px;
+    background: #f8faf5;
+}
+
+.farmer-price-thread h3 {
+    margin: 0 0 8px;
+    font-size: 1rem;
+}
+
+.farmer-price-thread p {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 7px 0;
+}
+
+.farmer-price-thread small {
+    color: var(--farmer-muted);
+}
+
 .farmer-countdown {
     display: flex;
     align-items: center;

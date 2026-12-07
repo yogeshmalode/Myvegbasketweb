@@ -123,7 +123,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } elseif ($action === 'publish_requirement') {
             $productId = filter_var($_POST['product_id'] ?? null, FILTER_VALIDATE_INT);
             $quantity = filter_var($_POST['quantity'] ?? null, FILTER_VALIDATE_FLOAT);
-            $rate = filter_var($_POST['rate'] ?? null, FILTER_VALIDATE_FLOAT);
             $requestDate = trim((string) ($_POST['request_date'] ?? ''));
             $cutoffInput = trim((string) ($_POST['cutoff_at'] ?? ''));
             $pickupInput = trim((string) ($_POST['pickup_at'] ?? ''));
@@ -131,8 +130,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $requestDateValue = farmer_portal_parse_datetime($requestDate, '!Y-m-d');
             $cutoff = farmer_portal_parse_datetime($cutoffInput, 'Y-m-d\TH:i');
             $pickup = farmer_portal_parse_datetime($pickupInput, 'Y-m-d\TH:i');
-            if (!$productId || $quantity === false || $quantity <= 0 || $quantity > 9999999.999 || abs(round($quantity, 3) - $quantity) > 0.0000001 || $rate === false || $rate <= 0 || $rate > 99999999.99 || abs(round($rate, 2) - $rate) > 0.0000001 || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $requestDate) || !$cutoff || !$pickup || $location === '' || strlen($location) > 190) {
-                throw new InvalidArgumentException('Complete the requirement form with valid quantities, rates, dates, and pickup location.');
+            if (!$productId || $quantity === false || $quantity <= 0 || $quantity > 9999999.999 || abs(round($quantity, 3) - $quantity) > 0.0000001 || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $requestDate) || !$cutoff || !$pickup || $location === '' || strlen($location) > 190) {
+                throw new InvalidArgumentException('Complete the requirement form with a valid quantity, date, and pickup location.');
             }
             if (!$requestDateValue || $requestDateValue->format('Y-m-d') !== $requestDate || $requestDate < date('Y-m-d') || $pickup->format('Y-m-d') !== $requestDate || $cutoff->getTimestamp() <= time() || $pickup->getTimestamp() <= $cutoff->getTimestamp()) {
                 throw new InvalidArgumentException('Requirement date must match pickup date; cutoff must be in the future and before pickup.');
@@ -172,13 +171,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new InvalidArgumentException('A requirement has already been published for this product and date.');
             }
             $pdo->prepare(
-                'INSERT INTO farmer_portal_requirements (product_id, request_date, required_qty, rate, cutoff_at, pickup_at, pickup_location, created_by)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+                'INSERT INTO farmer_portal_requirements (product_id, request_date, required_qty, cutoff_at, pickup_at, pickup_location, created_by)
+                 VALUES (?, ?, ?, ?, ?, ?, ?)'
             )->execute([
                 (int) $productId,
                 $requestDate,
                 $quantity,
-                $rate,
                 $cutoff->format('Y-m-d H:i:s'),
                 $pickup->format('Y-m-d H:i:s'),
                 $location,
@@ -222,11 +220,121 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new RuntimeException('This offer has already been decided. Refresh and retry.');
             }
             $_SESSION['farmer_portal_admin_flash'] = ['type' => 'success', 'message' => 'Farmer offer declined.'];
-        } elseif ($action === 'approve_offer') {
+        } elseif ($action === 'admin_counter_price') {
             $offerId = filter_var($_POST['offer_id'] ?? null, FILTER_VALIDATE_INT);
-            $approvedQty = filter_var($_POST['approved_qty'] ?? null, FILTER_VALIDATE_FLOAT);
-            if (!$offerId || $approvedQty === false || $approvedQty <= 0 || $approvedQty > 9999999.999 || abs(round($approvedQty, 3) - $approvedQty) > 0.0000001) {
-                throw new InvalidArgumentException('Enter a valid approved quantity.');
+            $price = filter_var($_POST['price'] ?? null, FILTER_VALIDATE_FLOAT);
+            if (!$offerId || $price === false || $price <= 0 || $price > 99999999.99 || abs(round($price, 2) - $price) > 0.0000001) {
+                throw new InvalidArgumentException('Enter a valid counter-price.');
+            }
+            $stmt = $pdo->prepare('SELECT requirement_id FROM farmer_portal_offers WHERE id = ?');
+            $stmt->execute([(int) $offerId]);
+            $requirementId = $stmt->fetchColumn();
+            if (!$requirementId) {
+                throw new InvalidArgumentException('Offer not found.');
+            }
+            $pdo->beginTransaction();
+            $stmt = $pdo->prepare(
+                "SELECT r.id, r.status, r.cutoff_at, r.pickup_at, r.product_id,
+                        p.active AS product_active, v.is_active AS vegetable_active
+                 FROM farmer_portal_requirements r
+                 JOIN farmer_portal_products p ON p.id = r.product_id
+                 JOIN vegetables v ON v.id = p.vegetable_id
+                 WHERE r.id = ? FOR UPDATE"
+            );
+            $stmt->execute([(int) $requirementId]);
+            $requirement = $stmt->fetch();
+            $stmt = $pdo->prepare(
+                'SELECT o.id, o.status, o.price_status
+                 FROM farmer_portal_offers o
+                 WHERE o.id = ? AND o.requirement_id = ?
+                 FOR UPDATE'
+            );
+            $stmt->execute([(int) $offerId, (int) $requirementId]);
+            $offer = $stmt->fetch();
+            if (!$requirement || !$offer || $offer['status'] !== 'pending' || $offer['price_status'] !== 'awaiting_admin') {
+                throw new RuntimeException('This offer is not waiting for an admin price. Refresh and retry.');
+            }
+            if ($requirement['status'] !== 'open' || strtotime($requirement['cutoff_at']) <= time() || strtotime($requirement['pickup_at']) <= time() || (int) $requirement['product_active'] !== 1 || (int) $requirement['vegetable_active'] !== 1) {
+                throw new InvalidArgumentException('The price negotiation deadline has passed or the requirement is no longer available.');
+            }
+            $stmt = $pdo->prepare(
+                "SELECT sender_role
+                 FROM farmer_portal_price_messages
+                 WHERE offer_id = ? AND message_type = 'proposal'
+                 ORDER BY id DESC LIMIT 1"
+            );
+            $stmt->execute([(int) $offerId]);
+            if ($stmt->fetchColumn() !== 'farmer') {
+                throw new InvalidArgumentException('The farmer must send a price before you can counter.');
+            }
+            $pdo->prepare(
+                "INSERT INTO farmer_portal_price_messages (offer_id, sender_role, sender_id, message_type, price)
+                 VALUES (?, 'admin', ?, 'proposal', ?)"
+            )->execute([(int) $offerId, (int) ($_SESSION['admin_id'] ?? 0), $price]);
+            $pdo->prepare("UPDATE farmer_portal_offers SET price_status = 'awaiting_farmer' WHERE id = ?")->execute([(int) $offerId]);
+            $pdo->commit();
+            $_SESSION['farmer_portal_admin_flash'] = ['type' => 'success', 'message' => 'Counter-price sent to the farmer.'];
+        } elseif ($action === 'accept_farmer_price') {
+            $offerId = filter_var($_POST['offer_id'] ?? null, FILTER_VALIDATE_INT);
+            if (!$offerId) {
+                throw new InvalidArgumentException('Select a valid farmer offer.');
+            }
+            $stmt = $pdo->prepare('SELECT requirement_id FROM farmer_portal_offers WHERE id = ?');
+            $stmt->execute([(int) $offerId]);
+            $requirementId = $stmt->fetchColumn();
+            if (!$requirementId) {
+                throw new InvalidArgumentException('Offer not found.');
+            }
+            $pdo->beginTransaction();
+            $stmt = $pdo->prepare(
+                "SELECT r.id, r.status, r.pickup_at, r.product_id,
+                        p.active AS product_active, v.is_active AS vegetable_active
+                 FROM farmer_portal_requirements r
+                 JOIN farmer_portal_products p ON p.id = r.product_id
+                 JOIN vegetables v ON v.id = p.vegetable_id
+                 WHERE r.id = ? FOR UPDATE"
+            );
+            $stmt->execute([(int) $requirementId]);
+            $requirement = $stmt->fetch();
+            $stmt = $pdo->prepare(
+                'SELECT o.id, o.status, o.price_status
+                 FROM farmer_portal_offers o
+                 WHERE o.id = ? AND o.requirement_id = ?
+                 FOR UPDATE'
+            );
+            $stmt->execute([(int) $offerId, (int) $requirementId]);
+            $offer = $stmt->fetch();
+            if (!$requirement || !$offer || $offer['status'] !== 'pending' || $offer['price_status'] !== 'awaiting_admin') {
+                throw new RuntimeException('This offer is not waiting for an admin price decision.');
+            }
+            if ($requirement['status'] !== 'open' || strtotime($requirement['pickup_at']) <= time() || (int) $requirement['product_active'] !== 1 || (int) $requirement['vegetable_active'] !== 1) {
+                throw new InvalidArgumentException('The requirement is no longer available for price approval.');
+            }
+            $stmt = $pdo->prepare(
+                "SELECT sender_role, price
+                 FROM farmer_portal_price_messages
+                 WHERE offer_id = ? AND message_type = 'proposal'
+                 ORDER BY id DESC LIMIT 1"
+            );
+            $stmt->execute([(int) $offerId]);
+            $lastProposal = $stmt->fetch();
+            if (!$lastProposal || $lastProposal['sender_role'] !== 'farmer') {
+                throw new InvalidArgumentException('The latest price proposal must come from the farmer.');
+            }
+            $finalRate = (float) $lastProposal['price'];
+            $pdo->prepare(
+                "INSERT INTO farmer_portal_price_messages (offer_id, sender_role, sender_id, message_type, price)
+                 VALUES (?, 'admin', ?, 'accepted', ?)"
+            )->execute([(int) $offerId, (int) ($_SESSION['admin_id'] ?? 0), $finalRate]);
+            $pdo->prepare("UPDATE farmer_portal_offers SET price_status = 'agreed', final_rate = ? WHERE id = ?")
+                ->execute([$finalRate, (int) $offerId]);
+            $pdo->commit();
+            $_SESSION['farmer_portal_admin_flash'] = ['type' => 'success', 'message' => 'Farmer price accepted. Confirm the final quantity to create the order and bill.'];
+        } elseif ($action === 'confirm_offer_order') {
+            $offerId = filter_var($_POST['offer_id'] ?? null, FILTER_VALIDATE_INT);
+            $confirmedQty = filter_var($_POST['confirmed_qty'] ?? null, FILTER_VALIDATE_FLOAT);
+            if (!$offerId || $confirmedQty === false || $confirmedQty <= 0 || $confirmedQty > 9999999.999 || abs(round($confirmedQty, 3) - $confirmedQty) > 0.0000001) {
+                throw new InvalidArgumentException('Enter a valid final quantity.');
             }
             $stmt = $pdo->prepare('SELECT requirement_id FROM farmer_portal_offers WHERE id = ?');
             $stmt->execute([(int) $offerId]);
@@ -245,8 +353,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->execute([(int) $requirementId]);
             $requirement = $stmt->fetch();
             $stmt = $pdo->prepare(
-                "SELECT o.id, o.farmer_id, o.offered_qty, o.status, f.status AS farmer_status,
-                        a.active AS account_active
+                "SELECT o.id, o.farmer_id, o.offered_qty, o.status, o.price_status, o.final_rate,
+                        f.status AS farmer_status, a.active AS account_active
                  FROM farmer_portal_offers o
                  JOIN farmers f ON f.id = o.farmer_id
                  LEFT JOIN farmer_portal_accounts a ON a.farmer_id = o.farmer_id
@@ -254,17 +362,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             );
             $stmt->execute([(int) $offerId, (int) $requirementId]);
             $offer = $stmt->fetch();
-            if (!$requirement || !$offer || $offer['status'] !== 'pending') {
-                throw new RuntimeException('This offer has already been decided. Refresh and retry.');
+            if (!$requirement || !$offer || $offer['status'] !== 'pending' || $offer['price_status'] !== 'agreed' || $offer['final_rate'] === null) {
+                throw new RuntimeException('Price must be agreed before confirming the final quantity.');
             }
             if ($requirement['status'] !== 'open' || strtotime($requirement['pickup_at']) <= time() || (int) $requirement['product_active'] !== 1 || (int) $requirement['vegetable_active'] !== 1) {
-                throw new InvalidArgumentException('The requirement is no longer available for approval.');
+                throw new InvalidArgumentException('The requirement is no longer available for final confirmation.');
             }
             if ($offer['farmer_status'] !== 'active' || (int) $offer['account_active'] !== 1) {
                 throw new InvalidArgumentException('The farmer portal account is not active.');
             }
-            if ($approvedQty > (float) $offer['offered_qty']) {
-                throw new InvalidArgumentException('Approved quantity cannot exceed the farmer offer.');
+            if ($confirmedQty > (float) $offer['offered_qty']) {
+                throw new InvalidArgumentException('Final quantity cannot exceed the farmer offer.');
             }
             $stmt = $pdo->prepare(
                 "SELECT COALESCE(SUM(approved_qty), 0)
@@ -274,8 +382,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->execute([(int) $requirementId]);
             $alreadyApproved = (float) $stmt->fetchColumn();
             $remaining = (float) $requirement['required_qty'] - $alreadyApproved;
-            if ($approvedQty > $remaining + 0.0005) {
-                throw new InvalidArgumentException('Approved quantity exceeds the remaining requirement (' . number_format(max($remaining, 0), 3) . ').');
+            if ($confirmedQty > $remaining + 0.0005) {
+                throw new InvalidArgumentException('Final quantity exceeds the remaining requirement (' . number_format(max($remaining, 0), 3) . ').');
             }
             $pdo->prepare(
                 'INSERT INTO farmer_portal_requests (request_date, cutoff_at, pickup_at, pickup_location, created_by)
@@ -296,21 +404,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $requestId,
                 (int) $offer['farmer_id'],
                 (int) $requirement['product_id'],
-                $approvedQty,
-                $requirement['rate'],
-                $approvedQty,
+                $confirmedQty,
+                $offer['final_rate'],
+                $confirmedQty,
             ]);
             $requestItemId = (int) $pdo->lastInsertId();
             $pdo->prepare('INSERT INTO farmer_portal_payments (request_item_id, amount) VALUES (?, ?)')->execute([
                 $requestItemId,
-                round($approvedQty * (float) $requirement['rate'], 2),
+                round($confirmedQty * (float) $offer['final_rate'], 2),
             ]);
             $pdo->prepare(
                 "UPDATE farmer_portal_offers
                  SET status = 'approved', approved_qty = ?, request_item_id = ?, decided_at = NOW(), decided_by = ?
                  WHERE id = ?"
-            )->execute([$approvedQty, $requestItemId, (int) ($_SESSION['admin_id'] ?? 0), (int) $offerId]);
-            if ($alreadyApproved + $approvedQty >= (float) $requirement['required_qty'] - 0.0005) {
+            )->execute([$confirmedQty, $requestItemId, (int) ($_SESSION['admin_id'] ?? 0), (int) $offerId]);
+            if ($alreadyApproved + $confirmedQty >= (float) $requirement['required_qty'] - 0.0005) {
                 $pdo->prepare("UPDATE farmer_portal_requirements SET status = 'fulfilled' WHERE id = ?")->execute([(int) $requirementId]);
                 $pdo->prepare(
                     "UPDATE farmer_portal_offers
@@ -319,7 +427,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 )->execute([(int) ($_SESSION['admin_id'] ?? 0), (int) $requirementId]);
             }
             $pdo->commit();
-            $_SESSION['farmer_portal_admin_flash'] = ['type' => 'success', 'message' => 'Offer approved and final farmer order created.'];
+            $_SESSION['farmer_portal_admin_flash'] = ['type' => 'success', 'message' => 'Final quantity confirmed. The farmer order and bill were created.'];
         } elseif ($action === 'record_delivery') {
             $itemId = filter_var($_POST['item_id'] ?? null, FILTER_VALIDATE_INT);
             $receivedQty = filter_var($_POST['received_qty'] ?? null, FILTER_VALIDATE_FLOAT);
@@ -476,7 +584,7 @@ foreach ($assignedProducts as $product) {
     $assignmentsByFarmer[(int) $product['farmer_id']][] = $product;
 }
 $stmt = $pdo->query(
-    "SELECT i.id AS item_id, i.requested_qty, i.rate, i.confirmed_qty, i.response_status,
+    "SELECT i.id AS item_id, i.requested_qty, i.rate, i.confirmed_qty, i.response_status, fo.id AS offer_id,
             f.name AS farmer_name, p.name_en, p.name_mr, p.unit, r.request_date, r.pickup_at,
             d.received_qty, d.quality, d.reason AS delivery_reason, d.photo_path,
             pay.status AS payment_status, pay.amount, pay.reference, pay.paid_at
@@ -484,28 +592,35 @@ $stmt = $pdo->query(
      JOIN farmers f ON f.id = i.farmer_id
      JOIN farmer_portal_products p ON p.id = i.product_id
      JOIN farmer_portal_requests r ON r.id = i.request_id
+     LEFT JOIN farmer_portal_offers fo ON fo.request_item_id = i.id AND fo.status = 'approved'
      LEFT JOIN farmer_portal_deliveries d ON d.request_item_id = i.id
      LEFT JOIN farmer_portal_payments pay ON pay.request_item_id = i.id
      ORDER BY r.request_date DESC, i.id DESC LIMIT 100"
 );
 $items = $stmt->fetchAll();
 $requirements = $pdo->query(
-    "SELECT r.id, r.request_date, r.required_qty, r.rate, r.cutoff_at, r.pickup_at,
+    "SELECT r.id, r.request_date, r.required_qty, r.cutoff_at, r.pickup_at,
             r.pickup_location, r.status, p.name_en, p.unit,
             COALESCE(SUM(CASE WHEN o.status = 'approved' THEN o.approved_qty ELSE 0 END), 0) AS approved_qty,
             COUNT(o.id) AS offer_count
      FROM farmer_portal_requirements r
      JOIN farmer_portal_products p ON p.id = r.product_id
      LEFT JOIN farmer_portal_offers o ON o.requirement_id = r.id
-     GROUP BY r.id, r.request_date, r.required_qty, r.rate, r.cutoff_at, r.pickup_at,
+     GROUP BY r.id, r.request_date, r.required_qty, r.cutoff_at, r.pickup_at,
               r.pickup_location, r.status, p.name_en, p.unit
      ORDER BY r.request_date DESC, r.id DESC
      LIMIT 100"
 )->fetchAll();
 $offers = $pdo->query(
-    "SELECT o.id, o.offered_qty, o.approved_qty, o.photo_path, o.status, o.admin_note, o.submitted_at,
-            r.id AS requirement_id, r.request_date, r.required_qty, r.rate, r.status AS requirement_status,
-            p.name_en, p.unit, f.name AS farmer_name, f.village
+    "SELECT o.id, o.offered_qty, o.approved_qty, o.photo_path, o.status, o.price_status,
+            o.final_rate, o.admin_note, o.submitted_at,
+            r.id AS requirement_id, r.request_date, r.required_qty, r.status AS requirement_status,
+            p.name_en, p.unit, f.name AS farmer_name, f.village,
+            COALESCE((
+                SELECT SUM(approved.approved_qty)
+                FROM farmer_portal_offers approved
+                WHERE approved.requirement_id = r.id AND approved.status = 'approved'
+            ), 0) AS requirement_approved_qty
      FROM farmer_portal_offers o
      JOIN farmer_portal_requirements r ON r.id = o.requirement_id
      JOIN farmer_portal_products p ON p.id = r.product_id
@@ -513,6 +628,21 @@ $offers = $pdo->query(
      ORDER BY CASE WHEN o.status = 'pending' THEN 0 ELSE 1 END, o.submitted_at DESC
      LIMIT 200"
 )->fetchAll();
+$offerIds = array_map(function ($offer) { return (int) $offer['id']; }, $offers);
+$priceMessagesByOffer = [];
+if ($offerIds) {
+    $placeholders = implode(',', array_fill(0, count($offerIds), '?'));
+    $stmt = $pdo->prepare(
+        "SELECT offer_id, sender_role, message_type, price, created_at
+         FROM farmer_portal_price_messages
+         WHERE offer_id IN ({$placeholders})
+         ORDER BY id"
+    );
+    $stmt->execute($offerIds);
+    foreach ($stmt->fetchAll() as $message) {
+        $priceMessagesByOffer[(int) $message['offer_id']][] = $message;
+    }
+}
 
 include __DIR__ . '/includes/admin_header.php';
 ?>
@@ -626,14 +756,13 @@ include __DIR__ . '/includes/admin_header.php';
                 </select>
             </label>
             <label>Required quantity (suggested from live demand; editable)<input name="quantity" id="fpRequirementQuantity" type="number" min="0.001" step="0.001" required></label>
-            <label>Rate per unit (₹)<input name="rate" type="number" min="0.01" step="0.01" required></label>
             <label>Requirement / pickup date<input name="request_date" id="fpRequirementDate" type="date" min="<?= h(date('Y-m-d')) ?>" value="<?= h(date('Y-m-d', strtotime('+1 day'))) ?>" required></label>
             <label>Offer deadline<input name="cutoff_at" id="fpRequirementCutoff" type="datetime-local" value="<?= h(date('Y-m-d\TH:i', $defaultCutoffTimestamp)) ?>" required></label>
             <label>Pickup time<input name="pickup_at" id="fpRequirementPickup" type="datetime-local" value="<?= h(date('Y-m-d\TH:i', strtotime('tomorrow 06:00'))) ?>" required></label>
             <label>Pickup location<input name="pickup_location" maxlength="190" required></label>
             <button type="submit" class="btn btn-primary">Publish to eligible farmers</button>
         </form>
-        <p class="fp-note">Farmers see the required quantity, rate, deadline, and pickup details—never live stock. Only assigned farmers with active portal access can offer.</p>
+        <p class="fp-note">Farmers see required quantity and pickup details, but no catalog/live price or stock. They propose a price; you can counter or accept it. Only assigned farmers with active portal access can offer.</p>
     </section>
 </div>
 
@@ -641,26 +770,76 @@ include __DIR__ . '/includes/admin_header.php';
     <h2>Farmer offers for review</h2>
     <div class="proc-table-wrap">
         <table class="proc-table">
-            <thead><tr><th>Farmer</th><th>Product / Date</th><th>Offer / Required</th><th>Produce photo</th><th>Status / Decision</th></tr></thead>
+            <thead><tr><th>Farmer</th><th>Product / Date</th><th>Quantity offer</th><th>Produce photo</th><th>Price proposals / Action</th></tr></thead>
             <tbody>
-            <?php foreach ($offers as $offer): ?>
+            <?php foreach ($offers as $offer):
+                $offerMessages = $priceMessagesByOffer[(int) $offer['id']] ?? [];
+                $latestProposal = null;
+                foreach ($offerMessages as $priceMessage) {
+                    if ($priceMessage['message_type'] === 'proposal') {
+                        $latestProposal = $priceMessage;
+                    }
+                }
+                $remainingRequirement = max(
+                    (float) $offer['required_qty'] - (float) $offer['requirement_approved_qty'],
+                    0
+                );
+                $confirmableQty = min((float) $offer['offered_qty'], $remainingRequirement);
+            ?>
                 <tr>
                     <td><?= h($offer['farmer_name']) ?><br><?= h($offer['village'] ?: '—') ?></td>
                     <td><?= h($offer['name_en']) ?> · <?= h(date('d M Y', strtotime($offer['request_date']))) ?></td>
-                    <td><?= h($offer['offered_qty']) ?> / <?= h($offer['required_qty']) ?> <?= h($offer['unit']) ?><br>₹<?= h($offer['rate']) ?>/<?= h($offer['unit']) ?></td>
+                    <td><?= h($offer['offered_qty']) ?> / <?= h($offer['required_qty']) ?> <?= h($offer['unit']) ?>
+                        <?php if ($offer['approved_qty'] !== null): ?><br>Confirmed: <?= h($offer['approved_qty']) ?> <?= h($offer['unit']) ?><?php endif; ?>
+                    </td>
                     <td><a href="farmer_portal_photo.php?offer_id=<?= (int) $offer['id'] ?>" target="_blank" rel="noopener">View offer photo</a></td>
                     <td>
-                        <?= h(ucfirst($offer['status'])) ?>
-                        <?php if ($offer['approved_qty'] !== null): ?><br>Approved: <?= h($offer['approved_qty']) ?> <?= h($offer['unit']) ?><?php endif; ?>
+                        <strong><?= h(ucfirst($offer['status'])) ?> · <?= h(str_replace('_', ' ', $offer['price_status'])) ?></strong>
+                        <?php if ($offer['final_rate'] !== null): ?><br>Agreed rate: ₹<?= h(number_format((float) $offer['final_rate'], 2)) ?>/<?= h($offer['unit']) ?><?php endif; ?>
                         <?php if ($offer['admin_note']): ?><br><?= h($offer['admin_note']) ?><?php endif; ?>
+                        <?php if ($offerMessages): ?>
+                            <div class="fp-price-history">
+                                <?php foreach ($offerMessages as $priceMessage): ?>
+                                    <div><?= h($priceMessage['sender_role'] === 'farmer' ? 'Farmer' : 'Admin') ?>
+                                        <?= $priceMessage['message_type'] === 'accepted' ? 'accepted' : 'proposed' ?>
+                                        ₹<?= h(number_format((float) $priceMessage['price'], 2)) ?>/<?= h($offer['unit']) ?>
+                                        <small><?= h(date('d M, g:i a', strtotime($priceMessage['created_at']))) ?></small>
+                                    </div>
+                                <?php endforeach; ?>
+                            </div>
+                        <?php endif; ?>
                         <?php if ($offer['status'] === 'pending'): ?>
-                            <form method="post" class="fp-form" style="margin-top:8px">
-                                <input type="hidden" name="csrf_token" value="<?= h(csrf_token()) ?>">
-                                <input type="hidden" name="action" value="approve_offer">
-                                <input type="hidden" name="offer_id" value="<?= (int) $offer['id'] ?>">
-                                <label>Approve quantity<input name="approved_qty" type="number" min="0.001" max="<?= h($offer['offered_qty']) ?>" step="0.001" value="<?= h($offer['offered_qty']) ?>" required></label>
-                                <button class="btn btn-primary" type="submit">Approve and create order</button>
-                            </form>
+                            <?php if ($offer['price_status'] === 'awaiting_admin' && $latestProposal && $latestProposal['sender_role'] === 'farmer'): ?>
+                                <form method="post" class="fp-form" style="margin-top:8px">
+                                    <input type="hidden" name="csrf_token" value="<?= h(csrf_token()) ?>">
+                                    <input type="hidden" name="action" value="admin_counter_price">
+                                    <input type="hidden" name="offer_id" value="<?= (int) $offer['id'] ?>">
+                                    <label>Your counter-price / unit (₹)<input name="price" type="number" min="0.01" step="0.01" required></label>
+                                    <button class="btn" type="submit">Send counter-price</button>
+                                </form>
+                                <form method="post" style="margin-top:8px">
+                                    <input type="hidden" name="csrf_token" value="<?= h(csrf_token()) ?>">
+                                    <input type="hidden" name="action" value="accept_farmer_price">
+                                    <input type="hidden" name="offer_id" value="<?= (int) $offer['id'] ?>">
+                                    <button class="btn btn-primary" type="submit">Accept farmer's price</button>
+                                </form>
+                            <?php elseif ($offer['price_status'] === 'awaiting_farmer'): ?>
+                                <p>Waiting for the farmer to accept or counter.</p>
+                            <?php elseif ($offer['price_status'] === 'agreed'): ?>
+                                <?php if ($confirmableQty > 0): ?>
+                                    <form method="post" class="fp-form" style="margin-top:8px">
+                                        <input type="hidden" name="csrf_token" value="<?= h(csrf_token()) ?>">
+                                        <input type="hidden" name="action" value="confirm_offer_order">
+                                        <input type="hidden" name="offer_id" value="<?= (int) $offer['id'] ?>">
+                                        <label>Final confirmed quantity<input name="confirmed_qty" type="number" min="0.001" max="<?= h(number_format($confirmableQty, 3, '.', '')) ?>" step="0.001" value="<?= h(number_format($confirmableQty, 3, '.', '')) ?>" required></label>
+                                        <button class="btn btn-primary" type="submit">Confirm quantity and generate bill</button>
+                                    </form>
+                                <?php else: ?>
+                                    <p>The requirement has no remaining quantity to confirm.</p>
+                                <?php endif; ?>
+                            <?php else: ?>
+                                <p>Waiting for the farmer to submit their price.</p>
+                            <?php endif; ?>
                             <form method="post" class="fp-inline" style="margin-top:8px">
                                 <input type="hidden" name="csrf_token" value="<?= h(csrf_token()) ?>">
                                 <input type="hidden" name="action" value="reject_offer">
@@ -686,7 +865,7 @@ include __DIR__ . '/includes/admin_header.php';
             <?php foreach ($requirements as $requirement): ?>
                 <tr>
                     <td><?= h(date('d M Y', strtotime($requirement['request_date']))) ?><br><?= h($requirement['name_en']) ?></td>
-                    <td><?= h($requirement['required_qty']) ?> <?= h($requirement['unit']) ?> · ₹<?= h($requirement['rate']) ?></td>
+                            <td><?= h($requirement['required_qty']) ?> <?= h($requirement['unit']) ?></td>
                     <td><?= h(number_format((float) $requirement['approved_qty'], 3)) ?> <?= h($requirement['unit']) ?></td>
                     <td><?= (int) $requirement['offer_count'] ?></td>
                     <td><?= h(ucfirst($requirement['status'])) ?></td>
@@ -744,7 +923,9 @@ include __DIR__ . '/includes/admin_header.php';
             <?php foreach ($items as $item): ?>
                 <tr>
                     <td><?= h(date('d M Y', strtotime($item['request_date']))) ?><br><?= h($item['farmer_name']) ?></td>
-                    <td><?= h($item['name_en']) ?><br><?= h($item['requested_qty']) ?> <?= h($item['unit']) ?> @ ₹<?= h($item['rate']) ?></td>
+                    <td><?= h($item['name_en']) ?><br><?= h($item['requested_qty']) ?> <?= h($item['unit']) ?> @ ₹<?= h($item['rate']) ?>
+                        <?php if ($item['offer_id']): ?><br><a href="farmer_portal_bill.php?item_id=<?= (int) $item['item_id'] ?>" target="_blank" rel="noopener">View / print bill</a><?php endif; ?>
+                    </td>
                     <td><?= h(ucfirst($item['response_status'])) ?><?= $item['confirmed_qty'] !== null ? '<br>Confirmed: ' . h($item['confirmed_qty']) : '' ?>
                         <?php if ($item['received_qty'] !== null): ?><br>Received: <?= h($item['received_qty']) ?> · <?= h($item['quality']) ?><?php endif; ?>
                         <?php if ($item['photo_path']): ?><br><a href="farmer_portal_photo.php?item_id=<?= (int) $item['item_id'] ?>" target="_blank" rel="noopener">View delivery photo</a><?php endif; ?>
