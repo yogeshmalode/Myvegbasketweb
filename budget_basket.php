@@ -128,6 +128,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $error = 'That pack size is no longer available for ' . $product['name'] . '.';
                         break;
                     }
+                    if (!is_customer_order_variant_allowed($variant)) {
+                        $error = 'The 100 g pack is no longer available for ' . $product['name'] . '. Choose another pack size.';
+                        break;
+                    }
                 }
 
                 $stock = get_storefront_display_stock($pdo, $product['id'], $product['stock_mode'] ?? 'shared', $product['stock']);
@@ -197,7 +201,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
              ORDER BY v.category, v.name"
         );
         $catalogProducts = $productsStmt->fetchAll();
-        $variantsByProduct = get_variants_by_vegetable($pdo, array_column($catalogProducts, 'id'));
+        $variantsByProduct = get_customer_order_variants_by_vegetable($pdo, array_column($catalogProducts, 'id'));
         $uniqueProductsByName = [];
         foreach ($catalogProducts as $product) {
             if ($category !== 'all' && strcasecmp(trim($product['category']), $category) !== 0) {

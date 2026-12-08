@@ -2996,6 +2996,25 @@ function get_variants_by_vegetable($pdo, array $vegIds) {
     }
 }
 
+function is_customer_order_variant_allowed(array $variant) {
+    $fraction = size_fraction_of_base_unit($variant['label'] ?? '', 'kg');
+    return $fraction === null || abs($fraction - 0.1) > 0.000001;
+}
+
+function get_customer_order_variants_by_vegetable($pdo, array $vegIds) {
+    $variantsByVegetable = get_variants_by_vegetable($pdo, $vegIds);
+    foreach ($variantsByVegetable as $vegetableId => $variants) {
+        $variantsByVegetable[$vegetableId] = array_values(array_filter(
+            $variants,
+            'is_customer_order_variant_allowed'
+        ));
+        if (!$variantsByVegetable[$vegetableId]) {
+            unset($variantsByVegetable[$vegetableId]);
+        }
+    }
+    return $variantsByVegetable;
+}
+
 // Simple emoji lookup so the catalog looks lively without needing
 // real product photos. Falls back to a generic veggie emoji.
 function veg_emoji($name) {

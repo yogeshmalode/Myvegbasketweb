@@ -35,6 +35,10 @@ if ($variantId) {
         $vStmt = $pdo->prepare("SELECT * FROM vegetable_variants WHERE id = ? AND vegetable_id = ?");
         $vStmt->execute([$variantId, $id]);
         $variant = $vStmt->fetch();
+        if ($variant && !is_customer_order_variant_allowed($variant)) {
+            echo json_encode(['success' => false, 'message' => 'The 100 g pack is no longer available. Choose another pack size.']);
+            exit;
+        }
     } catch (PDOException $e) {
         // Variants table not set up yet — just treat this as a plain add.
         $variant = null;

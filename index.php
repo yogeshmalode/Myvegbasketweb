@@ -114,7 +114,7 @@ foreach ($vegetables as $vegRow) {
 }
 $vegetableProduct = $vegetableProduct ?? $vegetableFallback ?? ($vegetables[0] ?? null);
 
-$variantsByVeg = get_variants_by_vegetable($pdo, array_column($vegetables, 'id'));
+$variantsByVeg = get_customer_order_variants_by_vegetable($pdo, array_column($vegetables, 'id'));
 $activeOffers = get_active_offers($pdo);
 
 include __DIR__ . '/includes/header.php';

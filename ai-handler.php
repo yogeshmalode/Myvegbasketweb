@@ -52,7 +52,7 @@ $products = $pdo->query(
        )
      ORDER BY v.name ASC'
 )->fetchAll();
-$variantsByVeg = get_variants_by_vegetable($pdo, array_column($products, 'id'));
+$variantsByVeg = get_customer_order_variants_by_vegetable($pdo, array_column($products, 'id'));
 $customerType = current_customer_type();
 foreach ($products as &$product) {
     $productId = (int)$product['id'];

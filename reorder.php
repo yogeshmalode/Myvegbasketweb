@@ -58,6 +58,10 @@ foreach ($items as $item) {
         $vStmt->execute([$item['vegetable_variant_id'], $veg['id']]);
         $variant = $vStmt->fetch();
     }
+    if ($variant && !is_customer_order_variant_allowed($variant)) {
+        $skipped[] = $item['name'];
+        continue;
+    }
 
     $qty = min($item['quantity'], $veg['stock']);
     $key = $variant ? $veg['id'] . '-' . $variant['id'] : (string)$veg['id'];
