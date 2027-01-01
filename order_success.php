@@ -41,6 +41,17 @@ include __DIR__ . '/includes/header.php';
   .order-success-check{width:48px;height:48px;overflow:visible}
   .order-success-check path{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:48;stroke-dashoffset:48;animation:orderSuccessCheck .45s .38s ease-out forwards}
   .order-success-label{font-size:.78rem;font-weight:900;letter-spacing:.16em;line-height:1;animation:orderSuccessLabel .35s .45s ease-out both}
+  .order-success-reference{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:20px auto 0;padding:13px 16px;border:1px solid #DCE8D5;border-radius:14px;background:#F7FAF4}
+  .order-success-reference-label{color:#697466;font-size:.7rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase}
+  .order-success-number{padding:5px 11px;border-radius:9px;background:#1F4D36;color:#fff;font-size:1.1rem;font-weight:900;letter-spacing:.04em}
+  .order-success-placed{color:#237A45;font-size:.76rem;font-weight:800}
+  .order-success-actions{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:10px;margin-top:20px}
+  .order-success-actions .btn{min-height:50px;justify-content:center;padding:11px 15px;border-radius:12px;font-weight:800;text-decoration:none}
+  .order-success-track{background:#237A45!important;color:#fff!important;box-shadow:0 6px 16px rgba(35,122,69,.18)}
+  .order-success-track:hover{background:#1B6338!important}
+  .order-success-continue{border:1px solid #DCE8D5;background:#fff;color:#1F4D36}
+  .order-success-continue:hover{background:#F7FAF4}
+  @media(max-width:520px){.order-success-actions{grid-template-columns:1fr}}
   @keyframes orderSuccessPop{0%{opacity:0;transform:scale(.35) rotate(-12deg)}68%{opacity:1;transform:scale(1.08) rotate(3deg)}100%{transform:scale(1) rotate(0)}}
   @keyframes orderSuccessRing{0%{opacity:0;transform:scale(.72)}55%{opacity:1}100%{opacity:.55;transform:scale(1)}}
   @keyframes orderSuccessCheck{to{stroke-dashoffset:0}}
@@ -70,6 +81,12 @@ include __DIR__ . '/includes/header.php';
       <p style="color:#5B6656;">Thank you, <?= h($order['customer_name']) ?>. Your fresh vegetables are on the way.</p>
     <?php endif; ?>
 
+    <div class="order-success-reference" aria-label="Order number">
+      <span class="order-success-reference-label">Order number</span>
+      <strong class="order-success-number">#<?= (int)$order['id'] ?></strong>
+      <span class="order-success-placed">✓ Placed</span>
+    </div>
+
     <div class="table-wrap" style="margin:24px 0; text-align:left;">
       <table>
         <thead><tr><th>Item</th><th>Qty</th><th>Subtotal</th></tr></thead>
@@ -90,7 +107,6 @@ include __DIR__ . '/includes/header.php';
       <span><?= SITE_CURRENCY ?><?= number_format($order['total_amount'],2) ?></span>
     </div>
     <p style="color:#5B6656; font-size:0.85rem; margin-top:6px;">
-      Order #<?= $order['id'] ?>
       <?php if (!empty($order['razorpay_payment_id'])): ?>
         &middot; Payment ID: <?= h($order['razorpay_payment_id']) ?>
       <?php endif; ?>
@@ -106,9 +122,9 @@ include __DIR__ . '/includes/header.php';
       <?php endif; ?>
     </p>
 
-    <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:20px;">
-      <a href="<?= BASE_URL ?>/track_order.php?order_id=<?= $order['id'] ?>" class="btn" style="background:#fff; border:1px solid #E4E9DD;">📍 Track your order</a>
-      <a href="<?= BASE_URL ?>/index.php" class="btn btn-primary">Continue shopping</a>
+    <div class="order-success-actions">
+      <a href="<?= BASE_URL ?>/track_order.php?order_id=<?= (int)$order['id'] ?>" class="btn order-success-track" aria-label="Track order #<?= (int)$order['id'] ?>">📍 Track order #<?= (int)$order['id'] ?></a>
+      <a href="<?= BASE_URL ?>/index.php" class="btn order-success-continue">Continue shopping</a>
     </div>
   </div>
 </div>

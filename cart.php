@@ -4,6 +4,22 @@ $page_title = 'My Cart';
 reconcile_cart_stock($pdo);
 $subtotal = cart_total();
 $cart = $_SESSION['cart'] ?? [];
+$guestOrders = [];
+if (!is_customer_logged_in()) {
+    $guestOrderIds = $_SESSION['guest_order_access'] ?? [];
+    if (is_array($guestOrderIds)) {
+        $guestOrderIds = array_slice(array_values(array_unique(array_filter(array_map('intval', $guestOrderIds)))), -20);
+        if ($guestOrderIds) {
+            $placeholders = implode(',', array_fill(0, count($guestOrderIds), '?'));
+            $guestOrdersStmt = $pdo->prepare(
+                "SELECT id, total_amount, payment_method, payment_status, order_status, created_at
+                 FROM orders WHERE id IN ($placeholders) ORDER BY created_at DESC"
+            );
+            $guestOrdersStmt->execute($guestOrderIds);
+            $guestOrders = $guestOrdersStmt->fetchAll();
+        }
+    }
+}
 
 $flash = $_SESSION['flash'] ?? null;
 unset($_SESSION['flash']);
@@ -57,6 +73,18 @@ include __DIR__ . '/includes/header.php';
   .cart-update-message{margin:0 0 12px}
   .cart-empty{padding:42px 20px;border:1px dashed #c9dbc2;border-radius:20px;background:#fbfdf9;text-align:center}
   .cart-empty-icon{font-size:3rem}
+  .cart-guest-orders{margin-top:24px;padding:20px;border:1px solid #dfe9da;border-radius:18px;background:#fff;box-shadow:0 8px 24px rgba(31,77,54,.05)}
+  .cart-guest-orders h2{margin:0;color:#1f4d36;font-size:1.12rem}
+  .cart-guest-orders-intro{margin:5px 0 14px;color:#68756b;font-size:.84rem}
+  .cart-guest-order-list{display:grid;gap:9px}
+  .cart-guest-order{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px;border:1px solid #e3ebe1;border-radius:13px;background:#fbfdf9}
+  .cart-guest-order-info{display:grid;gap:5px;min-width:0}
+  .cart-guest-order-id{color:#1f4d36;font-size:.95rem;font-weight:900}
+  .cart-guest-order-meta{color:#657267;font-size:.8rem}
+  .cart-guest-order-status{color:#405a47;font-size:.78rem;font-weight:700}
+  .cart-guest-order-track{flex:0 0 auto;min-height:42px;padding:9px 14px;border-radius:10px;background:#237a45;color:#fff;text-decoration:none;font-size:.84rem;font-weight:800}
+  .cart-guest-order-track:hover{background:#1b6338}
+  @media(max-width:520px){.cart-guest-orders{padding:15px}.cart-guest-order{align-items:flex-start;flex-direction:column}.cart-guest-order-track{width:100%;text-align:center}}
   @media(max-width:820px){.cart-layout{grid-template-columns:1fr}.cart-summary{position:static}.cart-summary{order:-1}}
   @media(max-width:520px){.cart-page{padding-top:22px;padding-bottom:35px}.cart-line{grid-template-columns:44px minmax(0,1fr);gap:10px;padding:12px}.cart-line-image{width:44px;height:44px}.cart-line-total{grid-column:2;display:flex;align-items:center;justify-content:space-between;text-align:left}.cart-line-total:before{content:'Item total';color:#6b766e;font-size:.78rem}.cart-line-controls{gap:7px}.cart-summary{padding:17px}.cart-summary{order:initial}}
   @media(prefers-reduced-motion:reduce){.cart-line{transition:none}}
@@ -141,6 +169,24 @@ include __DIR__ . '/includes/header.php';
         </div>
       </div>
     </div>
+  <?php endif; ?>
+  <?php if ($guestOrders): ?>
+    <section class="cart-guest-orders" aria-labelledby="guestOrdersTitle">
+      <h2 id="guestOrdersTitle">Your recent guest orders</h2>
+      <p class="cart-guest-orders-intro">Track these orders without signing in on this browser.</p>
+      <div class="cart-guest-order-list">
+        <?php foreach ($guestOrders as $guestOrder): ?>
+          <article class="cart-guest-order">
+            <div class="cart-guest-order-info">
+              <strong class="cart-guest-order-id">Order #<?= (int)$guestOrder['id'] ?></strong>
+              <span class="cart-guest-order-meta"><?= h(date('d M Y', strtotime($guestOrder['created_at']))) ?> · <?= SITE_CURRENCY ?><?= number_format((float)$guestOrder['total_amount'], 2) ?> · <?= h(strtoupper($guestOrder['payment_method'] === 'upi_qr' ? 'UPI' : $guestOrder['payment_method'])) ?></span>
+              <span class="cart-guest-order-status"><?= h(ucfirst(str_replace('_', ' ', normalize_order_status($guestOrder['order_status'])))) ?> · Payment <?= h(ucfirst(str_replace('_', ' ', $guestOrder['payment_status']))) ?></span>
+            </div>
+            <a class="cart-guest-order-track" href="<?= BASE_URL ?>/track_order.php?order_id=<?= (int)$guestOrder['id'] ?>">📍 Track order #<?= (int)$guestOrder['id'] ?></a>
+          </article>
+        <?php endforeach; ?>
+      </div>
+    </section>
   <?php endif; ?>
 </main>
 
