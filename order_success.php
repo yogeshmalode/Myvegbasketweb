@@ -49,8 +49,8 @@ include __DIR__ . '/includes/header.php';
   .order-success-actions .btn{min-height:50px;justify-content:center;padding:11px 15px;border-radius:12px;font-weight:800;text-decoration:none}
   .order-success-track{background:#237A45!important;color:#fff!important;box-shadow:0 6px 16px rgba(35,122,69,.18)}
   .order-success-track:hover{background:#1B6338!important}
-  .order-success-continue{border:1px solid #DCE8D5;background:#fff;color:#1F4D36}
-  .order-success-continue:hover{background:#F7FAF4}
+  .order-success-continue{border:1px solid #78B82F;background:#78B82F!important;color:#1F4D36!important;box-shadow:0 6px 16px rgba(120,184,47,.2)}
+  .order-success-continue:hover{background:#69A829!important}
   @media(max-width:520px){.order-success-actions{grid-template-columns:1fr}}
   @keyframes orderSuccessPop{0%{opacity:0;transform:scale(.35) rotate(-12deg)}68%{opacity:1;transform:scale(1.08) rotate(3deg)}100%{transform:scale(1) rotate(0)}}
   @keyframes orderSuccessRing{0%{opacity:0;transform:scale(.72)}55%{opacity:1}100%{opacity:.55;transform:scale(1)}}
@@ -85,6 +85,11 @@ include __DIR__ . '/includes/header.php';
       <span class="order-success-reference-label">Order number</span>
       <strong class="order-success-number">#<?= (int)$order['id'] ?></strong>
       <span class="order-success-placed">✓ Placed</span>
+    </div>
+
+    <div class="order-success-actions">
+      <a href="<?= BASE_URL ?>/track_order.php?order_id=<?= (int)$order['id'] ?>" class="btn order-success-track" aria-label="Track order #<?= (int)$order['id'] ?>">📍 Track order #<?= (int)$order['id'] ?></a>
+      <a href="<?= BASE_URL ?>/index.php" class="btn order-success-continue">Continue shopping</a>
     </div>
 
     <div class="table-wrap" style="margin:24px 0; text-align:left;">
@@ -122,10 +127,6 @@ include __DIR__ . '/includes/header.php';
       <?php endif; ?>
     </p>
 
-    <div class="order-success-actions">
-      <a href="<?= BASE_URL ?>/track_order.php?order_id=<?= (int)$order['id'] ?>" class="btn order-success-track" aria-label="Track order #<?= (int)$order['id'] ?>">📍 Track order #<?= (int)$order['id'] ?></a>
-      <a href="<?= BASE_URL ?>/index.php" class="btn order-success-continue">Continue shopping</a>
-    </div>
   </div>
 </div>
 

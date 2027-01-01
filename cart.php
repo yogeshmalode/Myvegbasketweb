@@ -4,8 +4,15 @@ $page_title = 'My Cart';
 reconcile_cart_stock($pdo);
 $subtotal = cart_total();
 $cart = $_SESSION['cart'] ?? [];
-$guestOrders = [];
-if (!is_customer_logged_in()) {
+$recentOrders = [];
+if (is_customer_logged_in()) {
+    $recentOrdersStmt = $pdo->prepare(
+        "SELECT id, total_amount, payment_method, payment_status, order_status, created_at
+         FROM orders WHERE customer_id = ? ORDER BY created_at DESC LIMIT 10"
+    );
+    $recentOrdersStmt->execute([(int)$_SESSION['customer_id']]);
+    $recentOrders = $recentOrdersStmt->fetchAll();
+} else {
     $guestOrderIds = $_SESSION['guest_order_access'] ?? [];
     if (is_array($guestOrderIds)) {
         $guestOrderIds = array_slice(array_values(array_unique(array_filter(array_map('intval', $guestOrderIds)))), -20);
@@ -16,7 +23,7 @@ if (!is_customer_logged_in()) {
                  FROM orders WHERE id IN ($placeholders) ORDER BY created_at DESC"
             );
             $guestOrdersStmt->execute($guestOrderIds);
-            $guestOrders = $guestOrdersStmt->fetchAll();
+            $recentOrders = $guestOrdersStmt->fetchAll();
         }
     }
 }
@@ -73,18 +80,21 @@ include __DIR__ . '/includes/header.php';
   .cart-update-message{margin:0 0 12px}
   .cart-empty{padding:42px 20px;border:1px dashed #c9dbc2;border-radius:20px;background:#fbfdf9;text-align:center}
   .cart-empty-icon{font-size:3rem}
-  .cart-guest-orders{margin-top:24px;padding:20px;border:1px solid #dfe9da;border-radius:18px;background:#fff;box-shadow:0 8px 24px rgba(31,77,54,.05)}
-  .cart-guest-orders h2{margin:0;color:#1f4d36;font-size:1.12rem}
-  .cart-guest-orders-intro{margin:5px 0 14px;color:#68756b;font-size:.84rem}
-  .cart-guest-order-list{display:grid;gap:9px}
-  .cart-guest-order{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px;border:1px solid #e3ebe1;border-radius:13px;background:#fbfdf9}
-  .cart-guest-order-info{display:grid;gap:5px;min-width:0}
-  .cart-guest-order-id{color:#1f4d36;font-size:.95rem;font-weight:900}
-  .cart-guest-order-meta{color:#657267;font-size:.8rem}
-  .cart-guest-order-status{color:#405a47;font-size:.78rem;font-weight:700}
-  .cart-guest-order-track{flex:0 0 auto;min-height:42px;padding:9px 14px;border-radius:10px;background:#237a45;color:#fff;text-decoration:none;font-size:.84rem;font-weight:800}
-  .cart-guest-order-track:hover{background:#1b6338}
-  @media(max-width:520px){.cart-guest-orders{padding:15px}.cart-guest-order{align-items:flex-start;flex-direction:column}.cart-guest-order-track{width:100%;text-align:center}}
+  .cart-recent-orders{margin-top:24px;padding:20px;border:1px solid #dfe9da;border-radius:18px;background:#fff;box-shadow:0 8px 24px rgba(31,77,54,.05)}
+  .cart-recent-orders h2{margin:0;color:#1f4d36;font-size:1.12rem}
+  .cart-recent-orders-intro{margin:5px 0 14px;color:#68756b;font-size:.84rem}
+  .cart-recent-order-list{display:grid;gap:9px}
+  .cart-recent-order{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px;border:1px solid #e3ebe1;border-radius:13px;background:#fbfdf9}
+  .cart-recent-order-info{display:grid;gap:5px;min-width:0}
+  .cart-recent-order-id{color:#1f4d36;font-size:.95rem;font-weight:900}
+  .cart-recent-order-meta{color:#657267;font-size:.8rem}
+  .cart-recent-order-status{color:#405a47;font-size:.78rem;font-weight:700}
+  .cart-recent-order-actions{display:flex;flex:0 0 auto;gap:8px;flex-wrap:wrap}
+  .cart-recent-order-actions a{display:inline-flex;min-height:42px;align-items:center;justify-content:center;padding:9px 13px;border:1px solid #237a45;border-radius:10px;background:#237a45;color:#fff;text-decoration:none;font-size:.82rem;font-weight:800}
+  .cart-recent-order-actions a:hover{background:#1b6338}
+  .cart-recent-order-actions .cart-reorder-link{border-color:#dce8d5;background:#fff;color:#1f4d36}
+  .cart-recent-order-actions .cart-reorder-link:hover{background:#f2f8ef}
+  @media(max-width:520px){.cart-recent-orders{padding:15px}.cart-recent-order{align-items:flex-start;flex-direction:column}.cart-recent-order-actions{width:100%}.cart-recent-order-actions a{flex:1}}
   @media(max-width:820px){.cart-layout{grid-template-columns:1fr}.cart-summary{position:static}.cart-summary{order:-1}}
   @media(max-width:520px){.cart-page{padding-top:22px;padding-bottom:35px}.cart-line{grid-template-columns:44px minmax(0,1fr);gap:10px;padding:12px}.cart-line-image{width:44px;height:44px}.cart-line-total{grid-column:2;display:flex;align-items:center;justify-content:space-between;text-align:left}.cart-line-total:before{content:'Item total';color:#6b766e;font-size:.78rem}.cart-line-controls{gap:7px}.cart-summary{padding:17px}.cart-summary{order:initial}}
   @media(prefers-reduced-motion:reduce){.cart-line{transition:none}}
@@ -170,19 +180,24 @@ include __DIR__ . '/includes/header.php';
       </div>
     </div>
   <?php endif; ?>
-  <?php if ($guestOrders): ?>
-    <section class="cart-guest-orders" aria-labelledby="guestOrdersTitle">
-      <h2 id="guestOrdersTitle">Your recent guest orders</h2>
-      <p class="cart-guest-orders-intro">Track these orders without signing in on this browser.</p>
-      <div class="cart-guest-order-list">
-        <?php foreach ($guestOrders as $guestOrder): ?>
-          <article class="cart-guest-order">
-            <div class="cart-guest-order-info">
-              <strong class="cart-guest-order-id">Order #<?= (int)$guestOrder['id'] ?></strong>
-              <span class="cart-guest-order-meta"><?= h(date('d M Y', strtotime($guestOrder['created_at']))) ?> · <?= SITE_CURRENCY ?><?= number_format((float)$guestOrder['total_amount'], 2) ?> · <?= h(strtoupper($guestOrder['payment_method'] === 'upi_qr' ? 'UPI' : $guestOrder['payment_method'])) ?></span>
-              <span class="cart-guest-order-status"><?= h(ucfirst(str_replace('_', ' ', normalize_order_status($guestOrder['order_status'])))) ?> · Payment <?= h(ucfirst(str_replace('_', ' ', $guestOrder['payment_status']))) ?></span>
+  <?php if ($recentOrders): ?>
+    <section class="cart-recent-orders" aria-labelledby="recentOrdersTitle">
+      <h2 id="recentOrdersTitle">Your recent orders</h2>
+      <p class="cart-recent-orders-intro"><?= is_customer_logged_in() ? 'Track or reorder from your recent purchases.' : 'Track guest orders placed on this browser without signing in.' ?></p>
+      <div class="cart-recent-order-list">
+        <?php foreach ($recentOrders as $recentOrder): ?>
+          <article class="cart-recent-order">
+            <div class="cart-recent-order-info">
+              <strong class="cart-recent-order-id">Order #<?= (int)$recentOrder['id'] ?></strong>
+              <span class="cart-recent-order-meta"><?= h(date('d M Y', strtotime($recentOrder['created_at']))) ?> · <?= SITE_CURRENCY ?><?= number_format((float)$recentOrder['total_amount'], 2) ?> · <?= h(strtoupper($recentOrder['payment_method'] === 'upi_qr' ? 'UPI' : $recentOrder['payment_method'])) ?></span>
+              <span class="cart-recent-order-status"><?= h(ucfirst(str_replace('_', ' ', normalize_order_status($recentOrder['order_status'])))) ?> · Payment <?= h(ucfirst(str_replace('_', ' ', $recentOrder['payment_status']))) ?></span>
             </div>
-            <a class="cart-guest-order-track" href="<?= BASE_URL ?>/track_order.php?order_id=<?= (int)$guestOrder['id'] ?>">📍 Track order #<?= (int)$guestOrder['id'] ?></a>
+            <div class="cart-recent-order-actions">
+              <a href="<?= BASE_URL ?>/track_order.php?order_id=<?= (int)$recentOrder['id'] ?>">📍 Track</a>
+              <?php if (is_customer_logged_in()): ?>
+                <a class="cart-reorder-link" href="<?= BASE_URL ?>/reorder.php?order_id=<?= (int)$recentOrder['id'] ?>">Order again</a>
+              <?php endif; ?>
+            </div>
           </article>
         <?php endforeach; ?>
       </div>
