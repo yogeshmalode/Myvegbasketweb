@@ -96,8 +96,11 @@ include __DIR__ . '/includes/header.php';
   @media(prefers-reduced-motion:reduce){.checkout-offer{transition:none}.checkout-offer.is-applied{animation:none}}
   .checkout-payment-options{display:grid;gap:9px}
   .checkout-payment-option{display:flex!important;align-items:center;gap:9px;padding:11px;border:1px solid #E4E9DD;border-radius:10px;background:#FAFCF8}
+  .checkout-payment-option-cod{border-color:#9CC6F2;background:#EFF6FF;color:#1F4E8C;font-weight:700}
   .checkout-payment-option input{width:auto!important;min-height:auto!important;margin:0}
+  #paymentMethodHelp{display:block;margin-top:8px;color:#5B6656;font-size:.82rem}
   .checkout-submit{min-height:50px;margin-top:10px;font-size:1rem}
+  .checkout-not-paid{background:#fff!important;border:1px solid #F1B6AF!important;color:#9A2E24!important}
   @media(max-width:800px){.checkout-layout{grid-template-columns:1fr}.checkout-summary{position:static;order:2}.checkout-details{order:1}}
   @media(max-width:520px){.checkout-page{padding:24px 14px 40px}.checkout-details,.checkout-summary{padding:18px;border-radius:13px}.checkout-contact,.checkout-schedule{grid-template-columns:1fr;gap:0}.checkout-heading{margin-bottom:16px}}
 </style>
@@ -180,16 +183,20 @@ include __DIR__ . '/includes/header.php';
       </div>
       </div>
 
-      <?php if ($creditAvailable > 0): ?>
       <div class="form-group">
         <label>Payment</label>
-        <div class="checkout-payment-options">
+        <div class="checkout-payment-options" id="checkoutPaymentOptions">
           <label class="checkout-payment-option"><input type="radio" name="payment_method" value="upi_qr" checked> Pay by UPI</label>
+          <label class="checkout-payment-option checkout-payment-option-cod"><input type="radio" name="payment_method" value="cod"> Cash on Delivery (COD)</label>
+          <?php if ($creditAvailable > 0): ?>
           <label class="checkout-payment-option"><input type="radio" name="payment_method" value="credit"> Bill me later</label>
+          <?php endif; ?>
         </div>
-        <small style="color:#5B6656;">Available credit: <?= SITE_CURRENCY ?><?= number_format($creditAvailable, 2) ?></small>
+        <small id="paymentMethodHelp" role="status" aria-live="polite">Pay by UPI after placing your order.</small>
+        <?php if ($creditAvailable > 0): ?>
+          <small style="color:#5B6656;">Available credit: <?= SITE_CURRENCY ?><?= number_format($creditAvailable, 2) ?></small>
+        <?php endif; ?>
       </div>
-      <?php endif; ?>
 
       <details class="checkout-disclosure">
         <summary>Add delivery instructions (optional)</summary>
@@ -314,7 +321,7 @@ include __DIR__ . '/includes/header.php';
     <p style="font-weight:600; margin-bottom:14px;">Have you completed the payment?</p>
     <div style="display:flex; gap:12px; max-width:420px; margin:0 auto;">
       <button type="button" class="btn btn-primary" id="confirmPaidBtn" style="flex:1;">Yes, I've paid</button>
-      <button type="button" class="btn" id="notPaidBtn" style="flex:1; background:#fff; border:1px solid #E4E9DD;">Not yet</button>
+      <button type="button" class="btn checkout-not-paid" id="notPaidBtn" style="flex:1;">Not yet — switch to COD</button>
     </div>
     <p style="color:#5B6656; font-size:0.8rem; margin-top:14px;">
       Your order (#<span id="qrOrderId"></span>) is saved. We'll confirm it manually once we verify the payment in our UPI app.
@@ -331,6 +338,17 @@ const payBtn       = document.getElementById('payBtn');
 const confirmBtn   = document.getElementById('confirmPaidBtn');
 const notPaidBtn   = document.getElementById('notPaidBtn');
 let currentOrderId = null;
+const paymentMethodHelp = document.getElementById('paymentMethodHelp');
+document.querySelectorAll('input[name="payment_method"]').forEach(function (input) {
+  input.addEventListener('change', function () {
+    const messages = {
+      upi_qr: 'Pay by UPI after placing your order.',
+      cod: 'COD selected. Pay cash when your order is delivered.',
+      credit: 'Your order will be added to your available credit balance.'
+    };
+    paymentMethodHelp.textContent = messages[this.value] || '';
+  });
+});
 
 const deliveryAreaSelect = document.getElementById('delivery_area');
 const pincodeInput = document.getElementById('pincode');
@@ -534,6 +552,11 @@ checkoutForm.addEventListener('submit', function (e) {
         return;
       }
 
+      if (res.cod) {
+        window.location.href = window.__VEGBASKET_BASE__ + '/order_success.php?order_id=' + res.order_id;
+        return;
+      }
+
       document.getElementById('qrOrderId').textContent = res.order_id;
       detailsStep.style.display = 'none';
       qrStep.style.display = 'block';
@@ -547,8 +570,34 @@ checkoutForm.addEventListener('submit', function (e) {
 });
 
 notPaidBtn.addEventListener('click', function () {
-  alertBox.innerHTML = '<div class="alert alert-success">No problem — scan the QR code and pay, then tap "Yes, I\'ve paid".</div>';
-  alertBox.scrollIntoView({ behavior: 'smooth' });
+  if (!currentOrderId) return;
+  notPaidBtn.disabled = true;
+  notPaidBtn.textContent = 'Switching to COD...';
+  const data = new FormData();
+  data.append('order_id', currentOrderId);
+  data.append('action', 'cod');
+
+  fetch(window.__VEGBASKET_BASE__ + '/ajax/confirm_payment.php', {
+    method: 'POST',
+    body: data
+  })
+    .then(r => r.json())
+    .then(res => {
+      if (res.success) {
+        window.location.href = window.__VEGBASKET_BASE__ + '/order_success.php?order_id=' + res.order_id;
+      } else {
+        notPaidBtn.disabled = false;
+        notPaidBtn.textContent = 'Not yet — switch to COD';
+        alertBox.innerHTML = '<div class="alert alert-error">' + (res.message || 'Could not change this order to COD.') + '</div>';
+        alertBox.scrollIntoView({ behavior: 'smooth' });
+      }
+    })
+    .catch(() => {
+      notPaidBtn.disabled = false;
+      notPaidBtn.textContent = 'Not yet — switch to COD';
+      alertBox.innerHTML = '<div class="alert alert-error">Could not change this order to COD. Please try again.</div>';
+      alertBox.scrollIntoView({ behavior: 'smooth' });
+    });
 });
 
 confirmBtn.addEventListener('click', function () {
