@@ -33,18 +33,39 @@ if ($customerCanTrackOrder) {
 include __DIR__ . '/includes/header.php';
 ?>
 
-<div class="container" style="padding:60px 24px; max-width:640px; text-align:center;">
-  <div class="form-card">
+<style>
+  .order-success-page{max-width:680px;padding:clamp(28px,6vw,60px) 18px;text-align:center}
+  .order-success-card{padding:clamp(22px,5vw,36px);border:1px solid #E1EBDD;border-radius:20px;overflow:hidden}
+  .order-success-badge{position:relative;display:flex;width:146px;height:146px;flex-direction:column;align-items:center;justify-content:center;gap:3px;margin:0 auto 22px;border-radius:50%;background:radial-gradient(circle at 34% 25%,#72C982 0%,#2F9950 48%,#1F6D3C 100%);color:#fff;box-shadow:0 12px 28px rgba(31,109,60,.22);animation:orderSuccessPop .65s cubic-bezier(.2,.8,.2,1) both}
+  .order-success-badge::before{position:absolute;inset:-9px;border:2px solid rgba(47,153,80,.28);border-radius:50%;content:"";animation:orderSuccessRing .8s ease-out both}
+  .order-success-check{width:48px;height:48px;overflow:visible}
+  .order-success-check path{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:48;stroke-dashoffset:48;animation:orderSuccessCheck .45s .38s ease-out forwards}
+  .order-success-label{font-size:.78rem;font-weight:900;letter-spacing:.16em;line-height:1;animation:orderSuccessLabel .35s .45s ease-out both}
+  @keyframes orderSuccessPop{0%{opacity:0;transform:scale(.35) rotate(-12deg)}68%{opacity:1;transform:scale(1.08) rotate(3deg)}100%{transform:scale(1) rotate(0)}}
+  @keyframes orderSuccessRing{0%{opacity:0;transform:scale(.72)}55%{opacity:1}100%{opacity:.55;transform:scale(1)}}
+  @keyframes orderSuccessCheck{to{stroke-dashoffset:0}}
+  @keyframes orderSuccessLabel{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+  @media(prefers-reduced-motion:reduce){.order-success-badge,.order-success-badge::before,.order-success-check path,.order-success-label{animation:none}.order-success-check path{stroke-dashoffset:0}}
+</style>
+
+<div class="container order-success-page">
+  <div class="form-card order-success-card">
+    <div class="order-success-badge" role="img" aria-label="Order placed">
+      <svg class="order-success-check" viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M10 25.5 20 35 38 14"></path>
+      </svg>
+      <span class="order-success-label">PLACED</span>
+    </div>
     <?php if ($order['payment_method'] === 'credit'): ?>
-      <div style="font-size:3rem;">🧾</div>
       <h2 style="margin:16px 0 8px;">Order placed on credit!</h2>
       <p style="color:#5B6656;">Thank you, <?= h($order['customer_name']) ?>. This order has been added to your account's running balance — no payment is due right now.</p>
+    <?php elseif ($order['payment_method'] === 'cod'): ?>
+      <h2 style="margin:16px 0 8px;">Order placed with Cash on Delivery!</h2>
+      <p style="color:#5B6656;">Thank you, <?= h($order['customer_name']) ?>. Please pay <?= SITE_CURRENCY ?><?= number_format($order['total_amount'],2) ?> in cash when your order is delivered.</p>
     <?php elseif ($order['payment_status'] === 'awaiting_verification'): ?>
-      <div style="font-size:3rem;">🕒</div>
       <h2 style="margin:16px 0 8px;">Order received!</h2>
       <p style="color:#5B6656;">Thank you, <?= h($order['customer_name']) ?>. We're verifying your UPI payment and will confirm your order shortly.</p>
     <?php else: ?>
-      <div style="font-size:3rem;">✅</div>
       <h2 style="margin:16px 0 8px;">Order confirmed!</h2>
       <p style="color:#5B6656;">Thank you, <?= h($order['customer_name']) ?>. Your fresh vegetables are on the way.</p>
     <?php endif; ?>
@@ -65,7 +86,7 @@ include __DIR__ . '/includes/header.php';
     </div>
 
     <div class="cart-total-row" style="justify-content:center; gap:10px;">
-      <span><?= $order['payment_method'] === 'credit' ? 'Total billed:' : 'Total paid:' ?></span>
+      <span><?= $order['payment_method'] === 'credit' ? 'Total billed:' : ($order['payment_method'] === 'cod' ? 'Total due on delivery:' : 'Total paid:') ?></span>
       <span><?= SITE_CURRENCY ?><?= number_format($order['total_amount'],2) ?></span>
     </div>
     <p style="color:#5B6656; font-size:0.85rem; margin-top:6px;">
@@ -76,6 +97,8 @@ include __DIR__ . '/includes/header.php';
       &middot; Status:
       <?php if ($order['payment_method'] === 'credit'): ?>
         Billed on credit
+      <?php elseif ($order['payment_method'] === 'cod'): ?>
+        Cash due on delivery
       <?php elseif ($order['payment_status'] === 'awaiting_verification'): ?>
         Payment pending verification
       <?php else: ?>

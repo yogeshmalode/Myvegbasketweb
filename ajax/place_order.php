@@ -1,9 +1,6 @@
 <?php
-// Called when the customer submits the checkout form under the UPI QR
-// payment flow. Saves the order immediately (payment_status =
-// 'awaiting_verification') so nothing is lost even if the customer closes
-// the tab before confirming payment, then returns the order id so the
-// front-end can show the QR code screen.
+// Saves checkout orders before showing payment instructions so nothing is
+// lost if the customer closes the tab before finishing payment.
 require_once __DIR__ . '/../config.php';
 header('Content-Type: application/json');
 
@@ -85,11 +82,15 @@ $customerId = $_SESSION['customer_id'] ?? null;
 $customer = current_customer();
 $customerType = $customer['customer_type'] ?? 'retail';
 
-// "Bill Me Later" (credit) is only offered to logged-in B2B accounts with
-// a credit limit set, and only ever accepted here after re-checking the
-// limit server-side — never trust a client-sent payment method.
-$requestedPayment = ($_POST['payment_method'] ?? 'upi_qr') === 'credit' ? 'credit' : 'upi_qr';
+// Never trust a client-sent payment method without checking the supported
+// choices and any account-specific restrictions server-side.
+$requestedPayment = $_POST['payment_method'] ?? 'upi_qr';
+if (!in_array($requestedPayment, ['upi_qr', 'cod', 'credit'], true)) {
+    echo json_encode(['success' => false, 'message' => 'Please choose a valid payment method.']);
+    exit;
+}
 $isCreditOrder = false;
+$isCodOrder = $requestedPayment === 'cod';
 if ($requestedPayment === 'credit') {
     if (!$customer || !in_array($customerType, ['hotel', 'shop'], true) || (float)$customer['credit_limit'] <= 0) {
         echo json_encode(['success' => false, 'message' => 'Credit billing is not available for this account.']);
@@ -129,7 +130,9 @@ try {
     $stmt = $pdo->prepare("INSERT INTO orders
         (customer_id, customer_name, email, phone, address, delivery_pincode, delivery_area, customer_note, address_lat, address_lng, delivery_date, delivery_slot, total_amount, coupon_code, discount_amount, payment_method, payment_status, order_status, dark_store_id, eta_minutes, customer_type)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'placed', ?, ?, ?)");
-    $stmt->execute([$customerId, $name, $email, $phone, $address, $pincode, $deliveryArea, $customerNote !== '' ? $customerNote : null, $geo['lat'] ?? null, $geo['lng'] ?? null, $deliveryDate, $deliverySlot, $total, $couponCode, $discountAmount, $isCreditOrder ? 'credit' : 'upi_qr', $isCreditOrder ? 'pending' : 'awaiting_verification', $darkStoreId, $etaMinutes, $customerType]);
+    $paymentMethod = $isCreditOrder ? 'credit' : ($isCodOrder ? 'cod' : 'upi_qr');
+    $paymentStatus = $isCreditOrder || $isCodOrder ? 'pending' : 'awaiting_verification';
+    $stmt->execute([$customerId, $name, $email, $phone, $address, $pincode, $deliveryArea, $customerNote !== '' ? $customerNote : null, $geo['lat'] ?? null, $geo['lng'] ?? null, $deliveryDate, $deliverySlot, $total, $couponCode, $discountAmount, $paymentMethod, $paymentStatus, $darkStoreId, $etaMinutes, $customerType]);
     $orderId = $pdo->lastInsertId();
 
     $itemStmt  = $pdo->prepare("INSERT INTO order_items (order_id, vegetable_id, vegetable_variant_id, variant_label, name, price, quantity, subtotal, cost_price)
@@ -208,23 +211,33 @@ auto_assign_picker_for_order($pdo, $orderId, $darkStoreId);
 // doesn't silently carry over onto whatever the person orders next.
 unset($_SESSION['applied_coupon_code']);
 
-// Remember which order this session is currently paying for, so
-// confirm_payment.php can't be used to tamper with someone else's order.
-$_SESSION['pending_upi_order_id'] = $orderId;
+// Remember the UPI order tied to this browser session so confirmation
+// cannot be used to tamper with another order.
+if (!$isCreditOrder && !$isCodOrder) {
+    $_SESSION['pending_upi_order_id'] = $orderId;
+} else {
+    unset($_SESSION['pending_upi_order_id']);
+}
 
 // Let this browser session track this order's live location later,
 // without needing to type in a phone number to prove ownership
 // (useful for guest checkouts that never log in).
+if (!isset($_SESSION['guest_order_access']) || !is_array($_SESSION['guest_order_access'])) {
+    $_SESSION['guest_order_access'] = [];
+}
 $_SESSION['guest_order_access'][] = $orderId;
 
-// Alert the admin straight away — this is the earliest point we know a
-// customer intends to pay, even before they confirm the UPI transaction.
+// Alert the admin as soon as the order is placed.
 send_order_alert(
-    $isCreditOrder ? "New B2B order #$orderId - on credit" : "New order #$orderId - awaiting UPI payment",
+    $isCreditOrder
+        ? "New B2B order #$orderId - on credit"
+        : ($isCodOrder ? "New order #$orderId - Cash on Delivery" : "New order #$orderId - awaiting UPI payment"),
     array_filter(array_merge([
         $isCreditOrder
             ? "A new Hotel/Shop order was placed on " . SITE_NAME . " on credit (Bill Me Later)."
-            : "A new order was placed on " . SITE_NAME . " and is awaiting UPI payment confirmation.",
+            : ($isCodOrder
+                ? "A new order was placed on " . SITE_NAME . " with Cash on Delivery."
+                : "A new order was placed on " . SITE_NAME . " and is awaiting UPI payment confirmation."),
         "",
         "Order #: $orderId",
         "Customer: $name",
@@ -242,13 +255,20 @@ send_order_alert(
         "",
         $isCreditOrder
             ? "This order is billed on credit — check admin/b2b_ledger.php for the updated balance."
-            : "Check admin/orders.php once the customer confirms payment, and verify the UPI transaction before marking it paid.",
+            : ($isCodOrder
+                ? "Collect cash from the customer when the order is delivered."
+                : "Check admin/orders.php once the customer confirms payment, and verify the UPI transaction before marking it paid."),
     ]), fn($line) => $line !== null)
 );
+
+if ($isCodOrder) {
+    unset($_SESSION['cart']);
+}
 
 echo json_encode([
     'success'  => true,
     'order_id' => $orderId,
     'amount'   => $total,
     'credit'   => $isCreditOrder,
+    'cod'      => $isCodOrder,
 ]);

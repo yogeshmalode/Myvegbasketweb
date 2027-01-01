@@ -96,13 +96,33 @@ include __DIR__ . '/includes/header.php';
   @media(prefers-reduced-motion:reduce){.checkout-offer{transition:none}.checkout-offer.is-applied{animation:none}}
   .checkout-payment-options{display:grid;gap:9px}
   .checkout-payment-option{display:flex!important;align-items:center;gap:9px;padding:11px;border:1px solid #E4E9DD;border-radius:10px;background:#FAFCF8}
-  .checkout-payment-option-cod{border-color:#9CC6F2;background:#EFF6FF;color:#1F4E8C;font-weight:700}
+  .checkout-payment-option.is-selected{border-color:#3F8B52;background:#EFF8EC;box-shadow:0 0 0 2px rgba(63,139,82,.12)}
+  .checkout-payment-option-cod{border-color:#E7A09A;background:#FFF3F1;color:#9A2E24;font-weight:800}
+  .checkout-payment-option-cod.is-selected{border-color:#C83B32;background:#FCE8E6;box-shadow:0 0 0 2px rgba(200,59,50,.14)}
   .checkout-payment-option input{width:auto!important;min-height:auto!important;margin:0}
   #paymentMethodHelp{display:block;margin-top:8px;color:#5B6656;font-size:.82rem}
   .checkout-submit{min-height:50px;margin-top:10px;font-size:1rem}
-  .checkout-not-paid{background:#fff!important;border:1px solid #F1B6AF!important;color:#9A2E24!important}
+  .checkout-submit.is-cod{background:#C62828!important;color:#fff!important;box-shadow:0 5px 14px rgba(198,40,40,.2)}
+  .checkout-submit.is-cod:hover{background:#A91F1F!important}
+  .checkout-qr-step{max-width:760px;margin:0 auto;padding:clamp(20px,4vw,36px);text-align:center}
+  .checkout-qr-step h3{margin:0 0 8px;font-size:1.35rem}
+  .checkout-qr-intro{margin:0 auto 20px;color:#5B6656;max-width:520px}
+  .checkout-qr-summary{max-width:440px;margin:0 auto 22px;padding:16px 18px;border:1px solid #DCE8D5;border-radius:14px;background:#F7FAF4;text-align:left}
+  .checkout-qr-summary .cart-total-row{display:flex;justify-content:space-between;gap:14px;padding:7px 0;font-size:.88rem}
+  .checkout-qr-summary .checkout-qr-total{margin-top:5px;padding-top:12px;border-top:1px solid #DCE8D5;font-size:1.05rem;font-weight:800}
+  .checkout-qr-image{display:block;width:min(280px,100%);height:auto;margin:0 auto 10px;padding:8px;border:1px solid #E4E9DD;border-radius:16px;background:#fff;box-shadow:0 8px 24px rgba(31,77,54,.08)}
+  .checkout-qr-payee{margin:0 0 22px;color:#5B6656;font-size:.9rem}
+  .checkout-payment-question{margin:0 0 12px;font-size:1rem;font-weight:800;color:#26301F}
+  .checkout-qr-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:500px;margin:0 auto}
+  .checkout-qr-actions .btn{min-height:50px;justify-content:center;padding:11px 16px}
+  .checkout-paid-button{background:#237A45!important;color:#fff!important}
+  .checkout-paid-button:hover{background:#1B6338!important}
+  .checkout-not-paid{background:#C62828!important;border:1px solid #B71C1C!important;color:#fff!important}
+  .checkout-not-paid:hover{background:#A91F1F!important}
+  .checkout-qr-note{max-width:520px;margin:16px auto 0;color:#5B6656;font-size:.82rem}
+  .checkout-qr-step button:focus-visible,.checkout-submit:focus-visible{outline:3px solid rgba(31,77,54,.35);outline-offset:3px}
   @media(max-width:800px){.checkout-layout{grid-template-columns:1fr}.checkout-summary{position:static;order:2}.checkout-details{order:1}}
-  @media(max-width:520px){.checkout-page{padding:24px 14px 40px}.checkout-details,.checkout-summary{padding:18px;border-radius:13px}.checkout-contact,.checkout-schedule{grid-template-columns:1fr;gap:0}.checkout-heading{margin-bottom:16px}}
+  @media(max-width:520px){.checkout-page{padding:24px 14px 40px}.checkout-details,.checkout-summary{padding:18px;border-radius:13px}.checkout-contact,.checkout-schedule{grid-template-columns:1fr;gap:0}.checkout-heading{margin-bottom:16px}.checkout-qr-actions{grid-template-columns:1fr}.checkout-qr-summary{padding:13px}}
 </style>
 
 <div class="container checkout-page">
@@ -283,20 +303,20 @@ include __DIR__ . '/includes/header.php';
         <button type="submit" class="btn btn-primary btn-block checkout-submit" id="payBtn">
           Place order · <span id="payBtnAmount"><?= SITE_CURRENCY ?><?= number_format($total,2) ?></span>
         </button>
-        <small style="display:block;text-align:center;margin-top:10px;color:#697466;">Payment instructions appear after order placement.</small>
+        <small id="checkoutSubmitHelp" style="display:block;text-align:center;margin-top:10px;color:#697466;">Payment instructions appear after order placement.</small>
       </aside>
     </form>
   </div>
 
   <!-- STEP 2: UPI QR code (shown after step 1 is submitted) -->
-  <div class="form-card" id="qrStep" style="display:none; text-align:center;">
-    <h3 style="margin-top:0;">Scan &amp; pay with any UPI app</h3>
-    <p style="color:#5B6656;">GPay, PhonePe, Paytm — scan the code below and pay the exact amount.</p>
+  <div class="form-card checkout-qr-step" id="qrStep" style="display:none;">
+    <h3>Scan &amp; pay with any UPI app</h3>
+    <p class="checkout-qr-intro">Use GPay, PhonePe, Paytm, or another UPI app to scan the QR code and pay the exact amount shown below.</p>
     <div id="paymentCouponApplied" class="alert alert-success" style="display:<?= $appliedCoupon ? 'inline-block' : 'none' ?>;margin:0 auto 16px;">
       <span id="paymentCouponAppliedText"><?= $appliedCoupon ? '✓ Coupon ' . h($appliedCoupon['coupon_code']) . ' applied' . ($discountAmount > 0 ? ' — you saved ' . SITE_CURRENCY . number_format($discountAmount, 2) : '') : '' ?></span>
     </div>
 
-    <div style="max-width:280px; margin:0 auto 18px;">
+    <div class="checkout-qr-summary">
       <div class="cart-total-row" style="font-weight:400; font-size:0.85rem; color:#5B6656;">
         <span>Subtotal</span>
         <span id="paymentSubtotal"><?= SITE_CURRENCY ?><?= number_format($subtotal,2) ?></span>
@@ -309,22 +329,22 @@ include __DIR__ . '/includes/header.php';
         <span>Delivery charge</span>
         <span id="paymentDelivery"><?= $deliveryCharge > 0 ? SITE_CURRENCY . number_format($deliveryCharge,2) : 'FREE' ?></span>
       </div>
-      <div class="cart-total-row" style="margin-top:6px; padding-top:6px; border-top:1px solid #E4E9DD;">
+      <div class="cart-total-row checkout-qr-total">
         <span>Amount to pay</span>
         <span id="paymentTotal"><?= SITE_CURRENCY ?><?= number_format($total,2) ?></span>
       </div>
     </div>
 
-    <img src="<?= BASE_URL . PAYMENT_QR_IMAGE ?>" alt="UPI QR code" style="max-width:280px; width:100%; border-radius:12px; border:1px solid #E4E9DD; margin-bottom:8px;">
-    <p style="color:#5B6656; font-size:0.85rem; margin-bottom:24px;">Pay to: <?= h(PAYMENT_QR_NAME) ?></p>
+    <img class="checkout-qr-image" src="<?= BASE_URL . PAYMENT_QR_IMAGE ?>" alt="UPI QR code">
+    <p class="checkout-qr-payee">Pay to: <strong><?= h(PAYMENT_QR_NAME) ?></strong></p>
 
-    <p style="font-weight:600; margin-bottom:14px;">Have you completed the payment?</p>
-    <div style="display:flex; gap:12px; max-width:420px; margin:0 auto;">
-      <button type="button" class="btn btn-primary" id="confirmPaidBtn" style="flex:1;">Yes, I've paid</button>
-      <button type="button" class="btn checkout-not-paid" id="notPaidBtn" style="flex:1;">Not yet — switch to COD</button>
+    <p class="checkout-payment-question">Have you completed the payment?</p>
+    <div class="checkout-qr-actions">
+      <button type="button" class="btn checkout-paid-button" id="confirmPaidBtn">Yes, I've paid</button>
+      <button type="button" class="btn checkout-not-paid" id="notPaidBtn">Not yet — switch to COD</button>
     </div>
-    <p style="color:#5B6656; font-size:0.8rem; margin-top:14px;">
-      Your order (#<span id="qrOrderId"></span>) is saved. We'll confirm it manually once we verify the payment in our UPI app.
+    <p class="checkout-qr-note">
+      Your order (#<span id="qrOrderId"></span>) is saved. We’ll verify your UPI payment before confirming it. If you haven’t paid online, switch to COD and pay cash on delivery.
     </p>
   </div>
 </div>
@@ -339,7 +359,24 @@ const confirmBtn   = document.getElementById('confirmPaidBtn');
 const notPaidBtn   = document.getElementById('notPaidBtn');
 let currentOrderId = null;
 const paymentMethodHelp = document.getElementById('paymentMethodHelp');
-document.querySelectorAll('input[name="payment_method"]').forEach(function (input) {
+const checkoutSubmitHelp = document.getElementById('checkoutSubmitHelp');
+const paymentOptions = document.querySelectorAll('input[name="payment_method"]');
+function updatePaymentSelection() {
+  let selectedMethod = 'upi_qr';
+  paymentOptions.forEach(function (input) {
+    const option = input.closest('.checkout-payment-option');
+    const selected = input.checked;
+    if (option) option.classList.toggle('is-selected', selected);
+    if (selected) selectedMethod = input.value;
+  });
+  payBtn.classList.toggle('is-cod', selectedMethod === 'cod');
+  payBtn.innerHTML = (selectedMethod === 'cod' ? 'Place COD order · ' : 'Place order · ')
+    + '<span id="payBtnAmount">' + formatCheckoutMoney(currentCheckoutTotal) + '</span>';
+  checkoutSubmitHelp.textContent = selectedMethod === 'cod'
+    ? 'Pay cash when your order is delivered.'
+    : (selectedMethod === 'credit' ? 'This order will be added to your available credit balance.' : 'Payment instructions appear after order placement.');
+}
+paymentOptions.forEach(function (input) {
   input.addEventListener('change', function () {
     const messages = {
       upi_qr: 'Pay by UPI after placing your order.',
@@ -347,6 +384,7 @@ document.querySelectorAll('input[name="payment_method"]').forEach(function (inpu
       credit: 'Your order will be added to your available credit balance.'
     };
     paymentMethodHelp.textContent = messages[this.value] || '';
+    updatePaymentSelection();
   });
 });
 
@@ -441,7 +479,7 @@ function setCouponFeedback(message, success) {
 }
 
 function restorePlaceOrderButton() {
-  payBtn.innerHTML = 'Place order · <span id="payBtnAmount">' + formatCheckoutMoney(currentCheckoutTotal) + '</span>';
+  updatePaymentSelection();
 }
 
 const selectDeliveryArea = function (areaName, message) {
@@ -704,6 +742,7 @@ removeCouponBtn.addEventListener('click', function () {
 });
 
 updateOfferCards(currentAppliedCoupon, currentAppliedDiscount);
+updatePaymentSelection();
 </script>
 
 <?php include __DIR__ . '/includes/footer.php'; ?>
