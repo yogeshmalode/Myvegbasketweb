@@ -570,6 +570,30 @@ function get_order_refresh_version(array $orders): string {
     return hash('sha256', json_encode($snapshot, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
 }
 
+function get_order_items_by_order_ids(PDO $pdo, array $orderIds): array {
+    $orderIds = array_values(array_unique(array_filter(array_map('intval', $orderIds))));
+    if (!$orderIds) {
+        return [];
+    }
+
+    $placeholders = implode(',', array_fill(0, count($orderIds), '?'));
+    $stmt = $pdo->prepare(
+        "SELECT oi.order_id, oi.name, oi.quantity, oi.price, oi.subtotal, oi.variant_label, v.unit
+         FROM order_items oi
+         LEFT JOIN vegetables v ON v.id = oi.vegetable_id
+         WHERE oi.order_id IN ($placeholders)
+         ORDER BY oi.order_id, oi.id"
+    );
+    $stmt->execute($orderIds);
+
+    $itemsByOrder = [];
+    foreach ($stmt->fetchAll() as $item) {
+        $itemsByOrder[(int)$item['order_id']][] = $item;
+    }
+
+    return $itemsByOrder;
+}
+
 function get_admin_order_refresh_version(PDO $pdo, ?int $storeId = null): string {
     if ($storeId === null) {
         $stmt = $pdo->query('SELECT id, order_status, payment_status, rider_id, rider_accepted_at, assigned_picker_id, packing_completed_at, total_amount FROM orders');

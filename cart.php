@@ -7,7 +7,9 @@ $cart = $_SESSION['cart'] ?? [];
 $recentOrders = [];
 if (is_customer_logged_in()) {
     $recentOrdersStmt = $pdo->prepare(
-        "SELECT id, total_amount, payment_method, payment_status, order_status, created_at
+        "SELECT id, total_amount, discount_amount, coupon_code, payment_method, payment_status,
+                order_status, created_at, address, delivery_area, delivery_pincode,
+                delivery_date, delivery_slot
          FROM orders WHERE customer_id = ? ORDER BY created_at DESC LIMIT 10"
     );
     $recentOrdersStmt->execute([(int)$_SESSION['customer_id']]);
@@ -19,7 +21,9 @@ if (is_customer_logged_in()) {
         if ($guestOrderIds) {
             $placeholders = implode(',', array_fill(0, count($guestOrderIds), '?'));
             $guestOrdersStmt = $pdo->prepare(
-                "SELECT id, total_amount, payment_method, payment_status, order_status, created_at
+                "SELECT id, total_amount, discount_amount, coupon_code, payment_method, payment_status,
+                        order_status, created_at, address, delivery_area, delivery_pincode,
+                        delivery_date, delivery_slot
                  FROM orders WHERE id IN ($placeholders) ORDER BY created_at DESC"
             );
             $guestOrdersStmt->execute($guestOrderIds);
@@ -27,6 +31,10 @@ if (is_customer_logged_in()) {
         }
     }
 }
+$orderItemsByOrder = get_order_items_by_order_ids(
+    $pdo,
+    array_column($recentOrders, 'id')
+);
 
 $flash = $_SESSION['flash'] ?? null;
 unset($_SESSION['flash']);
@@ -89,6 +97,14 @@ include __DIR__ . '/includes/header.php';
   .cart-recent-order-id{color:#1f4d36;font-size:.95rem;font-weight:900}
   .cart-recent-order-meta{color:#657267;font-size:.8rem}
   .cart-recent-order-status{color:#405a47;font-size:.78rem;font-weight:700}
+  .cart-recent-order-items{display:grid;gap:6px;margin-top:8px;padding:10px;border-radius:10px;background:#fff}
+  .cart-recent-order-item{display:flex;justify-content:space-between;gap:12px;color:#405047;font-size:.8rem}
+  .cart-recent-order-item>span{min-width:0}
+  .cart-recent-order-item small{color:#697466}
+  .cart-recent-order-bill{display:grid;gap:5px;margin-top:8px;font-size:.78rem}
+  .cart-recent-order-bill>div{display:flex;justify-content:space-between;gap:12px;color:#657267}
+  .cart-recent-order-bill .cart-recent-order-total{padding-top:7px;border-top:1px solid #e3ebe1;color:#1f4d36;font-size:.9rem;font-weight:900}
+  .cart-recent-order-delivery{margin:8px 0 0;color:#68756b;font-size:.78rem;line-height:1.45}
   .cart-recent-order-actions{display:flex;flex:0 0 auto;gap:8px;flex-wrap:wrap}
   .cart-recent-order-actions a{display:inline-flex;min-height:42px;align-items:center;justify-content:center;padding:9px 13px;border:1px solid #237a45;border-radius:10px;background:#237a45;color:#fff;text-decoration:none;font-size:.82rem;font-weight:800}
   .cart-recent-order-actions a:hover{background:#1b6338}
@@ -189,9 +205,59 @@ include __DIR__ . '/includes/header.php';
           <article class="cart-recent-order">
             <div class="cart-recent-order-info">
               <strong class="cart-recent-order-id">Order #<?= (int)$recentOrder['id'] ?></strong>
-              <span class="cart-recent-order-meta"><?= h(date('d M Y', strtotime($recentOrder['created_at']))) ?> · <?= SITE_CURRENCY ?><?= number_format((float)$recentOrder['total_amount'], 2) ?> · <?= h(strtoupper($recentOrder['payment_method'] === 'upi_qr' ? 'UPI' : $recentOrder['payment_method'])) ?></span>
+              <span class="cart-recent-order-meta">Placed <?= h(format_ist($recentOrder['created_at'], 'd M Y, h:i A')) ?> · <?= h($recentOrder['payment_method'] === 'upi_qr' ? 'UPI' : ($recentOrder['payment_method'] === 'cod' ? 'Cash on delivery' : ucfirst($recentOrder['payment_method']))) ?></span>
               <span class="cart-recent-order-status"><?= h(ucfirst(str_replace('_', ' ', normalize_order_status($recentOrder['order_status'])))) ?> · Payment <?= h(ucfirst(str_replace('_', ' ', $recentOrder['payment_status']))) ?></span>
             </div>
+            <?php $orderItems = $orderItemsByOrder[(int)$recentOrder['id']] ?? []; ?>
+            <?php if ($orderItems): ?>
+              <div class="cart-recent-order-items" aria-label="Items in order">
+                <?php foreach ($orderItems as $orderItem): ?>
+                  <?php
+                    $quantity = rtrim(rtrim(number_format((float)$orderItem['quantity'], 3, '.', ''), '0'), '.');
+                    $itemUnit = $orderItem['variant_label'] ?: ($orderItem['unit'] ?? '');
+                  ?>
+                  <div class="cart-recent-order-item">
+                    <span><?= h($orderItem['name']) ?> <small>× <?= h($quantity) ?><?= $itemUnit !== '' ? ' ' . h($itemUnit) : '' ?></small></span>
+                    <strong><?= SITE_CURRENCY ?><?= number_format((float)$orderItem['subtotal'], 2) ?></strong>
+                  </div>
+                <?php endforeach; ?>
+              </div>
+            <?php else: ?>
+              <p class="cart-recent-order-meta">Item details are not available for this order.</p>
+            <?php endif; ?>
+            <?php
+              $itemsTotal = array_sum(array_map(
+                  static fn(array $item): float => (float)$item['subtotal'],
+                  $orderItems
+              ));
+              $discountAmount = (float)($recentOrder['discount_amount'] ?? 0);
+              $deliveryAmount = $orderItems
+                  ? max(0, (float)$recentOrder['total_amount'] - $itemsTotal + $discountAmount)
+                  : null;
+            ?>
+            <div class="cart-recent-order-bill">
+              <?php if ($recentOrder['coupon_code']): ?>
+                <div><span>Coupon · <?= h($recentOrder['coupon_code']) ?></span><strong>−<?= SITE_CURRENCY ?><?= number_format($discountAmount, 2) ?></strong></div>
+              <?php elseif ($discountAmount > 0): ?>
+                <div><span>Discount</span><strong>−<?= SITE_CURRENCY ?><?= number_format($discountAmount, 2) ?></strong></div>
+              <?php endif; ?>
+              <?php if ($deliveryAmount !== null): ?>
+                <div><span>Delivery</span><strong><?= $deliveryAmount > 0 ? SITE_CURRENCY . number_format($deliveryAmount, 2) : 'FREE' ?></strong></div>
+              <?php endif; ?>
+              <div class="cart-recent-order-total">
+                <span><?= $recentOrder['payment_method'] === 'cod' ? 'Due on delivery' : ($recentOrder['payment_method'] === 'credit' ? 'Total billed' : ($recentOrder['payment_status'] === 'paid' ? 'Total paid' : 'Total to pay')) ?></span>
+                <strong><?= SITE_CURRENCY ?><?= number_format((float)$recentOrder['total_amount'], 2) ?></strong>
+              </div>
+            </div>
+            <?php if (!empty($recentOrder['delivery_area']) || !empty($recentOrder['delivery_date']) || !empty($recentOrder['address'])): ?>
+              <p class="cart-recent-order-delivery">
+                <?php if (!empty($recentOrder['address'])): ?><?= h($recentOrder['address']) ?><?php endif; ?>
+                <?php if (!empty($recentOrder['delivery_area'])): ?><?= !empty($recentOrder['address']) ? ' · ' : '' ?><?= h($recentOrder['delivery_area']) ?><?php endif; ?>
+                <?php if (!empty($recentOrder['delivery_pincode'])): ?>, <?= h($recentOrder['delivery_pincode']) ?><?php endif; ?>
+                <?php if (!empty($recentOrder['delivery_date'])): ?> · <?= h(date('d M Y', strtotime($recentOrder['delivery_date']))) ?><?php endif; ?>
+                <?php if (!empty($recentOrder['delivery_slot'])): ?> · <?= h($recentOrder['delivery_slot']) ?><?php endif; ?>
+              </p>
+            <?php endif; ?>
             <div class="cart-recent-order-actions">
               <a href="<?= BASE_URL ?>/track_order.php?order_id=<?= (int)$recentOrder['id'] ?>">📍 Track</a>
               <?php if (is_customer_logged_in()): ?>
