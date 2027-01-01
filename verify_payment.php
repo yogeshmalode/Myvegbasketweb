@@ -114,6 +114,11 @@ try {
 // away, instead of making an admin pick someone from a dropdown manually.
 auto_assign_picker_for_order($pdo, $orderId, $darkStoreId);
 
+if (!isset($_SESSION['guest_order_access']) || !is_array($_SESSION['guest_order_access'])) {
+    $_SESSION['guest_order_access'] = [];
+}
+$_SESSION['guest_order_access'][] = (int)$orderId;
+
 // Clear the cart now that the order is placed
 unset($_SESSION['cart'], $_SESSION['pending_razorpay_order_id']);
 
