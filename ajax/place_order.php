@@ -108,10 +108,8 @@ if ($requestedPayment === 'credit') {
 // transaction starts (not after, like dispatch_order_to_dark_store() used
 // to do) — per_store-mode products need to know the target store at the
 // exact moment stock gets deducted, not later. Geocoding failure here is
-// still non-fatal: $darkStoreId just stays null and per_store items fall
-// back to treating that line as "no store stock available" (same as a
-// product variant that's out of stock), while shared-mode products are
-// completely unaffected either way.
+// still non-fatal: the site's default store coordinates are used to choose
+// a stocked fulfillment store when this basket includes per-store products.
 $geo = geocode_address($address . ', ' . $pincode);
 $darkStoreId = null;
 $etaMinutes = null;
@@ -120,6 +118,105 @@ if ($geo) {
     if ($nearestStore) {
         $darkStoreId = (int)$nearestStore['id'];
         $eta = estimate_delivery_eta($nearestStore['lat'], $nearestStore['lng'], $geo['lat'], $geo['lng']);
+        $etaMinutes = $eta['total_minutes'];
+    }
+}
+
+// Storefront stock for per-store products is the sum across every store.
+// Prefer the nearest store that can fulfill the complete per-store portion
+// of this basket, rather than failing just because the nearest store is out.
+$cartProductIds = array_values(array_unique(array_map(
+    static fn(array $item): int => (int)($item['id'] ?? 0),
+    $cart
+)));
+$cartProductIds = array_values(array_filter($cartProductIds, static fn(int $id): bool => $id > 0));
+$perStoreRequirements = [];
+if ($cartProductIds) {
+    $productPlaceholders = implode(',', array_fill(0, count($cartProductIds), '?'));
+    $cartProductsStmt = $pdo->prepare(
+        "SELECT id, name, unit, stock_mode FROM vegetables WHERE id IN ($productPlaceholders)"
+    );
+    $cartProductsStmt->execute($cartProductIds);
+    $cartProducts = [];
+    foreach ($cartProductsStmt->fetchAll() as $cartProduct) {
+        $cartProducts[(int)$cartProduct['id']] = $cartProduct;
+    }
+
+    foreach ($cart as $item) {
+        $productId = (int)($item['id'] ?? 0);
+        $product = $cartProducts[$productId] ?? null;
+        if (!$product || ($product['stock_mode'] ?? 'shared') !== 'per_store') {
+            continue;
+        }
+
+        $baseQty = (float)($item['qty'] ?? 0);
+        $unitLabel = trim((string)($item['unit'] ?? ''));
+        if ($unitLabel !== '') {
+            try {
+                $unitFraction = size_fraction_of_base_unit($unitLabel, $product['unit'] ?? 'kg');
+                if ($unitFraction !== null && $unitFraction > 0) {
+                    $baseQty = round($baseQty * $unitFraction, 4);
+                }
+            } catch (Throwable $e) {
+                // Match the checkout deduction behavior for unsupported labels.
+            }
+        }
+
+        if (!isset($perStoreRequirements[$productId])) {
+            $perStoreRequirements[$productId] = ['name' => $product['name'], 'quantity' => 0.0];
+        }
+        $perStoreRequirements[$productId]['quantity'] += $baseQty;
+    }
+}
+
+if ($perStoreRequirements) {
+    $stores = $pdo->query("SELECT id, lat, lng FROM dark_stores WHERE is_active = 1")->fetchAll();
+    $originLat = $geo['lat'] ?? STORE_LAT;
+    $originLng = $geo['lng'] ?? STORE_LNG;
+    usort($stores, static function (array $left, array $right) use ($originLat, $originLng): int {
+        $leftDistance = haversine_km($left['lat'], $left['lng'], $originLat, $originLng);
+        $rightDistance = haversine_km($right['lat'], $right['lng'], $originLat, $originLng);
+        return $leftDistance <=> $rightDistance;
+    });
+
+    $perStoreProductIds = array_keys($perStoreRequirements);
+    $perStorePlaceholders = implode(',', array_fill(0, count($perStoreProductIds), '?'));
+    $inventoryStmt = $pdo->prepare(
+        "SELECT vegetable_id, stock FROM store_inventory
+         WHERE dark_store_id = ? AND vegetable_id IN ($perStorePlaceholders)"
+    );
+    $selectedStore = null;
+    foreach ($stores as $store) {
+        $inventoryStmt->execute(array_merge([(int)$store['id']], $perStoreProductIds));
+        $availableByProduct = [];
+        foreach ($inventoryStmt->fetchAll() as $inventoryRow) {
+            $availableByProduct[(int)$inventoryRow['vegetable_id']] = (float)$inventoryRow['stock'];
+        }
+
+        $canFulfillBasket = true;
+        foreach ($perStoreRequirements as $productId => $requirement) {
+            if (($availableByProduct[$productId] ?? 0) < $requirement['quantity']) {
+                $canFulfillBasket = false;
+                break;
+            }
+        }
+        if ($canFulfillBasket) {
+            $selectedStore = $store;
+            break;
+        }
+    }
+
+    if (!$selectedStore) {
+        echo json_encode([
+            'success' => false,
+            'message' => 'Stock is not available for some items in your basket. Please update your basket and try again.',
+        ]);
+        exit;
+    }
+
+    $darkStoreId = (int)$selectedStore['id'];
+    if ($geo) {
+        $eta = estimate_delivery_eta($selectedStore['lat'], $selectedStore['lng'], $geo['lat'], $geo['lng']);
         $etaMinutes = $eta['total_minutes'];
     }
 }
@@ -177,7 +274,7 @@ try {
         // or the shared vegetables.stock column otherwise, atomically
         // rejecting the change if there isn't actually enough left.
         if (!apply_stock_delta($pdo, (int)$item['id'], -$baseQty, $darkStoreId)) {
-            throw new RuntimeException('Stock changed while placing the order. Please try again.');
+            throw new RuntimeException('Stock is no longer available for some items. Please update your basket and try again.');
         }
 
         $movementStmt->execute([(int)$item['id'], -(float)$baseQty, $orderId, 'Online checkout']);
