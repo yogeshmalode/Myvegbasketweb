@@ -107,11 +107,15 @@ include __DIR__ . '/includes/header.php';
   .checkout-qr-step{max-width:760px;margin:0 auto;padding:clamp(20px,4vw,36px);text-align:center}
   .checkout-qr-step h3{margin:0 0 8px;font-size:1.35rem}
   .checkout-qr-intro{margin:0 auto 20px;color:#5B6656;max-width:520px}
-  .checkout-qr-summary{max-width:440px;margin:0 auto 22px;padding:16px 18px;border:1px solid #DCE8D5;border-radius:14px;background:#F7FAF4;text-align:left}
-  .checkout-qr-summary .cart-total-row{display:flex;justify-content:space-between;gap:14px;padding:7px 0;font-size:.88rem}
-  .checkout-qr-summary .checkout-qr-total{margin-top:5px;padding-top:12px;border-top:1px solid #DCE8D5;font-size:1.05rem;font-weight:800}
-  .checkout-qr-image{display:block;width:min(280px,100%);height:auto;margin:0 auto 10px;padding:8px;border:1px solid #E4E9DD;border-radius:16px;background:#fff;box-shadow:0 8px 24px rgba(31,77,54,.08)}
-  .checkout-qr-payee{margin:0 0 22px;color:#5B6656;font-size:.9rem}
+  .checkout-qr-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(160px,.85fr);align-items:center;gap:16px;max-width:620px;margin:0 auto 22px;text-align:left}
+  .checkout-qr-summary{min-width:0;padding:16px 18px;border:1px solid #DCE8D5;border-radius:14px;background:#F7FAF4}
+  .checkout-qr-summary .cart-total-row{display:flex;justify-content:space-between;gap:8px;padding:7px 0;font-size:.84rem}
+  .checkout-qr-summary .cart-total-row span:first-child{min-width:0}
+  .checkout-qr-summary .cart-total-row span:last-child{flex:0 0 auto;white-space:nowrap;text-align:right}
+  .checkout-qr-summary .checkout-qr-total{margin-top:5px;padding-top:12px;border-top:1px solid #DCE8D5;font-size:1rem;font-weight:800}
+  .checkout-qr-code{min-width:0;text-align:center}
+  .checkout-qr-image{display:block;width:min(190px,100%);height:auto;margin:0 auto 9px;padding:7px;border:1px solid #E4E9DD;border-radius:15px;background:#fff;box-shadow:0 8px 24px rgba(31,77,54,.08)}
+  .checkout-qr-payee{margin:0;color:#5B6656;font-size:.82rem;overflow-wrap:anywhere}
   .checkout-payment-question{margin:0 0 12px;font-size:1rem;font-weight:800;color:#26301F}
   .checkout-qr-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:500px;margin:0 auto}
   .checkout-qr-actions .btn{min-height:50px;justify-content:center;padding:11px 16px}
@@ -122,7 +126,7 @@ include __DIR__ . '/includes/header.php';
   .checkout-qr-note{max-width:520px;margin:16px auto 0;color:#5B6656;font-size:.82rem}
   .checkout-qr-step button:focus-visible,.checkout-submit:focus-visible{outline:3px solid rgba(31,77,54,.35);outline-offset:3px}
   @media(max-width:800px){.checkout-layout{grid-template-columns:1fr}.checkout-summary{position:static;order:2}.checkout-details{order:1}}
-  @media(max-width:520px){.checkout-page{padding:24px 14px 40px}.checkout-details,.checkout-summary{padding:18px;border-radius:13px}.checkout-contact,.checkout-schedule{grid-template-columns:1fr;gap:0}.checkout-heading{margin-bottom:16px}.checkout-qr-actions{grid-template-columns:1fr}.checkout-qr-summary{padding:13px}}
+  @media(max-width:520px){.checkout-page{padding:24px 14px 40px}.checkout-details,.checkout-summary{padding:18px;border-radius:13px}.checkout-contact,.checkout-schedule{grid-template-columns:1fr;gap:0}.checkout-heading{margin-bottom:16px}.checkout-qr-layout{grid-template-columns:minmax(0,1fr) minmax(104px,.8fr);gap:9px}.checkout-qr-summary{padding:11px 9px}.checkout-qr-summary .cart-total-row{gap:4px;padding:6px 0;font-size:.72rem}.checkout-qr-summary .checkout-qr-total{font-size:.82rem}.checkout-qr-image{width:min(136px,100%);padding:4px}.checkout-qr-payee{font-size:.72rem}.checkout-qr-actions{grid-template-columns:1fr}}
 </style>
 
 <div class="container checkout-page">
@@ -316,27 +320,30 @@ include __DIR__ . '/includes/header.php';
       <span id="paymentCouponAppliedText"><?= $appliedCoupon ? '✓ Coupon ' . h($appliedCoupon['coupon_code']) . ' applied' . ($discountAmount > 0 ? ' — you saved ' . SITE_CURRENCY . number_format($discountAmount, 2) : '') : '' ?></span>
     </div>
 
-    <div class="checkout-qr-summary">
-      <div class="cart-total-row" style="font-weight:400; font-size:0.85rem; color:#5B6656;">
-        <span>Subtotal</span>
-        <span id="paymentSubtotal"><?= SITE_CURRENCY ?><?= number_format($subtotal,2) ?></span>
+    <div class="checkout-qr-layout">
+      <div class="checkout-qr-summary">
+        <div class="cart-total-row">
+          <span>Subtotal</span>
+          <span id="paymentSubtotal"><?= SITE_CURRENCY ?><?= number_format($subtotal,2) ?></span>
+        </div>
+        <div class="cart-total-row" id="paymentDiscountRow" style="<?= $discountAmount > 0 ? '' : 'display:none;' ?>">
+          <span id="paymentDiscountLabel">Discount<?= $appliedCoupon ? ' (' . h($appliedCoupon['coupon_code']) . ')' : '' ?></span>
+          <span id="paymentDiscount"><?= $discountAmount > 0 ? '−' . SITE_CURRENCY . number_format($discountAmount,2) : '' ?></span>
+        </div>
+        <div class="cart-total-row">
+          <span>Delivery charge</span>
+          <span id="paymentDelivery"><?= $deliveryCharge > 0 ? SITE_CURRENCY . number_format($deliveryCharge,2) : 'FREE' ?></span>
+        </div>
+        <div class="cart-total-row checkout-qr-total">
+          <span>Amount to pay</span>
+          <span id="paymentTotal"><?= SITE_CURRENCY ?><?= number_format($total,2) ?></span>
+        </div>
       </div>
-      <div class="cart-total-row" id="paymentDiscountRow" style="font-weight:400; font-size:0.85rem; color:#1F4D36;<?= $discountAmount > 0 ? '' : 'display:none;' ?>">
-        <span id="paymentDiscountLabel">Discount<?= $appliedCoupon ? ' (' . h($appliedCoupon['coupon_code']) . ')' : '' ?></span>
-        <span id="paymentDiscount"><?= $discountAmount > 0 ? '−' . SITE_CURRENCY . number_format($discountAmount,2) : '' ?></span>
-      </div>
-      <div class="cart-total-row" style="font-weight:400; font-size:0.85rem; color:#5B6656;">
-        <span>Delivery charge</span>
-        <span id="paymentDelivery"><?= $deliveryCharge > 0 ? SITE_CURRENCY . number_format($deliveryCharge,2) : 'FREE' ?></span>
-      </div>
-      <div class="cart-total-row checkout-qr-total">
-        <span>Amount to pay</span>
-        <span id="paymentTotal"><?= SITE_CURRENCY ?><?= number_format($total,2) ?></span>
+      <div class="checkout-qr-code">
+        <img class="checkout-qr-image" src="<?= BASE_URL . PAYMENT_QR_IMAGE ?>" alt="UPI QR code">
+        <p class="checkout-qr-payee">Pay to: <strong><?= h(PAYMENT_QR_NAME) ?></strong></p>
       </div>
     </div>
-
-    <img class="checkout-qr-image" src="<?= BASE_URL . PAYMENT_QR_IMAGE ?>" alt="UPI QR code">
-    <p class="checkout-qr-payee">Pay to: <strong><?= h(PAYMENT_QR_NAME) ?></strong></p>
 
     <p class="checkout-payment-question">Have you completed the payment?</p>
     <div class="checkout-qr-actions">
