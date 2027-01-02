@@ -7,6 +7,8 @@ $farmerId = (int) $_SESSION['farmer_id'];
 $language = $_SESSION['farmer_language'] ?? 'mr';
 $errors = [];
 $pendingMedia = null;
+$openCommentsPostId = filter_var($_GET['open_comments'] ?? null, FILTER_VALIDATE_INT);
+$openCommentsPostId = $openCommentsPostId === false ? 0 : (int) $openCommentsPostId;
 $flash = $_SESSION['farmer_notice'] ?? '';
 unset($_SESSION['farmer_notice']);
 
@@ -37,6 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['farmer_notice'] = 'पोस्ट शेअर झाली. / Post shared.';
         } elseif ($action === 'add_comment') {
             $postId = filter_var($_POST['post_id'] ?? null, FILTER_VALIDATE_INT);
+            $openCommentsPostId = $postId === false ? 0 : (int) $postId;
             $body = trim((string) ($_POST['body'] ?? ''));
             $parentId = filter_var($_POST['parent_comment_id'] ?? null, FILTER_VALIDATE_INT);
             if (!$postId || $body === '' || strlen($body) > 2000) {
@@ -93,7 +96,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             throw new InvalidArgumentException('Invalid action.');
         }
-        header('Location: ' . farmer_url('feed.php'), true, 303);
+        $redirectUrl = farmer_url('feed.php');
+        if ($action === 'add_comment' && !empty($postId)) {
+            $redirectUrl .= '?open_comments=' . (int) $postId . '#post-' . (int) $postId;
+        }
+        header('Location: ' . $redirectUrl, true, 303);
         exit;
     } catch (Throwable $exception) {
         if ($exception instanceof PDOException) {
@@ -119,6 +126,7 @@ $sql = "SELECT p.id, p.farmer_id, p.category, p.body, p.created_at, f.name AS fa
                pm.id AS media_id, pm.media_type, pm.mime_type AS media_mime,
                (SELECT COUNT(*) FROM farmer_app_post_reactions r WHERE r.post_id = p.id AND r.reaction = 'like') AS likes,
                (SELECT COUNT(*) FROM farmer_app_post_reactions r WHERE r.post_id = p.id AND r.reaction = 'helpful') AS helpful,
+               (SELECT COUNT(*) FROM farmer_app_post_comments c WHERE c.post_id = p.id) AS comment_count,
                EXISTS(SELECT 1 FROM farmer_app_post_reactions r WHERE r.post_id = p.id AND r.farmer_id = ? AND r.reaction = 'like') AS liked,
                EXISTS(SELECT 1 FROM farmer_app_post_reactions r WHERE r.post_id = p.id AND r.farmer_id = ? AND r.reaction = 'helpful') AS marked_helpful
         FROM farmer_app_posts p JOIN farmers f ON f.id = p.farmer_id
@@ -173,7 +181,7 @@ farmer_page_start($language === 'mr' ? 'शेतकरी फीड' : 'Farmer 
     </div>
     <?php if (!$posts): ?><p><?= $language === 'mr' ? 'अजून पोस्ट नाहीत. पहिली पोस्ट तुम्ही करा.' : 'No posts yet. Start the conversation.' ?></p><?php endif; ?>
     <?php foreach ($posts as $post): ?>
-        <article class="farmer-card farmer-feed-post">
+        <article class="farmer-card farmer-feed-post" id="post-<?= (int) $post['id'] ?>">
             <p class="farmer-eyebrow"><?= h(str_replace('_', ' ', $post['category'])) ?> · <?= h($post['farmer_name']) ?> · <?= h(date('d M, g:i a', strtotime($post['created_at']))) ?></p>
             <p class="farmer-feed-body"><?= nl2br(h($post['body'])) ?></p>
             <?php if ($post['media_id']): ?>
@@ -184,6 +192,13 @@ farmer_page_start($language === 'mr' ? 'शेतकरी फीड' : 'Farmer 
                 <form method="post"><input type="hidden" name="csrf_token" value="<?= h($token) ?>"><input type="hidden" name="action" value="toggle_reaction"><input type="hidden" name="post_id" value="<?= (int) $post['id'] ?>"><input type="hidden" name="reaction" value="like"><button class="btn <?= $post['liked'] ? 'btn-primary' : 'btn-secondary' ?>" type="submit">👍 <?= h($post['likes']) ?></button></form>
                 <form method="post"><input type="hidden" name="csrf_token" value="<?= h($token) ?>"><input type="hidden" name="action" value="toggle_reaction"><input type="hidden" name="post_id" value="<?= (int) $post['id'] ?>"><input type="hidden" name="reaction" value="helpful"><button class="btn <?= $post['marked_helpful'] ? 'btn-primary' : 'btn-secondary' ?>" type="submit">💡 <?= $language === 'mr' ? 'उपयुक्त' : 'Helpful' ?> <?= h($post['helpful']) ?></button></form>
             </div>
+            <details class="farmer-feed-comments"<?= $openCommentsPostId === (int) $post['id'] ? ' open' : '' ?>>
+                <summary>
+                    <span aria-hidden="true">💬</span>
+                    <span><?= (int) $post['comment_count'] ?> <?= $language === 'mr' ? 'टिप्पण्या' : 'comments' ?></span>
+                    <span class="farmer-feed-comment-prompt"><?= (int) $post['comment_count'] === 0 ? ($language === 'mr' ? 'पहिली टिप्पणी करा' : 'Be the first to comment') : ($language === 'mr' ? 'टिप्पण्या पहा' : 'View comments') ?></span>
+                </summary>
+                <div class="farmer-feed-comments-content">
             <div class="farmer-feed-comment-list">
                 <?php foreach ($commentsByPost[(int) $post['id']] ?? [] as $comment): ?>
                     <div class="farmer-feed-comment-row<?= $comment['parent_comment_id'] ? ' is-reply' : '' ?>">
@@ -214,6 +229,8 @@ farmer_page_start($language === 'mr' ? 'शेतकरी फीड' : 'Farmer 
                     <div class="farmer-feed-comment-tools"><label class="farmer-feed-photo-picker">📷 <?= $language === 'mr' ? 'फोटो' : 'Photo' ?><input name="media" type="file" accept="image/jpeg,image/png,image/webp"></label><button class="btn btn-primary" type="submit"><?= $language === 'mr' ? 'पाठवा' : 'Comment' ?></button></div>
                 </form>
             </div>
+                </div>
+            </details>
         </article>
     <?php endforeach; ?>
 </section>

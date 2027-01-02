@@ -2553,3 +2553,109 @@ body.farmer-body .farmer-app button.btn-secondary:hover {
         width: min(190px, 44vw);
     }
 }
+
+.farmer-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+}
+
+.farmer-form > label,
+.farmer-form-row > label,
+.market-extra > label {
+    width: 100%;
+    min-width: 0;
+    align-self: start;
+}
+
+.farmer-form input:not([type="hidden"]),
+.farmer-form select,
+.farmer-form textarea,
+.farmer-form-row input,
+.farmer-form-row select,
+.market-extra input,
+.market-extra select {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.farmer-form > .farmer-form-row,
+.market-extra > .farmer-form-row {
+    width: 100%;
+}
+
+.farmer-page-feed .farmer-app > section:first-of-type .farmer-form > label:nth-of-type(2),
+.farmer-page-feed .farmer-app > section:first-of-type .farmer-form > label:nth-of-type(3),
+.farmer-page-feed .farmer-app > section:first-of-type .farmer-form > button {
+    grid-column: 1 / -1;
+}
+
+.farmer-page-chat #farmerChatForm {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.farmer-feed-comments {
+    margin-top: 9px;
+    border-top: 1px solid #edf0ee;
+}
+
+.farmer-feed-comments > summary {
+    display: flex;
+    min-height: 38px;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 3px;
+    color: #53665b;
+    font-size: .79rem;
+    font-weight: 750;
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+}
+
+.farmer-feed-comments > summary::-webkit-details-marker {
+    display: none;
+}
+
+.farmer-feed-comments > summary::after {
+    width: 7px;
+    height: 7px;
+    margin-left: auto;
+    border-right: 1.5px solid #728078;
+    border-bottom: 1.5px solid #728078;
+    content: "";
+    transform: rotate(45deg) translateY(-2px);
+    transition: transform .16s ease;
+}
+
+.farmer-feed-comments[open] > summary {
+    color: #17653f;
+}
+
+.farmer-feed-comments[open] > summary::after {
+    transform: rotate(225deg) translate(-2px, -1px);
+}
+
+.farmer-feed-comment-prompt {
+    color: #86928a;
+    font-size: .73rem;
+    font-weight: 550;
+}
+
+.farmer-feed-comments-content {
+    padding: 2px 0 3px;
+    animation: farmer-content-enter .2s ease-out both;
+}
+
+@media (max-width: 760px) {
+    .farmer-form {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .farmer-page-feed .farmer-app > section:first-of-type .farmer-form > label,
+    .farmer-page-feed .farmer-app > section:first-of-type .farmer-form > button {
+        grid-column: auto;
+    }
+}
