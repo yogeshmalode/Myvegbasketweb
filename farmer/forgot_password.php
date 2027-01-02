@@ -2,7 +2,7 @@
 require_once __DIR__ . '/bootstrap.php';
 
 if (!empty($_SESSION['farmer_id']) && (int) ($_SESSION['farmer_auth_expires'] ?? 0) > time()) {
-    header('Location: ' . farmer_url('requirements.php'), true, 303);
+    header('Location: ' . farmer_url('index.php'), true, 303);
     exit;
 }
 
@@ -45,7 +45,7 @@ const resetMessage = document.getElementById('resetMessage');
 const resetRequestForm = document.getElementById('resetRequestForm');
 const resetCompleteForm = document.getElementById('resetCompleteForm');
 const resetCsrf = document.getElementById('resetCsrf').value;
-const resetRequirementsUrl = <?= json_encode(farmer_url('requirements.php')) ?>;
+const resetRequirementsUrl = <?= json_encode(farmer_url('index.php')) ?>;
 const resetNetworkError = <?= json_encode($language === 'mr' ? 'नेटवर्क समस्या. पुन्हा प्रयत्न करा.' : 'Network error. Please try again.') ?>;
 
 function showResetMessage(message, isError) {

@@ -149,6 +149,74 @@ body.farmer-body::before {
     color: var(--farmer-forest-deep);
 }
 
+.farmer-install-button {
+    min-height: 40px;
+    padding: 8px 13px;
+    border: 1px solid rgba(255, 255, 255, .35);
+    border-radius: 999px;
+    background: #e7f2d6;
+    color: var(--farmer-forest-deep);
+    font: inherit;
+    font-size: .86rem;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.farmer-install-button:hover {
+    background: #fff;
+}
+
+.farmer-install-button[hidden] {
+    display: none;
+}
+
+.farmer-install-dialog {
+    width: min(460px, calc(100vw - 32px));
+    padding: 0;
+    border: 1px solid var(--farmer-line);
+    border-radius: 22px;
+    color: var(--farmer-ink);
+    box-shadow: 0 24px 70px rgba(13, 54, 35, .28);
+}
+
+.farmer-install-dialog::backdrop {
+    background: rgba(13, 35, 23, .62);
+    backdrop-filter: blur(3px);
+}
+
+.farmer-install-dialog-content {
+    position: relative;
+    padding: 30px;
+}
+
+.farmer-install-dialog-content h2 {
+    margin: 0 36px 12px 0;
+    color: var(--farmer-forest-deep);
+}
+
+.farmer-install-dialog-content p {
+    color: var(--farmer-muted);
+    line-height: 1.65;
+}
+
+.farmer-install-close {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--farmer-mint);
+    color: var(--farmer-forest-deep);
+    font-size: 1.7rem;
+    cursor: pointer;
+}
+
+.farmer-install-dialog[hidden] {
+    display: none;
+}
+
 .farmer-app {
     width: min(1120px, 100%);
     min-height: calc(100vh - 76px);
@@ -549,6 +617,211 @@ body.farmer-body::before {
     gap: 14px;
 }
 
+.farmer-form-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.farmer-app-module-card {
+    min-height: 225px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.farmer-app-module-icon {
+    margin-bottom: 12px;
+    font-size: 2rem;
+}
+
+.farmer-app-module-count,
+.farmer-app-module-open {
+    margin-top: auto;
+    padding-top: 12px;
+    color: var(--farmer-forest);
+    font-weight: 800;
+}
+
+.farmer-app-module-open {
+    align-self: flex-end;
+}
+
+.farmer-loss {
+    color: #a4372e;
+}
+
+.farmer-profit {
+    color: #246a3d;
+}
+
+.farmer-pl-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin: 14px 0;
+}
+
+.farmer-pl-summary > div {
+    display: grid;
+    gap: 5px;
+    padding: 14px;
+    border: 1px solid var(--farmer-line);
+    border-radius: 14px;
+    background: #f7f9f5;
+}
+
+.farmer-pl-summary small {
+    color: #5d6c61;
+}
+
+.farmer-pl-summary strong {
+    font-size: 1.15rem;
+}
+
+.farmer-feed-filters,
+.farmer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+}
+
+.farmer-feed-post {
+    display: block;
+}
+
+.farmer-feed-body {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.farmer-feed-comment {
+    margin: 12px 0;
+    padding: 11px 14px;
+    border-left: 3px solid #a9c794;
+    border-radius: 0 12px 12px 0;
+    background: #f5f8f2;
+}
+
+.farmer-feed-comment p {
+    margin-bottom: 0;
+    white-space: pre-wrap;
+}
+
+.farmer-feed-comment.is-reply {
+    margin-left: clamp(14px, 4vw, 36px);
+}
+
+.farmer-feed-reply {
+    margin: -5px 0 12px 12px;
+    color: var(--farmer-forest);
+}
+
+.farmer-feed-reply summary {
+    width: fit-content;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.farmer-feed-reply form {
+    max-width: 520px;
+    margin-top: 9px;
+}
+
+.farmer-feed-comment-form {
+    margin-top: 15px;
+}
+
+.farmer-chat-list-item {
+    display: grid;
+    gap: 4px;
+    margin: 10px 0;
+    padding: 13px;
+    border: 1px solid var(--farmer-line);
+    border-radius: 13px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.farmer-chat-list-item:hover {
+    background: #f4f8f1;
+}
+
+.farmer-chat-list-item small {
+    overflow: hidden;
+    color: #5d6c61;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.farmer-chat-window {
+    display: grid;
+    gap: 10px;
+    max-height: 55vh;
+    min-height: 180px;
+    margin: 14px 0;
+    padding: 12px;
+    overflow-y: auto;
+    border: 1px solid var(--farmer-line);
+    border-radius: 14px;
+    background: #f7f9f5;
+}
+
+.farmer-chat-message {
+    width: fit-content;
+    max-width: min(90%, 520px);
+    padding: 10px 13px;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(29, 66, 42, .07);
+}
+
+.farmer-chat-message.mine {
+    justify-self: end;
+    background: #e8f3e4;
+}
+
+.farmer-chat-message p {
+    margin: 4px 0;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.farmer-chat-message small {
+    color: #65756a;
+    font-size: .75rem;
+}
+
+.farmer-chat-media,
+.farmer-market-image,
+.farmer-feed-media {
+    display: block;
+    max-width: 100%;
+    max-height: 420px;
+    margin: 10px 0;
+    border-radius: 14px;
+    object-fit: contain;
+}
+
+.farmer-market-image {
+    width: 100%;
+    max-height: 280px;
+    object-fit: cover;
+}
+
+.farmer-feed-media {
+    width: min(100%, 620px);
+}
+
+.farmer-comment-media {
+    max-width: min(100%, 340px);
+}
+
+.farmer-chat-message audio {
+    display: block;
+    max-width: 100%;
+}
+
 .farmer-form label {
     display: grid;
     gap: 6px;
@@ -853,6 +1126,26 @@ body.farmer-body .farmer-app .farmer-action-decline:hover {
         font-size: 1rem;
     }
 
+    @media print {
+        .farmer-bar,
+        .farmer-app > h1,
+        .farmer-print-hide,
+        .farmer-form,
+        .farmer-language-switch {
+            display: none !important;
+        }
+
+        .farmer-body,
+        .farmer-app {
+            background: #fff !important;
+        }
+
+        .farmer-app {
+            max-width: none;
+            padding: 0;
+        }
+    }
+
     .farmer-grid {
         grid-template-columns: minmax(0, 1fr);
         gap: 13px;
@@ -861,6 +1154,10 @@ body.farmer-body .farmer-app .farmer-action-decline:hover {
     .farmer-card {
         padding: 19px 16px;
         border-radius: 19px;
+    }
+
+    .farmer-form-row {
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .farmer-card .farmer-actions {

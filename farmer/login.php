@@ -2,7 +2,7 @@
 require_once __DIR__ . '/bootstrap.php';
 
 if (!empty($_SESSION['farmer_id']) && (int) ($_SESSION['farmer_auth_expires'] ?? 0) > time()) {
-    header('Location: ' . farmer_url('requirements.php'), true, 303);
+    header('Location: ' . farmer_url('index.php'), true, 303);
     exit;
 }
 
@@ -66,7 +66,7 @@ const passwordForm = document.getElementById('farmerPasswordForm');
 const emailOtpForm = document.getElementById('farmerEmailOtpForm');
 const emailOtpVerifyForm = document.getElementById('farmerEmailOtpVerifyForm');
 const farmerCsrf = document.getElementById('farmerCsrf').value;
-const requirementsUrl = <?= json_encode(farmer_url('requirements.php')) ?>;
+const requirementsUrl = <?= json_encode(farmer_url('index.php')) ?>;
 
 function showFarmerMessage(text, error) {
     farmerMessage.textContent = text;

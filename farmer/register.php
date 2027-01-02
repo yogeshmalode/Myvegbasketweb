@@ -2,7 +2,7 @@
 require_once __DIR__ . '/bootstrap.php';
 
 if (!empty($_SESSION['farmer_id']) && (int) ($_SESSION['farmer_auth_expires'] ?? 0) > time()) {
-    header('Location: ' . farmer_url('requirements.php'), true, 303);
+    header('Location: ' . farmer_url('index.php'), true, 303);
     exit;
 }
 
@@ -86,7 +86,7 @@ const registerMessage = document.getElementById('registerMessage');
 const registerForm = document.getElementById('farmerRegisterForm');
 const registerVerifyForm = document.getElementById('farmerRegisterVerifyForm');
 const registerCsrf = document.getElementById('registerCsrf').value;
-const registerRequirementsUrl = <?= json_encode(farmer_url('requirements.php')) ?>;
+const registerRequirementsUrl = <?= json_encode(farmer_url('index.php')) ?>;
 const registerNetworkError = <?= json_encode($language === 'mr' ? 'नेटवर्क समस्या. पुन्हा प्रयत्न करा.' : 'Network error. Please try again.') ?>;
 
 function showRegisterMessage(message, isError) {

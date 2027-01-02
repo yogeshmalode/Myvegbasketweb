@@ -1,7 +1,7 @@
 {
   "name": "MyVegBasket Farmer Portal",
   "short_name": "Farmer Portal",
-  "description": "Marathi-first farmer procurement requests, deliveries, and payments.",
+  "description": "Marathi-first farm management, marketplace, farmer community, and procurement.",
   "lang": "mr-IN",
   "start_url": "./login.php",
   "scope": "./",
