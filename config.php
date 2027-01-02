@@ -2383,22 +2383,21 @@ function rider_login($pdo, $phone, $pin) {
         return false;
     }
 
-    $stmt = $pdo->prepare('SELECT * FROM riders WHERE phone = ? AND is_active = 1 LIMIT 1');
+    $stmt = $pdo->prepare('SELECT * FROM riders WHERE phone = ? AND is_active = 1 ORDER BY id DESC');
     $stmt->execute([$phone]);
-    $rider = $stmt->fetch();
-    if (!$rider) {
-        return false;
-    }
+    foreach ($stmt->fetchAll() as $rider) {
+        $hash = $rider['password_hash'] ?? '';
+        $legacyCode = (string)($rider['pin_code'] ?? '');
+        $validHash = $hash !== '' && password_verify($pin, $hash);
+        $validLegacyPin = !$validHash && $legacyCode !== '' && hash_equals($legacyCode, $pin);
+        if (!$validHash && !$validLegacyPin) {
+            continue;
+        }
 
-    $hash = $rider['password_hash'] ?? '';
-    $legacyCode = (string)($rider['pin_code'] ?? '');
-    if ($hash !== '' && password_verify($pin, $hash)) {
-        $_SESSION['rider_id'] = (int)$rider['id'];
-        $_SESSION['rider_name'] = $rider['name'];
-        $pdo->prepare('UPDATE riders SET last_login_at = NOW() WHERE id = ?')->execute([$rider['id']]);
-        return true;
-    }
-    if ($legacyCode !== '' && hash_equals($legacyCode, $pin)) {
+        if ($validLegacyPin) {
+            $pdo->prepare('UPDATE riders SET password_hash = ?, pin_code = NULL WHERE id = ?')
+                ->execute([password_hash($pin, PASSWORD_DEFAULT), (int)$rider['id']]);
+        }
         $_SESSION['rider_id'] = (int)$rider['id'];
         $_SESSION['rider_name'] = $rider['name'];
         $pdo->prepare('UPDATE riders SET last_login_at = NOW() WHERE id = ?')->execute([$rider['id']]);

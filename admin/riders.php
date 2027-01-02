@@ -25,6 +25,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_rider'])) {
         $_SESSION['flash'] = ['type'=>'error','message'=>'Phone is required for rider login.'];
         redirect('riders.php');
     }
+    $duplicatePhone = $pdo->prepare('SELECT id FROM riders WHERE phone = ? LIMIT 1');
+    $duplicatePhone->execute([$phone]);
+    if ($duplicatePhone->fetchColumn()) {
+        $_SESSION['flash'] = ['type'=>'error','message'=>'A rider account already uses this phone number. Set/reset that rider’s PIN instead of creating a duplicate.'];
+        redirect('riders.php');
+    }
     if (!preg_match('/^\d{4,6}$/', $pin)) {
         $_SESSION['flash'] = ['type'=>'error','message'=>'Set a 4-6 digit PIN so the rider can sign in.'];
         redirect('riders.php');
@@ -55,6 +61,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_rider'])) {
         redirect('riders.php');
     }
     $_SESSION['flash'] = ['type'=>'success','message'=>'Rider added. Use phone + PIN to login.'];
+    redirect('riders.php');
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['set_rider_pin'])) {
+    require_csrf();
+    $riderId = (int)($_POST['rider_id'] ?? 0);
+    $pin = trim((string)($_POST['pin'] ?? ''));
+    if ($riderId <= 0) {
+        $_SESSION['flash'] = ['type'=>'error','message'=>'Choose a valid rider account.'];
+    } elseif (!preg_match('/^\d{4,6}$/', $pin)) {
+        $_SESSION['flash'] = ['type'=>'error','message'=>'PIN must contain 4 to 6 digits.'];
+    } else {
+        $riderExists = $pdo->prepare('SELECT id FROM riders WHERE id = ?');
+        $riderExists->execute([$riderId]);
+        if (!$riderExists->fetchColumn()) {
+            $_SESSION['flash'] = ['type'=>'error','message'=>'Rider account not found.'];
+        } else {
+            $savePin = $pdo->prepare('UPDATE riders SET password_hash = ?, pin_code = NULL WHERE id = ?');
+            $savePin->execute([password_hash($pin, PASSWORD_DEFAULT), $riderId]);
+            $_SESSION['flash'] = ['type'=>'success','message'=>'Rider PIN saved. The rider can now sign in with their phone number and this PIN.'];
+        }
+    }
     redirect('riders.php');
 }
 
@@ -137,7 +165,16 @@ include __DIR__ . '/includes/admin_header.php';
             'gig' => 'Gig',
           ][$r['employment_type'] ?? ''] ?? 'Not set') ?></td>
           <td><?= h($r['vehicle']) ?></td>
-          <td><?= $r['pin_code'] ? 'Set' : 'Not set' ?></td>
+          <td>
+            <strong><?= !empty($r['password_hash']) || !empty($r['pin_code']) ? 'Set' : 'Not set' ?></strong>
+            <form method="post" style="display:flex;gap:5px;align-items:center;margin-top:5px;">
+              <input type="hidden" name="csrf_token" value="<?= h(csrf_token()) ?>">
+              <input type="hidden" name="set_rider_pin" value="1">
+              <input type="hidden" name="rider_id" value="<?= (int)$r['id'] ?>">
+              <input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4,6}" minlength="4" maxlength="6" autocomplete="new-password" required placeholder="New PIN" aria-label="Set or reset PIN for <?= h($r['name']) ?>" style="width:92px;min-height:30px;">
+              <button type="submit" class="btn" style="padding:5px 7px;">Save</button>
+            </form>
+          </td>
           <td>
             <form method="post" style="display:flex; gap:6px; align-items:center;">
               <input type="hidden" name="csrf_token" value="<?= h(csrf_token()) ?>">

@@ -469,6 +469,7 @@ include __DIR__ . '/../includes/header.php';
             <?php endif; ?>
           <?php endif; ?>
           <p class="address-copy" data-auto-clockout-message aria-live="polite"></p>
+          <p class="address-copy" data-attendance-feedback role="status" aria-live="polite"></p>
         </div>
         <button type="button" class="btn btn-primary" data-attendance-action="<?= $openShift ? 'clock_out' : 'clock_in' ?>" data-requires-summary="<?= $openShift && $riderCompensation['employment_type'] !== 'gig' ? '1' : '0' ?>">
           <?= $openShift ? 'Clock Out' : 'Clock In' ?>
@@ -633,6 +634,17 @@ include __DIR__ . '/../includes/header.php';
 </div>
 
 <script>
+const attendanceFeedback = document.querySelector('[data-attendance-feedback]');
+try {
+  const attendanceNotice = sessionStorage.getItem('rider-attendance-notice');
+  if (attendanceFeedback && attendanceNotice) {
+    attendanceFeedback.textContent = attendanceNotice;
+    sessionStorage.removeItem('rider-attendance-notice');
+  }
+} catch (error) {
+  console.warn('Could not restore the attendance status message.', error);
+}
+
 document.querySelectorAll('[data-attendance-action]').forEach((button) => {
   button.addEventListener('click', async () => {
     let shiftSummary = '';
@@ -667,6 +679,18 @@ async function submitAttendanceAction(action, shiftSummary) {
   });
   const data = await response.json();
   if (!response.ok || !data.success) throw new Error(data.error || 'Attendance could not be saved.');
+  if (action === 'clock_in' || action === 'clock_out') {
+    const notice = action === 'clock_out'
+      ? 'Shift clocked out successfully.'
+      : (data.assigned_order_id
+        ? 'Clocked in. A waiting order was assigned.'
+        : 'Clocked in. No waiting order was assigned; check that a Ready for Pickup order exists at your assigned store.');
+    try {
+      sessionStorage.setItem('rider-attendance-notice', notice);
+    } catch (error) {
+      console.warn('Could not save the attendance status message.', error);
+    }
+  }
   if (action === 'auto_clock_out' && !data.closed) {
     const activeShiftClock = document.querySelector('[data-auto-end]');
     if (data.next_end && activeShiftClock) {

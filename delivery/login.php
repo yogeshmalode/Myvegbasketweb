@@ -126,6 +126,7 @@ include __DIR__ . '/../includes/header.php';
         </div>
         <button type="submit" class="btn btn-primary btn-block">Login</button>
       </form>
+      <p style="text-align:center;margin:12px 0 0;color:#68756f;font-size:.8rem;">PIN not set or forgotten? Ask an admin to set/reset it from Admin → Riders.</p>
       <p style="text-align:center; margin:16px 0 0;">
         <a href="<?= BASE_URL ?>/employee_login.php" style="color:#3F8B52; font-size:0.9rem;">&larr; Choose employee login</a>
       </p>
