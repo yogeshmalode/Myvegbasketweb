@@ -66,6 +66,7 @@ farmer_page_start($language === 'mr' ? 'शेतकरी होम' : 'Farmer 
     </div>
     <div class="farmer-hero-art" aria-hidden="true"><span class="farmer-hero-symbol">🌾</span></div>
 </section>
+<?php include __DIR__ . '/home_rates_widget.php'; ?>
 <div class="farmer-grid farmer-app-module-grid">
     <?php foreach ($cards as $card): ?>
         <a class="farmer-card farmer-app-module-card" href="<?= h($card['url']) ?>">

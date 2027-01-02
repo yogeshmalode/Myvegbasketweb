@@ -32,6 +32,10 @@ After delivery, record received quantity and quality; an optional JPG, PNG, or W
 
 Farm app uploads are stored privately outside the document root. Listing and chat images are limited to 5 MB, chat audio to 12 MB, and feed images/videos to 20 MB. Configure PHP and the web server so `upload_max_filesize` is at least `20M`, `post_max_size` is larger (for example `24M`), and any proxy/request-body limit permits the request. Video upload support depends on available server storage and bandwidth.
 
+## Mandi rates widget
+
+The Farmer Home page includes official MSAMB APMC rates in a lazy-loaded iframe with direct MSAMB and Pune APMC links as a fallback. Local rates are managed from **Admin → Local Mandi Rates**. Import `migration_mandi_rates.sql` into the existing database before using the admin form; rates with the same market, crop, unit, and date are updated instead of duplicated. The public rates widget is `farmer/home_rates_widget.php` and can be included on another site page after the site's PDO `$pdo` connection is initialized. MSAMB/Pune links open their official websites; iframe embedding depends on the government server/browser allowing it.
+
 ## 6. Farmer access
 
 Farmers use **Farmer Login** inside the public Login dropdown, or open `/farmer/login.php` directly. The login page links to registration and password recovery. Admins can set or reset an existing farmer's password from **Farmer Portal**; Email OTP is an alternative when email delivery is working. The portal includes a Marathi/English toggle, requirements/offers, approved orders, delivery/payment information, history, profile, and an offline fallback page. The **Install app** button on the portal opens the browser's PWA install prompt where supported, or shows Home Screen instructions; the website must use HTTPS. Installation adds a home-screen app shortcut and does not create an APK or copy the farmer data to the phone. Email delivery and live database behavior must be verified on the deployed host.
