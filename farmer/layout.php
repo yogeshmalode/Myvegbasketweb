@@ -3,6 +3,7 @@ function farmer_page_start(string $title): void
 {
     $language = $_SESSION['farmer_language'] ?? 'mr';
     $currentPage = basename((string) ($_SERVER['SCRIPT_NAME'] ?? ''));
+    $pageSlug = preg_replace('/[^a-z0-9_-]/i', '', pathinfo($currentPage, PATHINFO_FILENAME));
     $hasFarmerSession = !empty($_SESSION['farmer_id'])
         && (int) ($_SESSION['farmer_auth_expires'] ?? 0) > time();
     $farmerNavItems = [
@@ -28,7 +29,7 @@ function farmer_page_start(string $title): void
         <link rel="stylesheet" href="<?= h(BASE_URL) ?>/assets/css/farmer-portal.css?v=<?= h((string) filemtime(__DIR__ . '/../assets/css/farmer-portal.css')) ?>">
         <link rel="manifest" href="<?= h(farmer_url('manifest.webmanifest')) ?>">
     </head>
-    <body class="farmer-body<?= $hasFarmerSession ? ' has-farmer-sidebar' : '' ?>">
+    <body class="farmer-body farmer-page-<?= h($pageSlug) ?><?= $hasFarmerSession ? ' has-farmer-sidebar' : '' ?>">
     <header class="farmer-bar">
         <?php if ($hasFarmerSession): ?>
             <button class="farmer-sidebar-toggle" id="farmerSidebarToggle" type="button" aria-controls="farmerSidebar" aria-expanded="true" aria-label="<?= $language === 'mr' ? 'मेनू दाखवा किंवा लपवा' : 'Show or hide menu' ?>">
@@ -114,6 +115,8 @@ function farmer_page_end(): void
             document.body.classList.toggle('farmer-sidebar-open', open);
             overlay.hidden = !open;
             toggle.setAttribute('aria-expanded', String(open));
+            sidebar.setAttribute('aria-hidden', String(!open));
+            sidebar.inert = !open;
         }
         function syncDesktopState() {
             if (mobileMenu.matches) {
@@ -123,6 +126,8 @@ function farmer_page_end(): void
             }
             document.body.classList.remove('farmer-sidebar-open');
             overlay.hidden = true;
+            sidebar.setAttribute('aria-hidden', 'false');
+            sidebar.inert = false;
             const collapsed = getCollapsedPreference();
             document.body.classList.toggle('farmer-sidebar-collapsed', collapsed);
             toggle.setAttribute('aria-expanded', String(!collapsed));

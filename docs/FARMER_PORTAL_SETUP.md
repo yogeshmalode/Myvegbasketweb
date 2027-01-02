@@ -8,7 +8,7 @@ Take a file and database backup before deployment. The portal migration adds tab
 
 ## 2. Apply the database migration
 
-Using the existing site's database in phpMyAdmin, select **Import** and import `migration_farmer_portal.sql`, then `migration_farmer_email_login.sql`, then `migration_farmer_workflow.sql`, then `migration_farmer_app.sql`, and finally `migration_farmer_app_admin.sql`. The app migrations add crop diary, marketplace, social feed, and chat tables tied to the existing `farmers` table; the final migration enables admin-owned buyer requirement posts. The authenticated farmer landing page is `/farmer/index.php`; import all migrations before opening the new app pages. Do not run these migrations against a different site's database.
+Using the existing site's database in phpMyAdmin, select **Import** and import `migration_farmer_portal.sql`, then `migration_farmer_email_login.sql`, then `migration_farmer_workflow.sql`, then `migration_farmer_app.sql`, `migration_farmer_app_admin.sql`, and `migration_farmer_app_contact.sql` in that order. The app migrations add crop diary, marketplace, social feed, and chat tables tied to the existing `farmers` table; the admin migration enables buyer requirement posts, and the final contact migration adds the optional marketplace phone field. The authenticated farmer landing page is `/farmer/index.php`; import all migrations before opening the new app pages. Do not run these migrations against a different site's database.
 
 ## 3. Add products and enable farmer accounts
 
@@ -41,5 +41,6 @@ Farmers use **Farmer Login** inside the public Login dropdown, or open `/farmer/
 - Suggested purchase quantities are read from live site stock and active orders; the admin can override the suggestion before publishing. Customer data and catalog/live prices are not displayed to farmers, and this workflow does not write to customer orders or stock. CSV/Excel upload is not enabled.
 - The existing admin login manages the portal; farmer accounts cannot access admin pages.
 - The new farmer app supports crop/expense/sale records and per-crop profit/loss, farmer produce/labor/machinery listings and booking requests, booking acceptance/completion, admin buyer-demand posts and farmer responses, media posts/comments, reactions, and listing-linked chat with image/voice attachments and five-second polling. Farm Khata reports can be printed or saved as PDF through the browser print dialog and shared with WhatsApp; there is no server-generated PDF.
+- Marketplace publishers may optionally add a contact mobile number; it is displayed to signed-in portal farmers with Call and WhatsApp links.
 - SMS reminders/payment notifications and WhatsApp notifications are not configured.
 - The portal is on the existing domain and database, but uses an independent farmer-only session cookie and its own farmer-facing pages.

@@ -69,6 +69,7 @@ CREATE TABLE IF NOT EXISTS farmer_app_listings (
     description TEXT NULL,
     village VARCHAR(120) NULL,
     district VARCHAR(120) NULL,
+    contact_mobile VARCHAR(20) NULL,
     status ENUM('published','paused','fulfilled','closed') NOT NULL DEFAULT 'published',
     expires_at DATETIME NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,

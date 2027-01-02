@@ -20,15 +20,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $description = trim((string) ($_POST['description'] ?? ''));
             $village = trim((string) ($_POST['village'] ?? ''));
             $district = trim((string) ($_POST['district'] ?? ''));
+            $contactInput = trim((string) ($_POST['contact_mobile'] ?? ''));
+            $contactMobile = null;
+            if ($contactInput !== '') {
+                if (!preg_match('/^\+?[0-9\s().-]+$/', $contactInput)) {
+                    throw new InvalidArgumentException('मोबाईल नंबर तपासा. / Check the contact mobile number.');
+                }
+                $contactDigits = preg_replace('/\D/', '', $contactInput);
+                if (strlen($contactDigits) === 11 && $contactDigits[0] === '0') {
+                    $contactDigits = substr($contactDigits, 1);
+                }
+                if (strlen($contactDigits) < 10 || strlen($contactDigits) > 15
+                    || (strlen($contactDigits) === 10 && $contactDigits[0] === '0')) {
+                    throw new InvalidArgumentException('वैध मोबाईल नंबर टाका. / Enter a valid mobile number.');
+                }
+                $contactMobile = $contactDigits;
+            }
             if (!in_array($type, ['produce', 'labor', 'machinery'], true) || $title === '' || strlen($title) > 180
                 || strlen($description) > 3000 || strlen($village) > 120 || strlen($district) > 120) {
                 throw new InvalidArgumentException('विक्री / सेवा माहिती तपासा. / Check listing details.');
             }
             $pdo->beginTransaction();
             $pdo->prepare(
-                'INSERT INTO farmer_app_listings (farmer_id, listing_type, title, description, village, district)
-                 VALUES (?, ?, ?, NULLIF(?, \'\'), NULLIF(?, \'\'), NULLIF(?, \'\'))'
-            )->execute([$farmerId, $type, $title, $description, $village, $district]);
+                'INSERT INTO farmer_app_listings
+                    (farmer_id, listing_type, title, description, village, district, contact_mobile)
+                 VALUES (?, ?, ?, NULLIF(?, \'\'), NULLIF(?, \'\'), NULLIF(?, \'\'), ?)'
+            )->execute([$farmerId, $type, $title, $description, $village, $district, $contactMobile]);
             $listingId = (int) $pdo->lastInsertId();
             $pendingMedia = farmer_media_store($_FILES['media'] ?? [], 'listing');
             if ($pendingMedia) {
@@ -288,7 +305,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $stmt = $pdo->prepare(
-    "SELECT l.id, l.farmer_id, l.owner_type, l.listing_type, l.title, l.description, l.village, l.district, l.created_at,
+    "SELECT l.id, l.farmer_id, l.owner_type, l.listing_type, l.title, l.description, l.village, l.district,
+            l.contact_mobile, l.created_at,
             f.name AS farmer_name, p.crop_name,
             (p.quantity - COALESCE((SELECT SUM(reserved.quantity)
                 FROM farmer_app_listing_bookings reserved
@@ -367,6 +385,7 @@ farmer_page_start($language === 'mr' ? 'बाजार व सेवा' : 'Mar
             <label><?= $language === 'mr' ? 'उपलब्ध वेळ' : 'Available from' ?><input name="available_from" type="datetime-local"></label>
         </div>
         <div class="farmer-form-row"><label><?= $language === 'mr' ? 'गाव' : 'Village' ?><input name="village" maxlength="120"></label><label><?= $language === 'mr' ? 'जिल्हा' : 'District' ?><input name="district" maxlength="120"></label></div>
+        <label class="market-contact-field"><?= $language === 'mr' ? 'मोबाईल नंबर (ऐच्छिक — Marketplace वरील शेतकऱ्यांना दिसेल)' : 'Contact mobile (optional — visible to farmers on the marketplace)' ?><input name="contact_mobile" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="+91 98765 43210"></label>
         <label><?= $language === 'mr' ? 'माल / यंत्राचा फोटो (कमाल ५ MB)' : 'Produce / equipment photo (max 5 MB)' ?><input name="media" type="file" accept="image/jpeg,image/png,image/webp"></label>
         <label><?= $language === 'mr' ? 'अधिक माहिती' : 'Details' ?><textarea name="description" rows="3" maxlength="3000"></textarea></label>
         <button class="btn btn-primary" type="submit"><?= $language === 'mr' ? 'प्रकाशित करा' : 'Publish listing' ?></button>
@@ -387,6 +406,12 @@ farmer_page_start($language === 'mr' ? 'बाजार व सेवा' : 'Mar
     <h2>🛒 <?= $language === 'mr' ? 'शेतकऱ्यांच्या जाहिराती' : 'Farmer listings' ?></h2>
     <?php if (!$listings): ?><p><?= $language === 'mr' ? 'अजून जाहिराती नाहीत.' : 'No listings yet.' ?></p><?php else: ?>
         <div class="farmer-grid"><?php foreach ($listings as $listing): ?>
+            <?php
+            $listingContactDigits = preg_replace('/\D/', '', (string) ($listing['contact_mobile'] ?? ''));
+            $listingContactWhatsapp = strlen($listingContactDigits) === 10
+                ? '91' . $listingContactDigits
+                : $listingContactDigits;
+            ?>
             <article class="farmer-card">
                 <p class="farmer-eyebrow"><?= h(str_replace('_', ' ', $listing['listing_type'])) ?> · <?= h($listing['farmer_name'] ?: 'MyVegBasket') ?></p>
                 <h2><?= h($listing['title']) ?></h2>
@@ -397,6 +422,7 @@ farmer_page_start($language === 'mr' ? 'बाजार व सेवा' : 'Mar
                 <?php if ($listing['machine_type']): ?><p><?= h($listing['machine_type']) ?> · ₹<?= h(number_format((float) $listing['machine_rate'], 2)) ?>/<?= h($listing['rate_unit']) ?></p><?php endif; ?>
                 <?php if ($listing['description']): ?><p><?= nl2br(h($listing['description'])) ?></p><?php endif; ?>
                 <p><?= h($listing['village'] ?: '—') ?><?= $listing['district'] ? ' · ' . h($listing['district']) : '' ?></p>
+                <?php if ($listingContactDigits !== ''): ?><div class="farmer-listing-contact"><a class="farmer-contact-link" href="tel:+<?= h($listingContactWhatsapp) ?>">📞 <?= $language === 'mr' ? 'कॉल करा' : 'Call' ?></a><a class="farmer-contact-link" href="https://wa.me/<?= h($listingContactWhatsapp) ?>" target="_blank" rel="noopener">WhatsApp</a></div><?php endif; ?>
                 <?php if ($listing['owner_type'] === 'farmer' && (int) $listing['farmer_id'] === $farmerId): ?>
                     <?php if ($listing['listing_type'] === 'produce' && $cropOptions): ?>
                         <form method="post" class="farmer-form farmer-print-hide">

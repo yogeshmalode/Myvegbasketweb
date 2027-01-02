@@ -184,26 +184,36 @@ farmer_page_start($language === 'mr' ? 'शेतकरी फीड' : 'Farmer 
                 <form method="post"><input type="hidden" name="csrf_token" value="<?= h($token) ?>"><input type="hidden" name="action" value="toggle_reaction"><input type="hidden" name="post_id" value="<?= (int) $post['id'] ?>"><input type="hidden" name="reaction" value="like"><button class="btn <?= $post['liked'] ? 'btn-primary' : 'btn-secondary' ?>" type="submit">👍 <?= h($post['likes']) ?></button></form>
                 <form method="post"><input type="hidden" name="csrf_token" value="<?= h($token) ?>"><input type="hidden" name="action" value="toggle_reaction"><input type="hidden" name="post_id" value="<?= (int) $post['id'] ?>"><input type="hidden" name="reaction" value="helpful"><button class="btn <?= $post['marked_helpful'] ? 'btn-primary' : 'btn-secondary' ?>" type="submit">💡 <?= $language === 'mr' ? 'उपयुक्त' : 'Helpful' ?> <?= h($post['helpful']) ?></button></form>
             </div>
-            <?php foreach ($commentsByPost[(int) $post['id']] ?? [] as $comment): ?>
-                <div class="farmer-feed-comment<?= $comment['parent_comment_id'] ? ' is-reply' : '' ?>"><strong><?= h($comment['farmer_name']) ?></strong><p><?= nl2br(h($comment['body'])) ?></p>
-                    <?php if ($comment['media_id']): ?><img class="farmer-feed-media farmer-comment-media" src="<?= h(farmer_url('media.php?type=comment&id=' . (int) $comment['media_id'])) ?>" alt="" loading="lazy"><?php endif; ?>
-                </div>
-                <details class="farmer-feed-reply">
-                    <summary><?= $language === 'mr' ? 'उत्तर द्या' : 'Reply' ?></summary>
-                    <form method="post" enctype="multipart/form-data" class="farmer-form">
-                        <input type="hidden" name="csrf_token" value="<?= h($token) ?>"><input type="hidden" name="action" value="add_comment"><input type="hidden" name="post_id" value="<?= (int) $post['id'] ?>"><input type="hidden" name="parent_comment_id" value="<?= (int) $comment['id'] ?>">
-                        <label><?= $language === 'mr' ? 'तुमचे उत्तर' : 'Your reply' ?><textarea name="body" rows="2" maxlength="2000" required></textarea></label>
-                        <label><?= $language === 'mr' ? 'पीक फोटो (कमाल ५ MB)' : 'Crop photo (max 5 MB)' ?><input name="media" type="file" accept="image/jpeg,image/png,image/webp"></label>
-                        <button class="btn btn-secondary" type="submit"><?= $language === 'mr' ? 'उत्तर पाठवा' : 'Send reply' ?></button>
-                    </form>
-                </details>
-            <?php endforeach; ?>
-            <form method="post" enctype="multipart/form-data" class="farmer-form farmer-feed-comment-form">
-                <input type="hidden" name="csrf_token" value="<?= h($token) ?>"><input type="hidden" name="action" value="add_comment"><input type="hidden" name="post_id" value="<?= (int) $post['id'] ?>">
-                <label><?= $language === 'mr' ? 'टिप्पणी / उत्तर' : 'Comment / reply' ?><textarea name="body" rows="2" maxlength="2000" required></textarea></label>
-                <label><?= $language === 'mr' ? 'पीक फोटो (कमाल ५ MB)' : 'Crop photo (max 5 MB)' ?><input name="media" type="file" accept="image/jpeg,image/png,image/webp"></label>
-                <button class="btn btn-secondary" type="submit"><?= $language === 'mr' ? 'टिप्पणी पाठवा' : 'Add comment' ?></button>
-            </form>
+            <div class="farmer-feed-comment-list">
+                <?php foreach ($commentsByPost[(int) $post['id']] ?? [] as $comment): ?>
+                    <div class="farmer-feed-comment-row<?= $comment['parent_comment_id'] ? ' is-reply' : '' ?>">
+                        <span class="farmer-feed-avatar" aria-hidden="true">🌱</span>
+                        <div class="farmer-feed-comment-main">
+                            <div class="farmer-feed-comment">
+                                <div class="farmer-feed-comment-meta"><strong><?= h($comment['farmer_name']) ?></strong><small><?= h(date('d M, g:i a', strtotime($comment['created_at']))) ?></small></div>
+                                <p><?= nl2br(h($comment['body'])) ?></p>
+                                <?php if ($comment['media_id']): ?><img class="farmer-feed-media farmer-comment-media" src="<?= h(farmer_url('media.php?type=comment&id=' . (int) $comment['media_id'])) ?>" alt="" loading="lazy"><?php endif; ?>
+                            </div>
+                            <details class="farmer-feed-reply">
+                                <summary><?= $language === 'mr' ? 'उत्तर द्या' : 'Reply' ?></summary>
+                                <form method="post" enctype="multipart/form-data" class="farmer-feed-reply-form">
+                                    <input type="hidden" name="csrf_token" value="<?= h($token) ?>"><input type="hidden" name="action" value="add_comment"><input type="hidden" name="post_id" value="<?= (int) $post['id'] ?>"><input type="hidden" name="parent_comment_id" value="<?= (int) $comment['id'] ?>">
+                                    <label class="farmer-feed-comment-input"><span class="farmer-sr-only"><?= $language === 'mr' ? 'तुमचे उत्तर' : 'Your reply' ?></span><textarea name="body" rows="2" maxlength="2000" placeholder="<?= $language === 'mr' ? 'उत्तर लिहा…' : 'Write a reply…' ?>" required></textarea></label>
+                                    <div class="farmer-feed-comment-tools"><label class="farmer-feed-photo-picker">📷 <?= $language === 'mr' ? 'फोटो (५ MB पर्यंत)' : 'Photo (up to 5 MB)' ?><input name="media" type="file" accept="image/jpeg,image/png,image/webp"></label><button class="btn btn-primary" type="submit"><?= $language === 'mr' ? 'उत्तर पाठवा' : 'Reply' ?></button></div>
+                                </form>
+                            </details>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+            <div class="farmer-feed-comment-composer">
+                <span class="farmer-feed-avatar farmer-feed-avatar-current" aria-hidden="true">🌱</span>
+                <form method="post" enctype="multipart/form-data" class="farmer-feed-comment-form">
+                    <input type="hidden" name="csrf_token" value="<?= h($token) ?>"><input type="hidden" name="action" value="add_comment"><input type="hidden" name="post_id" value="<?= (int) $post['id'] ?>">
+                    <label class="farmer-feed-comment-input"><span class="farmer-sr-only"><?= $language === 'mr' ? 'टिप्पणी' : 'Comment' ?></span><textarea name="body" rows="1" maxlength="2000" placeholder="<?= $language === 'mr' ? 'टिप्पणी लिहा…' : 'Write a comment…' ?>" required></textarea></label>
+                    <div class="farmer-feed-comment-tools"><label class="farmer-feed-photo-picker">📷 <?= $language === 'mr' ? 'फोटो' : 'Photo' ?><input name="media" type="file" accept="image/jpeg,image/png,image/webp"></label><button class="btn btn-primary" type="submit"><?= $language === 'mr' ? 'पाठवा' : 'Comment' ?></button></div>
+                </form>
+            </div>
         </article>
     <?php endforeach; ?>
 </section>
