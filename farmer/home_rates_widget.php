@@ -50,7 +50,7 @@ try {
         <p class="home-mandi-note"><?= $mandiLanguage === 'mr' ? 'MSAMB ची अधिकृत साइट iframe मध्ये उघडण्यास परवानगी देत नाही. बाजारभाव पाहण्यासाठी खालील बटण दाबा; अधिकृत पेज नवीन tab मध्ये उघडेल.' : 'MSAMB does not allow its official page to be embedded here. Use a button below to open the rates directly in a new tab.' ?></p>
         <div class="home-mandi-quicklinks">
             <a class="home-mandi-link home-mandi-link-primary" href="https://msamb.com/ApmcDetail/APMCPriceInformation" target="_blank" rel="noopener noreferrer">↗ <?= $mandiLanguage === 'mr' ? 'MSAMB बाजारभाव उघडा' : 'Open MSAMB rates' ?></a>
-            <a class="home-mandi-link" href="https://apmcpune.com/tarkari" target="_blank" rel="noopener noreferrer">↗ <?= $mandiLanguage === 'mr' ? 'पुणे APMC भाजीपाला' : 'Pune APMC vegetables' ?></a>
+            <a class="home-mandi-link" href="https://apmcpune.in/en/market-price-en/daily-market-price-en" target="_blank" rel="noopener noreferrer">↗ <?= $mandiLanguage === 'mr' ? 'पुणे APMC आजचे बाजारभाव' : 'Pune APMC daily rates' ?></a>
         </div>
     </article>
 
