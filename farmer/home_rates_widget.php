@@ -26,8 +26,8 @@ try {
 .home-mandi-head p{margin:4px 0 0;color:#68776e;font-size:.81rem}
 .home-mandi-quicklinks{display:flex;flex-wrap:wrap;gap:7px;padding:0 16px 12px}
 .home-mandi-link{display:inline-flex;min-height:34px;align-items:center;gap:5px;padding:6px 10px;border:1px solid #dcebe0;border-radius:999px;background:#f0f7f2;color:#17653f;font-size:.79rem;font-weight:750;text-decoration:none}
-.home-mandi-frame{display:block;width:100%;height:390px;border:0;border-top:1px solid #edf1ed;background:#f7f9f7}
-.home-mandi-fallback{margin:0;padding:8px 16px 12px;color:#69766e;font-size:.78rem}
+.home-mandi-note{margin:0 16px 12px;padding:11px 12px;border:1px solid #e6eee8;border-radius:10px;background:#f6faf7;color:#52675a;font-size:.82rem;line-height:1.55}
+.home-mandi-link-primary{border-color:#17653f;background:#17653f;color:#fff}
 .home-mandi-search{box-sizing:border-box;width:min(100%,360px);min-height:38px;padding:8px 11px;border:1px solid #dbe5dd;border-radius:9px;font:inherit;font-size:.88rem}
 .home-mandi-table-wrap{overflow-x:auto;padding:0 12px 12px}
 .home-mandi-table{width:100%;border-collapse:collapse;font-size:.86rem}
@@ -36,7 +36,7 @@ try {
 .home-mandi-table tbody tr:hover{background:#f7faf7}
 .home-mandi-empty{padding:16px;color:#68776e;font-size:.88rem}
 .home-mandi-rate{color:#17653f;font-weight:800}
-@media(max-width:600px){.home-mandi-head{padding:13px 12px 9px}.home-mandi-quicklinks{padding:0 12px 10px}.home-mandi-frame{height:320px}.home-mandi-table-wrap{padding:0 8px 9px}.home-mandi-table th,.home-mandi-table td{padding:8px 7px;font-size:.78rem}}
+@media(max-width:600px){.home-mandi-head{padding:13px 12px 9px}.home-mandi-quicklinks{padding:0 12px 10px}.home-mandi-note{margin-right:12px;margin-left:12px}.home-mandi-table-wrap{padding:0 8px 9px}.home-mandi-table th,.home-mandi-table td{padding:8px 7px;font-size:.78rem}}
 </style>
 
 <section class="home-mandi" aria-label="APMC mandi rates">
@@ -47,17 +47,11 @@ try {
                 <p><?= $mandiLanguage === 'mr' ? 'MSAMB कडून उपलब्ध अधिकृत घाऊक दर' : 'Official wholesale rates available from MSAMB' ?></p>
             </div>
         </header>
+        <p class="home-mandi-note"><?= $mandiLanguage === 'mr' ? 'MSAMB ची अधिकृत साइट iframe मध्ये उघडण्यास परवानगी देत नाही. बाजारभाव पाहण्यासाठी खालील बटण दाबा; अधिकृत पेज नवीन tab मध्ये उघडेल.' : 'MSAMB does not allow its official page to be embedded here. Use a button below to open the rates directly in a new tab.' ?></p>
         <div class="home-mandi-quicklinks">
-            <a class="home-mandi-link" href="https://msamb.com/ApmcDetail/APMCPriceInformation" target="_blank" rel="noopener noreferrer">↗ <?= $mandiLanguage === 'mr' ? 'MSAMB सर्व बाजार' : 'MSAMB all markets' ?></a>
+            <a class="home-mandi-link home-mandi-link-primary" href="https://msamb.com/ApmcDetail/APMCPriceInformation" target="_blank" rel="noopener noreferrer">↗ <?= $mandiLanguage === 'mr' ? 'MSAMB बाजारभाव उघडा' : 'Open MSAMB rates' ?></a>
             <a class="home-mandi-link" href="https://apmcpune.com/tarkari" target="_blank" rel="noopener noreferrer">↗ <?= $mandiLanguage === 'mr' ? 'पुणे APMC भाजीपाला' : 'Pune APMC vegetables' ?></a>
         </div>
-        <iframe
-            class="home-mandi-frame"
-            src="https://msamb.com/ApmcDetail/APMCPriceInformation"
-            title="<?= $mandiLanguage === 'mr' ? 'महाराष्ट्र राज्य कृषि पणन मंडळ बाजारभाव' : 'Maharashtra State Agricultural Marketing Board rates' ?>"
-            loading="lazy"
-            referrerpolicy="strict-origin-when-cross-origin"></iframe>
-        <p class="home-mandi-fallback"><?= $mandiLanguage === 'mr' ? 'Iframe उघडत नसेल तर वरील बटणातून अधिकृत बाजारभाव नवीन tab मध्ये उघडा.' : 'If the embedded page is blocked, open the official rates using the links above.' ?></p>
     </article>
 
     <article class="home-mandi-card">

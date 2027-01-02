@@ -34,7 +34,7 @@ Farm app uploads are stored privately outside the document root. Listing and cha
 
 ## Mandi rates widget
 
-The Farmer Home page includes official MSAMB APMC rates in a lazy-loaded iframe with direct MSAMB and Pune APMC links as a fallback. Local rates are managed from **Admin → Local Mandi Rates**. Import `migration_mandi_rates.sql` into the existing database before using the admin form; rates with the same market, crop, unit, and date are updated instead of duplicated. The public rates widget is `farmer/home_rates_widget.php` and can be included on another site page after the site's PDO `$pdo` connection is initialized. MSAMB/Pune links open their official websites; iframe embedding depends on the government server/browser allowing it.
+The Farmer Home page links directly to the official MSAMB APMC rates page and Pune APMC vegetables page in a new tab. MSAMB blocks iframe embedding, so its rates open directly rather than appearing inside the portal. Local rates are managed from **Admin → Local Mandi Rates**. Import `migration_mandi_rates.sql` into the existing database before using the admin form; rates with the same market, crop, unit, and date are updated instead of duplicated. The rates widget is `farmer/home_rates_widget.php` and can be included on another site page after the site's PDO `$pdo` connection is initialized.
 
 ## 6. Farmer access
 
