@@ -25,9 +25,14 @@ try {
 .home-mandi-head h2{margin:0;color:#173c2c;font-size:1.04rem}
 .home-mandi-head p{margin:4px 0 0;color:#68776e;font-size:.81rem}
 .home-mandi-quicklinks{display:flex;flex-wrap:wrap;gap:7px;padding:0 16px 12px}
-.home-mandi-link{display:inline-flex;min-height:34px;align-items:center;gap:5px;padding:6px 10px;border:1px solid #dcebe0;border-radius:999px;background:#f0f7f2;color:#17653f;font-size:.79rem;font-weight:750;text-decoration:none}
+.home-mandi-link{display:inline-flex;min-height:36px;align-items:center;gap:5px;padding:7px 12px;border:1px solid #dcebe0;border-radius:999px;background:#f0f7f2;color:#17653f!important;font-size:.79rem;font-weight:750;text-decoration:none;transition:transform .16s ease,background-color .16s ease,border-color .16s ease,box-shadow .16s ease}
 .home-mandi-note{margin:0 16px 12px;padding:11px 12px;border:1px solid #e6eee8;border-radius:10px;background:#f6faf7;color:#52675a;font-size:.82rem;line-height:1.55}
 .home-mandi-link-primary{border-color:#17653f;background:#17653f;color:#fff}
+.home-mandi .home-mandi-link-primary,.farmer-app .home-mandi .home-mandi-link-primary{color:#fff!important}
+.home-mandi-link:hover{transform:translateY(-2px);border-color:#b9d6c1;background:#e6f3e9;box-shadow:0 4px 10px rgba(23,101,63,.12)}
+.home-mandi .home-mandi-link-primary:hover,.farmer-app .home-mandi .home-mandi-link-primary:hover{border-color:#104d30;background:#104d30;color:#fff!important}
+.home-mandi-link:active{transform:translateY(0) scale(.98)}
+.home-mandi-link:focus-visible{outline:3px solid #d6aa43;outline-offset:2px}
 .home-mandi-search{box-sizing:border-box;width:min(100%,360px);min-height:38px;padding:8px 11px;border:1px solid #dbe5dd;border-radius:9px;font:inherit;font-size:.88rem}
 .home-mandi-table-wrap{overflow-x:auto;padding:0 12px 12px}
 .home-mandi-table{width:100%;border-collapse:collapse;font-size:.86rem}
@@ -37,6 +42,7 @@ try {
 .home-mandi-empty{padding:16px;color:#68776e;font-size:.88rem}
 .home-mandi-rate{color:#17653f;font-weight:800}
 @media(max-width:600px){.home-mandi-head{padding:13px 12px 9px}.home-mandi-quicklinks{padding:0 12px 10px}.home-mandi-note{margin-right:12px;margin-left:12px}.home-mandi-table-wrap{padding:0 8px 9px}.home-mandi-table th,.home-mandi-table td{padding:8px 7px;font-size:.78rem}}
+@media(prefers-reduced-motion:reduce){.home-mandi-link{transition:none}.home-mandi-link:hover,.home-mandi-link:active{transform:none}}
 </style>
 
 <section class="home-mandi" aria-label="APMC mandi rates">
