@@ -60,20 +60,11 @@ if ($deliveryDate < $today) {
 // whatever was computed when it was first applied.
 $subtotal = cart_total();
 $cart = $_SESSION['cart'] ?? [];
-$deliveryCharge = get_delivery_charge($subtotal);
-
-$couponCode = null;
-$discountAmount = 0;
-if (!empty($_SESSION['applied_coupon_code'])) {
-    $couponCheck = validate_coupon($pdo, $_SESSION['applied_coupon_code'], $subtotal);
-    if ($couponCheck['valid']) {
-        $couponCode = $couponCheck['offer']['coupon_code'];
-        $discountAmount = $couponCheck['discount'];
-        if ($couponCheck['free_delivery']) $deliveryCharge = 0;
-    }
-}
-
-$total = $subtotal - $discountAmount + $deliveryCharge;
+$offerTotals = get_cart_offer_totals($pdo, $subtotal);
+$couponCode = $offerTotals['coupon']['offer']['coupon_code'] ?? null;
+$discountAmount = $offerTotals['discount'];
+$deliveryCharge = $offerTotals['delivery_charge'];
+$total = $offerTotals['total'];
 
 // If the person is logged in, tie the order to their account so it shows
 // up in "My Orders". Guests can still check out fine — customer_id is

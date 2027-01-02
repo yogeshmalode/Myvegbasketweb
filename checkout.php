@@ -8,22 +8,13 @@ if (empty($_SESSION['cart'])) {
 
 $subtotal = cart_total();
 $cart = $_SESSION['cart'] ?? [];
-$deliveryCharge = get_delivery_charge($subtotal);
-
-// If a coupon was applied earlier in this session, re-validate it against
-// the CURRENT cart every time — never trust a stale discount amount if
-// items changed since it was applied.
-$appliedCoupon = null;
-$discountAmount = 0;
-if (!empty($_SESSION['applied_coupon_code'])) {
-    $check = validate_coupon($pdo, $_SESSION['applied_coupon_code'], $subtotal);
-    if ($check['valid']) {
-        $appliedCoupon = $check['offer'];
-        $discountAmount = $check['discount'];
-        if ($check['free_delivery']) $deliveryCharge = 0;
-    } else {
-        unset($_SESSION['applied_coupon_code']);
-    }
+$offerTotals = get_cart_offer_totals($pdo, $subtotal);
+$automaticOfferSavings = $offerTotals['automatic_savings'];
+$appliedCoupon = $offerTotals['coupon']['offer'] ?? null;
+$discountAmount = $offerTotals['discount'];
+$deliveryCharge = $offerTotals['delivery_charge'];
+if (!empty($_SESSION['applied_coupon_code']) && !$offerTotals['coupon']) {
+    unset($_SESSION['applied_coupon_code']);
 }
 
 $total = $subtotal - $discountAmount + $deliveryCharge;
@@ -50,6 +41,8 @@ include __DIR__ . '/includes/header.php';
 <style>
   #detailsStep{padding:0;border:0;background:transparent;box-shadow:none}
   #checkoutAlert:empty{display:none}
+  .checkout-automatic-offer{display:grid;gap:4px;margin:10px 0;padding:10px 12px;border:1px solid #cfe3d2;border-radius:10px;background:#f3faf3;color:#1f4d36;font-size:.82rem}
+  .checkout-automatic-offer>span{color:#526457}
   .checkout-page{max-width:1120px;padding-top:36px;padding-bottom:56px}
   .checkout-heading{margin:0 0 20px}
   .checkout-heading h2{margin-bottom:4px}
@@ -250,6 +243,20 @@ include __DIR__ . '/includes/header.php';
             <span>🏷️ Offers for your order</span>
             <a href="<?= BASE_URL ?>/offers.php" style="font-size:.8rem;color:#3F8B52;font-weight:600;">All offers</a>
           </div>
+          <?php if ($automaticOfferSavings['discount_offer'] || $automaticOfferSavings['free_delivery_offer']): ?>
+            <div class="checkout-automatic-offer" id="automaticOffersNote">
+              <strong>Automatic savings available</strong>
+              <span>
+                <?php if ($automaticOfferSavings['discount_offer']): ?>
+                  <?= h($automaticOfferSavings['discount_offer']['title']) ?> — <?= $automaticOfferSavings['discount_offer']['discount_type'] === 'percent' ? number_format((float)$automaticOfferSavings['discount_offer']['discount_value'], 0) . '% off' : SITE_CURRENCY . number_format((float)$automaticOfferSavings['discount_offer']['discount_value'], 2) . ' off' ?>
+                <?php endif; ?>
+                <?php if ($automaticOfferSavings['free_delivery_offer']): ?>
+                  <?= $automaticOfferSavings['discount_offer'] ? ' · ' : '' ?><?= h($automaticOfferSavings['free_delivery_offer']['title']) ?> — free delivery
+                <?php endif; ?>
+              </span>
+              <span id="automaticOfferState"><?= $appliedCoupon ? 'Your coupon replaces the automatic order discount; eligible free delivery remains.' : 'Applied to this order.' ?></span>
+            </div>
+          <?php endif; ?>
           <?php if ($checkoutOffers): ?>
           <div class="checkout-offer-list" id="checkoutOfferList">
             <?php foreach ($checkoutOffers as $offer): ?>
@@ -327,7 +334,7 @@ include __DIR__ . '/includes/header.php';
           <span id="paymentSubtotal"><?= SITE_CURRENCY ?><?= number_format($subtotal,2) ?></span>
         </div>
         <div class="cart-total-row" id="paymentDiscountRow" style="<?= $discountAmount > 0 ? '' : 'display:none;' ?>">
-          <span id="paymentDiscountLabel">Discount<?= $appliedCoupon ? ' (' . h($appliedCoupon['coupon_code']) . ')' : '' ?></span>
+          <span id="paymentDiscountLabel"><?= $appliedCoupon ? 'Discount (' . h($appliedCoupon['coupon_code']) . ')' : ($automaticOfferSavings['discount'] > 0 ? 'Automatic discount' : 'Discount') ?></span>
           <span id="paymentDiscount"><?= $discountAmount > 0 ? '−' . SITE_CURRENCY . number_format($discountAmount,2) : '' ?></span>
         </div>
         <div class="cart-total-row">
@@ -453,7 +460,13 @@ function setCouponAppliedState(applied, code, discount) {
     : '';
   document.getElementById('paymentDiscountLabel').textContent = applied && Number(discount) > 0
     ? 'Discount (' + code + ')'
-    : 'Discount';
+    : (Number(currentAppliedDiscount) > 0 ? 'Automatic discount' : 'Discount');
+  const automaticOfferState = document.getElementById('automaticOfferState');
+  if (automaticOfferState) {
+    automaticOfferState.textContent = applied
+      ? 'Your coupon replaces the automatic order discount; eligible free delivery remains.'
+      : 'Applied to this order.';
+  }
 }
 
 function updateOfferCards(code, discount) {
@@ -736,9 +749,9 @@ removeCouponBtn.addEventListener('click', function () {
     });
   }).then(function (result) {
     currentAppliedCoupon = '';
-    currentAppliedDiscount = 0;
+    currentAppliedDiscount = Number(result.discount);
     updateCheckoutTotals(result);
-    setCouponAppliedState(false, '', 0);
+    setCouponAppliedState(false, '', result.discount);
     setCouponFeedback('Offer removed. Choose an eligible offer to apply it again.', true);
   }).catch(function (error) {
     setCouponFeedback(error.message || 'We could not remove this offer. Please try again.', false);

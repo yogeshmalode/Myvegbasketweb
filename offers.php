@@ -11,7 +11,7 @@ include __DIR__ . '/includes/header.php';
 <div class="container" style="padding:50px 24px;">
   <div class="section-head" style="margin-top:0;">
     <h2>🎉 Offers & Coupons</h2>
-    <p>Grab a code below and apply it at checkout.</p>
+    <p>Eligible automatic savings are applied at checkout. Coupon offers need a code.</p>
   </div>
 
   <?php if (empty($offers)): ?>
@@ -41,7 +41,9 @@ include __DIR__ . '/includes/header.php';
             <p style="font-size:0.8rem; color:#5B6656; margin:0 0 10px;">Valid until <?= date('d M Y', strtotime($offer['valid_until'])) ?></p>
           <?php endif; ?>
 
-          <?php if ($offer['coupon_code']): ?>
+          <?php if (!empty($offer['auto_apply'])): ?>
+            <p style="font-size:0.82rem;color:#1F4D36;font-weight:700;margin:10px 0 0;">✓ Applied automatically when your order qualifies</p>
+          <?php elseif ($offer['coupon_code']): ?>
             <div style="display:flex; align-items:center; gap:8px; background:#F1F3EA; border:1px dashed #D9E0CD; border-radius:8px; padding:8px 12px; margin-top:10px;">
               <code style="font-family:var(--font-mono); font-weight:700; letter-spacing:1px; flex:1;"><?= h($offer['coupon_code']) ?></code>
               <button type="button" class="copy-coupon-btn" data-code="<?= h($offer['coupon_code']) ?>" style="background:var(--leaf); color:#fff; border:none; padding:6px 12px; border-radius:6px; font-size:0.8rem; font-weight:600; cursor:pointer;">Copy</button>
@@ -52,7 +54,7 @@ include __DIR__ . '/includes/header.php';
     </div>
 
     <div style="margin-top:30px;">
-      <a href="<?= BASE_URL ?>/index.php" class="btn btn-primary">Shop now &amp; use a code at checkout</a>
+      <a href="<?= BASE_URL ?>/index.php" class="btn btn-primary">Shop now</a>
     </div>
   <?php endif; ?>
 </div>

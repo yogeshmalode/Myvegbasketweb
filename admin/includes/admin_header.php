@@ -56,6 +56,7 @@ $wideAdminClass = in_array($current_page, $wideAdminPages, true) ? ' admin-wide-
         ['categories.php','🏷','Categories'],
         ['catalog_pricing.php','⚡','Catalog & Live Pricing'],
         ['offers.php','🎁','Offers'],
+        ['storefront_banners.php','🖼','Storefront Banners'],
         ['subscriptions.php','♻','Subscriptions'],
       ],
       'Operations' => [
@@ -97,7 +98,7 @@ $wideAdminClass = in_array($current_page, $wideAdminPages, true) ? ' admin-wide-
         // Buying/distribution is a central, admin-only job under the
         // centralized-procurement model — never show these to staff/delivery
         // even if role_page_permissions were ever edited to include them.
-        $adminOnlyPages = ['users.php', 'team_portal_access.php', 'customers.php', 'management_check.php', 'role_permissions.php', 'tenants.php', 'daily_procurement_dashboard.php', 'stock_transfer.php', 'b2b_customers.php', 'b2b_wholesale_prices.php', 'b2b_ledger.php', 'farmer_portal.php', 'farmer_app_requirements.php'];
+        $adminOnlyPages = ['users.php', 'team_portal_access.php', 'customers.php', 'management_check.php', 'role_permissions.php', 'tenants.php', 'daily_procurement_dashboard.php', 'stock_transfer.php', 'b2b_customers.php', 'b2b_wholesale_prices.php', 'b2b_ledger.php', 'farmer_portal.php', 'farmer_app_requirements.php', 'storefront_banners.php'];
         if (in_array($item[0], $adminOnlyPages, true) && !is_admin_role()) return false;
         if ($roleAllowedPages !== null && !in_array($item[0], rbac_always_allowed_pages(), true) && !in_array($item[0], $roleAllowedPages, true)) return false;
         return true;

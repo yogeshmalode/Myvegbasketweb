@@ -12,7 +12,8 @@ if (is_customer_logged_in()) {
 
 $search_q = trim($_GET['q'] ?? '');
 $__headerCartSubtotal = (float)cart_total();
-$__headerDeliveryCharge = get_delivery_charge($__headerCartSubtotal);
+$__headerOfferTotals = get_cart_offer_totals($pdo, $__headerCartSubtotal);
+$__headerDeliveryCharge = $__headerOfferTotals['delivery_charge'];
 
 $__meta_desc = $meta_description ?? SITE_DESCRIPTION;
 $__page_title_full = isset($page_title_full)
@@ -341,13 +342,17 @@ if (!empty($is_homepage)) {
         <span>Subtotal</span>
         <span id="cartDrawerTotal"><?= SITE_CURRENCY ?><?= number_format($__headerCartSubtotal, 2) ?></span>
       </div>
+      <div class="cart-total-row" id="cartDrawerDiscountRow" style="<?= $__headerOfferTotals['discount'] > 0 ? '' : 'display:none;' ?>color:#1f4d36;">
+        <span id="cartDrawerDiscountLabel"><?= $__headerOfferTotals['coupon'] ? 'Coupon discount' : 'Automatic discount' ?></span>
+        <span id="cartDrawerDiscount">−<?= $__headerOfferTotals['discount'] > 0 ? SITE_CURRENCY . number_format($__headerOfferTotals['discount'], 2) : '' ?></span>
+      </div>
       <div class="cart-total-row cart-delivery-row">
         <span>Delivery</span>
         <span id="cartDrawerDelivery"><?= $__headerCartSubtotal > 0 ? ($__headerDeliveryCharge > 0 ? SITE_CURRENCY . number_format($__headerDeliveryCharge, 2) : 'FREE') : '—' ?></span>
       </div>
       <div class="cart-total-row cart-grand-row">
         <span>Estimated total</span>
-        <strong id="cartDrawerGrandTotal"><?= SITE_CURRENCY ?><?= number_format($__headerCartSubtotal > 0 ? $__headerCartSubtotal + $__headerDeliveryCharge : 0, 2) ?></strong>
+        <strong id="cartDrawerGrandTotal"><?= SITE_CURRENCY ?><?= number_format($__headerCartSubtotal > 0 ? $__headerOfferTotals['total'] : 0, 2) ?></strong>
       </div>
     </div>
     <p class="cart-payment-note">UPI QR at checkout<?= $__cust && in_array($__cust['customer_type'] ?? '', ['hotel', 'shop'], true) ? ' · business credit may be available' : '' ?></p>

@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS offers (
     min_order_amount DECIMAL(10,2) NOT NULL DEFAULT 0,
     valid_until DATE DEFAULT NULL,
     is_active TINYINT(1) NOT NULL DEFAULT 1,
+    auto_apply TINYINT(1) NOT NULL DEFAULT 0,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 

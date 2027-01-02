@@ -61,12 +61,18 @@ if ($geo) {
 try {
     $pdo->beginTransaction();
 
-    $total = cart_total();
+    $pendingOfferTotals = $_SESSION['pending_razorpay_offer_totals'] ?? null;
+    $offerTotals = is_array($pendingOfferTotals)
+        ? $pendingOfferTotals
+        : get_cart_offer_totals($pdo, cart_total());
+    $total = (float)$offerTotals['total'];
+    $couponCode = $offerTotals['coupon_code']
+        ?? ($offerTotals['coupon']['offer']['coupon_code'] ?? null);
 
     $stmt = $pdo->prepare("INSERT INTO orders
-        (customer_name, email, phone, address, address_lat, address_lng, total_amount, razorpay_order_id, razorpay_payment_id, payment_status, order_status, dark_store_id, eta_minutes)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'paid', 'placed', ?, ?)");
-    $stmt->execute([$name, $email, $phone, $address, $geo['lat'] ?? null, $geo['lng'] ?? null, $total, $razorpay_order_id, $razorpay_payment_id, $darkStoreId, $etaMinutes]);
+        (customer_name, email, phone, address, address_lat, address_lng, total_amount, coupon_code, discount_amount, razorpay_order_id, razorpay_payment_id, payment_status, order_status, dark_store_id, eta_minutes)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'paid', 'placed', ?, ?)");
+    $stmt->execute([$name, $email, $phone, $address, $geo['lat'] ?? null, $geo['lng'] ?? null, $total, $couponCode, (float)$offerTotals['discount'], $razorpay_order_id, $razorpay_payment_id, $darkStoreId, $etaMinutes]);
     $orderId = $pdo->lastInsertId();
 
     $itemStmt = $pdo->prepare("INSERT INTO order_items (order_id, vegetable_id, name, price, quantity, subtotal, cost_price)
@@ -120,6 +126,6 @@ if (!isset($_SESSION['guest_order_access']) || !is_array($_SESSION['guest_order_
 $_SESSION['guest_order_access'][] = (int)$orderId;
 
 // Clear the cart now that the order is placed
-unset($_SESSION['cart'], $_SESSION['pending_razorpay_order_id']);
+unset($_SESSION['cart'], $_SESSION['pending_razorpay_order_id'], $_SESSION['pending_razorpay_offer_totals']);
 
 echo json_encode(['success' => true, 'order_id' => $orderId]);

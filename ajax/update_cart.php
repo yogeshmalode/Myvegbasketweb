@@ -42,8 +42,14 @@ if ($qty <= 0) {
         $_SESSION['cart'][$key]['qty'] = min($qty, max(0, (int)$max));
 }
 
+$cartSubtotal = cart_total();
+$cartOfferTotals = get_cart_offer_totals($pdo, $cartSubtotal);
 echo json_encode([
     'success'    => true,
     'cart_count' => cart_count(),
-    'cart_total' => number_format(cart_total(), 2),
+    'cart_total' => number_format($cartSubtotal, 2),
+    'cart_discount' => $cartOfferTotals['discount'],
+    'delivery_charge' => $cartOfferTotals['delivery_charge'],
+    'cart_grand_total' => $cartOfferTotals['total'],
+    'coupon_code' => $cartOfferTotals['coupon']['offer']['coupon_code'] ?? null,
 ]);

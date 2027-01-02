@@ -31,7 +31,7 @@ function showToast(message, duration = 2200) {
   showToast._t = setTimeout(() => toast.classList.remove('show'), duration);
 }
 
-function updateCartBadges(count, total) {
+function updateCartBadges(count, total, discount, deliveryCharge, grandTotal, couponCode) {
   document.querySelectorAll('#cartCount').forEach(el => el.textContent = count);
   const currency = window.__VEGBASKET_CURRENCY__ || '₹';
   document.querySelectorAll('#cartDrawerTotal').forEach(el => el.textContent = currency + total);
@@ -39,18 +39,34 @@ function updateCartBadges(count, total) {
   if (!Number.isFinite(subtotal)) return;
   const deliveryElement = document.getElementById('cartDrawerDelivery');
   const grandTotalElement = document.getElementById('cartDrawerGrandTotal');
+  const discountRow = document.getElementById('cartDrawerDiscountRow');
+  const discountElement = document.getElementById('cartDrawerDiscount');
+  const discountLabel = document.getElementById('cartDrawerDiscountLabel');
+  if (discountRow && discountElement) {
+    const discountAmount = Number(discount || 0);
+    discountRow.style.display = discountAmount > 0 ? 'flex' : 'none';
+    discountElement.textContent = discountAmount > 0
+      ? '−' + currency + discountAmount.toFixed(2)
+      : '';
+    if (discountLabel) discountLabel.textContent = couponCode ? 'Coupon discount' : 'Automatic discount';
+  }
   if (subtotal <= 0) {
     if (deliveryElement) deliveryElement.textContent = '—';
     if (grandTotalElement) grandTotalElement.textContent = currency + '0.00';
     return;
   }
-  const delivery = subtotal >= Number(window.__VEGBASKET_DELIVERY_THRESHOLD__)
-    ? 0
-    : Number(window.__VEGBASKET_DELIVERY_CHARGE__);
+  const delivery = Number.isFinite(Number(deliveryCharge))
+    ? Number(deliveryCharge)
+    : (subtotal >= Number(window.__VEGBASKET_DELIVERY_THRESHOLD__)
+      ? 0
+      : Number(window.__VEGBASKET_DELIVERY_CHARGE__));
   if (deliveryElement) deliveryElement.textContent = delivery > 0
     ? currency + delivery.toFixed(2)
     : 'FREE';
-  if (grandTotalElement) grandTotalElement.textContent = currency + (subtotal + delivery).toFixed(2);
+  if (grandTotalElement) {
+    const totalAmount = Number.isFinite(Number(grandTotal)) ? Number(grandTotal) : subtotal - Number(discount || 0) + delivery;
+    grandTotalElement.textContent = currency + totalAmount.toFixed(2);
+  }
 }
 
 const categoryNavigationStorageKey = 'myvegbasket_category_navigation';
@@ -225,7 +241,7 @@ async function changeProductCardQuantity(card, change) {
       showToast(data.message || 'Could not update this item.');
       return;
     }
-    updateCartBadges(data.cart_count, data.cart_total);
+    updateCartBadges(data.cart_count, data.cart_total, data.cart_discount, data.delivery_charge, data.cart_grand_total, data.coupon_code);
     await refreshCartDrawer();
   } catch (error) {
     console.error('Could not update basket quantity.', error);
@@ -696,7 +712,7 @@ document.addEventListener('DOMContentLoaded', () => {
           btn.disabled = false;
           btn.textContent = 'ADD';
           if (data.success) {
-            updateCartBadges(data.cart_count, data.cart_total);
+            updateCartBadges(data.cart_count, data.cart_total, data.cart_discount, data.delivery_charge, data.cart_grand_total, data.coupon_code);
             setProductCardQuantity(card, previousQuantity + requestedQuantity);
             refreshCartDrawer();
             showToast(data.message);
@@ -736,7 +752,7 @@ document.addEventListener('DOMContentLoaded', () => {
       })
         .then(r => r.json())
         .then(data => {
-          updateCartBadges(data.cart_count, data.cart_total);
+          updateCartBadges(data.cart_count, data.cart_total, data.cart_discount, data.delivery_charge, data.cart_grand_total, data.coupon_code);
           refreshCartDrawer();
         });
     }
@@ -753,7 +769,7 @@ document.addEventListener('DOMContentLoaded', () => {
       })
         .then(r => r.json())
         .then(data => {
-          updateCartBadges(data.cart_count, data.cart_total);
+          updateCartBadges(data.cart_count, data.cart_total, data.cart_discount, data.delivery_charge, data.cart_grand_total, data.coupon_code);
           refreshCartDrawer();
           showToast('Item removed');
         });

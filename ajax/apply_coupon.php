@@ -5,14 +5,14 @@ header('Content-Type: application/json');
 if (!empty($_POST['remove'])) {
     unset($_SESSION['applied_coupon_code']);
     $subtotal = cart_total();
-    $deliveryCharge = get_delivery_charge($subtotal);
+    $totals = get_cart_offer_totals($pdo, $subtotal);
     echo json_encode([
         'success' => true,
         'applied' => false,
         'subtotal' => $subtotal,
-        'discount' => 0,
-        'delivery_charge' => $deliveryCharge,
-        'total' => $subtotal + $deliveryCharge,
+        'discount' => $totals['discount'],
+        'delivery_charge' => $totals['delivery_charge'],
+        'total' => $totals['total'],
     ]);
     exit;
 }
@@ -33,7 +33,7 @@ if (!$result['valid']) {
 }
 
 $_SESSION['applied_coupon_code'] = strtoupper($code);
-$deliveryCharge = $result['free_delivery'] ? 0 : get_delivery_charge($subtotal);
+$totals = get_cart_offer_totals($pdo, $subtotal);
 
 echo json_encode([
     'success' => true,
@@ -41,8 +41,8 @@ echo json_encode([
     'coupon_code' => strtoupper($code),
     'offer_title' => $result['offer']['title'],
     'subtotal' => $subtotal,
-    'discount' => (float)$result['discount'],
-    'free_delivery' => (bool)$result['free_delivery'],
-    'delivery_charge' => $deliveryCharge,
-    'total' => $subtotal - $result['discount'] + $deliveryCharge,
+    'discount' => $totals['discount'],
+    'free_delivery' => $totals['delivery_charge'] === 0,
+    'delivery_charge' => $totals['delivery_charge'],
+    'total' => $totals['total'],
 ]);

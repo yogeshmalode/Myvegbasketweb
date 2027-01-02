@@ -39,9 +39,10 @@ $orderItemsByOrder = get_order_items_by_order_ids(
 $flash = $_SESSION['flash'] ?? null;
 unset($_SESSION['flash']);
 
-$deliveryCharge = get_delivery_charge($subtotal);
-$grandTotal = $subtotal + $deliveryCharge;
-$freeDeliveryRemaining = max(0, DELIVERY_FREE_THRESHOLD - $subtotal);
+$offerTotals = get_cart_offer_totals($pdo, $subtotal);
+$deliveryCharge = $offerTotals['delivery_charge'];
+$grandTotal = $offerTotals['total'];
+$freeDeliveryRemaining = $deliveryCharge === 0 ? 0 : max(0, DELIVERY_FREE_THRESHOLD - $subtotal);
 
 include __DIR__ . '/includes/header.php';
 ?>
@@ -169,6 +170,12 @@ include __DIR__ . '/includes/header.php';
       <aside class="cart-summary" aria-label="Order summary">
         <h2>Order summary</h2>
         <div class="cart-summary-row"><span>Product subtotal</span><strong><?= SITE_CURRENCY ?><?= number_format($subtotal, 2) ?></strong></div>
+        <?php if ($offerTotals['discount'] > 0): ?>
+          <div class="cart-summary-row" style="color:#1f4d36;">
+            <span><?= $offerTotals['coupon'] ? 'Coupon discount' : 'Automatic discount' ?></span>
+            <strong>−<?= SITE_CURRENCY ?><?= number_format($offerTotals['discount'], 2) ?></strong>
+          </div>
+        <?php endif; ?>
         <div class="cart-summary-row">
           <span>Delivery <a href="#" id="deliveryInfoLink" aria-label="More about delivery charges" style="color:#3f8b52;text-decoration:none;">ⓘ</a></span>
           <strong><?= $deliveryCharge > 0 ? SITE_CURRENCY . number_format($deliveryCharge, 2) : 'FREE' ?></strong>

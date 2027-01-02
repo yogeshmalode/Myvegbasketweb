@@ -445,8 +445,9 @@ function get_delivery_charge($subtotal) {
 }
 
 function cart_grand_total() {
+    global $pdo;
     $subtotal = cart_total();
-    return $subtotal + get_delivery_charge($subtotal);
+    return get_cart_offer_totals($pdo, $subtotal)['total'];
 }
 
 // ---- WhatsApp cart order link ----
@@ -494,6 +495,23 @@ function get_active_offers($pdo) {
     }
 }
 
+function get_active_storefront_banners($pdo) {
+    try {
+        $stmt = $pdo->query(
+            "SELECT * FROM storefront_banners
+             WHERE is_active = 1
+             ORDER BY sort_order ASC, id DESC"
+        );
+        return $stmt->fetchAll();
+    } catch (PDOException $e) {
+        if ((string)$e->getCode() !== '42S02') {
+            throw $e;
+        }
+        error_log('Storefront banners are unavailable; run migration_storefront_banners.sql.');
+        return [];
+    }
+}
+
 // Validates a coupon code against the cart subtotal and returns what it's
 // worth, without trusting anything from the browser. Returns:
 //   ['valid' => true, 'offer' => [...], 'discount' => 12.50, 'free_delivery' => bool]
@@ -526,7 +544,7 @@ function validate_coupon($pdo, $code, $subtotal) {
     $freeDelivery = false;
 
     if ($offer['discount_type'] === 'percent') {
-        $discount = round($subtotal * ($offer['discount_value'] / 100), 2);
+        $discount = min((float)$subtotal, round($subtotal * ($offer['discount_value'] / 100), 2));
     } elseif ($offer['discount_type'] === 'flat') {
         $discount = min((float)$offer['discount_value'], $subtotal);
     } elseif ($offer['discount_type'] === 'free_delivery') {
@@ -534,6 +552,81 @@ function validate_coupon($pdo, $code, $subtotal) {
     }
 
     return ['valid' => true, 'offer' => $offer, 'discount' => $discount, 'free_delivery' => $freeDelivery];
+}
+
+function get_automatic_offer_savings($pdo, $subtotal) {
+    try {
+        $stmt = $pdo->prepare(
+            "SELECT * FROM offers
+             WHERE is_active = 1 AND auto_apply = 1
+               AND (valid_until IS NULL OR valid_until >= CURDATE())
+               AND min_order_amount <= ?
+             ORDER BY created_at DESC"
+        );
+        $stmt->execute([(float)$subtotal]);
+        $offers = $stmt->fetchAll();
+    } catch (PDOException $e) {
+        if (!in_array((string)$e->getCode(), ['42S02', '42S22'], true)) {
+            throw $e;
+        }
+        error_log('Automatic offers are unavailable; run migration_automatic_offers.sql after setting up the offers table.');
+        return [
+            'discount' => 0.0,
+            'discount_offer' => null,
+            'free_delivery' => false,
+            'free_delivery_offer' => null,
+        ];
+    }
+
+    $bestDiscount = 0.0;
+    $discountOffer = null;
+    $freeDeliveryOffer = null;
+    foreach ($offers as $offer) {
+        if ($offer['discount_type'] === 'free_delivery') {
+            $freeDeliveryOffer = $offer;
+            continue;
+        }
+
+        $discount = $offer['discount_type'] === 'percent'
+            ? min((float)$subtotal, round((float)$subtotal * ((float)$offer['discount_value'] / 100), 2))
+            : min((float)$offer['discount_value'], (float)$subtotal);
+        if ($discount > $bestDiscount) {
+            $bestDiscount = $discount;
+            $discountOffer = $offer;
+        }
+    }
+
+    return [
+        'discount' => $bestDiscount,
+        'discount_offer' => $discountOffer,
+        'free_delivery' => $freeDeliveryOffer !== null,
+        'free_delivery_offer' => $freeDeliveryOffer,
+    ];
+}
+
+function get_cart_offer_totals($pdo, $subtotal) {
+    $automaticSavings = get_automatic_offer_savings($pdo, $subtotal);
+    $discount = $automaticSavings['discount'];
+    $freeDelivery = $automaticSavings['free_delivery'];
+    $coupon = null;
+
+    if (!empty($_SESSION['applied_coupon_code'])) {
+        $couponCheck = validate_coupon($pdo, $_SESSION['applied_coupon_code'], $subtotal);
+        if ($couponCheck['valid']) {
+            $coupon = $couponCheck;
+            $discount = $couponCheck['discount'];
+            $freeDelivery = $freeDelivery || $couponCheck['free_delivery'];
+        }
+    }
+
+    $deliveryCharge = $freeDelivery ? 0 : get_delivery_charge($subtotal);
+    return [
+        'automatic_savings' => $automaticSavings,
+        'coupon' => $coupon,
+        'discount' => $discount,
+        'delivery_charge' => $deliveryCharge,
+        'total' => (float)$subtotal - $discount + $deliveryCharge,
+    ];
 }
 
 // MySQL's CURRENT_TIMESTAMP stores time in the server's own timezone

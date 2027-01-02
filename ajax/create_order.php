@@ -16,7 +16,9 @@ if (empty($cart)) {
 }
 
 // Recalculate total on the server — never trust a client-sent amount.
-$total = cart_total();
+$subtotal = cart_total();
+$offerTotals = get_cart_offer_totals($pdo, $subtotal);
+$total = $offerTotals['total'];
 $amountPaise = (int) round($total * 100); // Razorpay expects the smallest currency unit
 
 $receipt = 'vb_' . time() . '_' . substr(md5(uniqid('', true)), 0, 6);
@@ -56,6 +58,11 @@ $order = json_decode($response, true);
 // Remember this order id in the session so verify_payment.php can
 // double-check the payment belongs to this cart/session.
 $_SESSION['pending_razorpay_order_id'] = $order['id'];
+$_SESSION['pending_razorpay_offer_totals'] = [
+    'total' => $total,
+    'discount' => $offerTotals['discount'],
+    'coupon_code' => $offerTotals['coupon']['offer']['coupon_code'] ?? null,
+];
 
 echo json_encode([
     'success'           => true,

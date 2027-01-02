@@ -116,6 +116,8 @@ $vegetableProduct = $vegetableProduct ?? $vegetableFallback ?? ($vegetables[0] ?
 
 $variantsByVeg = get_customer_order_variants_by_vegetable($pdo, array_column($vegetables, 'id'));
 $activeOffers = get_active_offers($pdo);
+$storefrontBanners = get_active_storefront_banners($pdo);
+$promoSlideCount = $storefrontBanners ? count($storefrontBanners) : count($activeOffers);
 
 include __DIR__ . '/includes/header.php';
 
@@ -289,7 +291,31 @@ $showStorefrontPromotions = $category === '' || $category === 'All';
   <section class="promo-hero" aria-label="Store promotions">
     <div class="container">
       <div class="promo-slider" id="promoSlider" aria-roledescription="carousel">
-        <?php if ($activeOffers): ?>
+        <?php if ($storefrontBanners): ?>
+          <?php foreach ($storefrontBanners as $index => $banner):
+            $bannerHref = $banner['button_url'];
+            if (strpos($bannerHref, '/') === 0) {
+                $bannerHref = BASE_URL . $bannerHref;
+            } elseif (strpos($bannerHref, '#') === 0) {
+                $bannerHref = BASE_URL . '/index.php' . $bannerHref;
+            }
+            $bannerImageUrl = vegetable_image_url($banner['image_path']);
+          ?>
+            <article class="promo-slide promo-slide-image<?= $index === 0 ? ' is-active' : '' ?>" <?= $index === 0 ? '' : 'hidden' ?>>
+              <div class="promo-image-message">
+                <?php if ($banner['eyebrow'] !== ''): ?><span class="promo-eyebrow"><?= h($banner['eyebrow']) ?></span><?php endif; ?>
+                <h2><?= h($banner['title']) ?></h2>
+                <?php if ($banner['description'] !== ''): ?><p><?= h($banner['description']) ?></p><?php endif; ?>
+                <a href="<?= h($bannerHref) ?>" class="promo-cta"><?= h($banner['button_text']) ?> <span aria-hidden="true">→</span></a>
+              </div>
+              <?php if ($bannerImageUrl): ?>
+                <a class="promo-image-link" href="<?= h($bannerHref) ?>" aria-label="<?= h($banner['title']) ?>">
+                  <img src="<?= h($bannerImageUrl) ?>" alt="<?= h($banner['image_alt'] ?: $banner['title']) ?>" fetchpriority="<?= $index === 0 ? 'high' : 'auto' ?>" loading="<?= $index === 0 ? 'eager' : 'lazy' ?>" decoding="async">
+                </a>
+              <?php endif; ?>
+            </article>
+          <?php endforeach; ?>
+        <?php elseif ($activeOffers): ?>
           <?php foreach ($activeOffers as $index => $offer):
             $offerBadge = $offer['discount_type'] === 'percent'
                 ? number_format((float)$offer['discount_value'], 0) . '% OFF'
@@ -356,16 +382,16 @@ $showStorefrontPromotions = $category === '' || $category === 'All';
             <?php endif; ?>
           </article>
         <?php endif; ?>
-        <?php if (count($activeOffers) > 1): ?>
-          <div class="promo-controls<?= array_filter($activeOffers, static fn(array $offer): bool =>
+        <?php if ($promoSlideCount > 1): ?>
+          <div class="promo-controls<?= ($storefrontBanners || array_filter($activeOffers, static fn(array $offer): bool =>
               (strtoupper(trim((string)($offer['coupon_code'] ?? ''))) === 'WELCOME10'
                   && $offer['discount_type'] === 'percent'
                   && (float)$offer['discount_value'] === 10.0)
               || (strtoupper(trim((string)($offer['coupon_code'] ?? ''))) === 'FREESHIP'
                   && $offer['discount_type'] === 'free_delivery')
-          ) ? ' promo-controls-image' : '' ?>" aria-label="Promotion slides">
+          )) ? ' promo-controls-image' : '' ?>" aria-label="Promotion slides">
             <button type="button" id="promoPrevious" aria-label="Previous promotion">‹</button>
-            <span id="promoSlideCount">1 / <?= count($activeOffers) ?></span>
+            <span id="promoSlideCount">1 / <?= $promoSlideCount ?></span>
             <button type="button" id="promoNext" aria-label="Next promotion">›</button>
           </div>
         <?php endif; ?>
