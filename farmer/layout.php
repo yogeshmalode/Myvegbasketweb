@@ -3,6 +3,19 @@ function farmer_page_start(string $title): void
 {
     $language = $_SESSION['farmer_language'] ?? 'mr';
     $currentPage = basename((string) ($_SERVER['SCRIPT_NAME'] ?? ''));
+    $hasFarmerSession = !empty($_SESSION['farmer_id'])
+        && (int) ($_SESSION['farmer_auth_expires'] ?? 0) > time();
+    $farmerNavItems = [
+        ['page' => 'index.php', 'url' => 'index.php', 'icon' => '⌂', 'mr' => 'होम', 'en' => 'Home'],
+        ['page' => 'farm_management.php', 'url' => 'farm_management.php', 'icon' => '🌱', 'mr' => 'शेती हिशोब', 'en' => 'Farm Khata'],
+        ['page' => 'marketplace.php', 'url' => 'marketplace.php', 'icon' => '🧺', 'mr' => 'बाजार व सेवा', 'en' => 'Marketplace'],
+        ['page' => 'feed.php', 'url' => 'feed.php', 'icon' => '◉', 'mr' => 'शेतकरी फीड', 'en' => 'Farmer feed'],
+        ['page' => 'chat.php', 'url' => 'chat.php', 'icon' => '💬', 'mr' => 'चॅट', 'en' => 'Messages'],
+        ['page' => 'requirements.php', 'url' => 'requirements.php', 'icon' => '📦', 'mr' => 'उद्याची गरज', 'en' => 'Requirements'],
+        ['page' => 'dashboard.php', 'url' => 'dashboard.php', 'icon' => '✓', 'mr' => 'मंजूर ऑर्डर', 'en' => 'My orders'],
+        ['page' => 'history.php', 'url' => 'history.php', 'icon' => '◷', 'mr' => 'इतिहास', 'en' => 'History'],
+        ['page' => 'profile.php', 'url' => 'profile.php', 'icon' => '♙', 'mr' => 'माझी माहिती', 'en' => 'Profile'],
+    ];
     ?>
     <!doctype html>
     <html lang="<?= h($language === 'mr' ? 'mr-IN' : 'en') ?>">
@@ -15,32 +28,47 @@ function farmer_page_start(string $title): void
         <link rel="stylesheet" href="<?= h(BASE_URL) ?>/assets/css/farmer-portal.css?v=<?= h((string) filemtime(__DIR__ . '/../assets/css/farmer-portal.css')) ?>">
         <link rel="manifest" href="<?= h(farmer_url('manifest.webmanifest')) ?>">
     </head>
-    <body class="farmer-body">
+    <body class="farmer-body<?= $hasFarmerSession ? ' has-farmer-sidebar' : '' ?>">
     <header class="farmer-bar">
-        <a class="farmer-brand" href="<?= h(farmer_url(!empty($_SESSION['farmer_id']) ? 'index.php' : 'login.php')) ?>">
+        <?php if ($hasFarmerSession): ?>
+            <button class="farmer-sidebar-toggle" id="farmerSidebarToggle" type="button" aria-controls="farmerSidebar" aria-expanded="true" aria-label="<?= $language === 'mr' ? 'मेनू दाखवा किंवा लपवा' : 'Show or hide menu' ?>">
+                <span aria-hidden="true">☰</span>
+            </button>
+        <?php endif; ?>
+        <a class="farmer-brand" href="<?= h(farmer_url($hasFarmerSession ? 'index.php' : 'login.php')) ?>">
             <span class="farmer-brand-mark" aria-hidden="true"><img src="<?= h(BASE_URL) ?>/assets/images/logo-icon.png" alt="" width="34" height="34"></span>
             <span><strong>MyVegBasket</strong><small>FARMER PORTAL</small></span>
         </a>
-        <nav class="farmer-nav" aria-label="Farmer portal">
-            <?php if (!empty($_SESSION['farmer_id'])): ?>
-                <a class="farmer-nav-link<?= $currentPage === 'index.php' ? ' is-active' : '' ?>" href="<?= h(farmer_url('index.php')) ?>"<?= $currentPage === 'index.php' ? ' aria-current="page"' : '' ?>><?= $language === 'mr' ? 'होम' : 'Home' ?></a>
-                <a class="farmer-nav-link<?= $currentPage === 'farm_management.php' ? ' is-active' : '' ?>" href="<?= h(farmer_url('farm_management.php')) ?>"><?= $language === 'mr' ? 'शेती हिशोब' : 'Farm Khata' ?></a>
-                <a class="farmer-nav-link<?= $currentPage === 'marketplace.php' ? ' is-active' : '' ?>" href="<?= h(farmer_url('marketplace.php')) ?>"><?= $language === 'mr' ? 'बाजार' : 'Market' ?></a>
-                <a class="farmer-nav-link<?= $currentPage === 'feed.php' ? ' is-active' : '' ?>" href="<?= h(farmer_url('feed.php')) ?>"><?= $language === 'mr' ? 'फीड' : 'Feed' ?></a>
-                <a class="farmer-nav-link<?= $currentPage === 'chat.php' ? ' is-active' : '' ?>" href="<?= h(farmer_url('chat.php')) ?>"><?= $language === 'mr' ? 'चॅट' : 'Chat' ?></a>
-                <a class="farmer-nav-link<?= $currentPage === 'requirements.php' ? ' is-active' : '' ?>" href="<?= h(farmer_url('requirements.php')) ?>"<?= $currentPage === 'requirements.php' ? ' aria-current="page"' : '' ?>><?= $language === 'mr' ? 'उद्याची गरज' : 'Offers' ?></a>
-                <a class="farmer-nav-link<?= $currentPage === 'dashboard.php' ? ' is-active' : '' ?>" href="<?= h(farmer_url('dashboard.php')) ?>"<?= $currentPage === 'dashboard.php' ? ' aria-current="page"' : '' ?>><?= $language === 'mr' ? 'मंजूर ऑर्डर' : 'My orders' ?></a>
-                <a class="farmer-nav-link<?= $currentPage === 'history.php' ? ' is-active' : '' ?>" href="<?= h(farmer_url('history.php')) ?>"<?= $currentPage === 'history.php' ? ' aria-current="page"' : '' ?>><?= $language === 'mr' ? 'इतिहास' : 'History' ?></a>
-                <a class="farmer-nav-link<?= $currentPage === 'profile.php' ? ' is-active' : '' ?>" href="<?= h(farmer_url('profile.php')) ?>"<?= $currentPage === 'profile.php' ? ' aria-current="page"' : '' ?>><?= $language === 'mr' ? 'माझी माहिती' : 'Profile' ?></a>
-                <a class="farmer-nav-link farmer-signout-link" href="<?= h(farmer_url('logout.php')) ?>"><?= $language === 'mr' ? 'बाहेर पडा' : 'Sign out' ?></a>
-            <?php endif; ?>
+        <div class="farmer-header-actions">
             <span class="farmer-language-switch" aria-label="<?= $language === 'mr' ? 'भाषा निवडा' : 'Choose language' ?>">
                 <a href="?lang=mr"<?= $language === 'mr' ? ' aria-current="true"' : '' ?>>मराठी</a>
                 <a href="?lang=en"<?= $language === 'en' ? ' aria-current="true"' : '' ?>>EN</a>
             </span>
             <button class="farmer-install-button" type="button" data-farmer-install hidden><?= $language === 'mr' ? '📲 App Install करा' : '📲 Install app' ?></button>
-        </nav>
+        </div>
     </header>
+    <?php if ($hasFarmerSession): ?>
+        <aside class="farmer-sidebar" id="farmerSidebar" aria-label="<?= $language === 'mr' ? 'शेतकरी मेनू' : 'Farmer menu' ?>">
+            <p class="farmer-sidebar-heading"><?= $language === 'mr' ? 'तुमचे खाते' : 'YOUR SPACE' ?></p>
+            <nav class="farmer-sidebar-nav" aria-label="<?= $language === 'mr' ? 'मुख्य नेव्हिगेशन' : 'Main navigation' ?>">
+                <?php foreach ($farmerNavItems as $item): $itemLabel = $language === 'mr' ? $item['mr'] : $item['en']; ?>
+                    <a class="farmer-sidebar-link<?= $currentPage === $item['page'] ? ' is-active' : '' ?>"
+                       href="<?= h(farmer_url($item['url'])) ?>"
+                       title="<?= h($itemLabel) ?>"
+                       aria-label="<?= h($itemLabel) ?>"
+                       <?= $currentPage === $item['page'] ? 'aria-current="page"' : '' ?>>
+                        <span class="farmer-sidebar-icon" aria-hidden="true"><?= $item['icon'] ?></span>
+                        <span class="farmer-sidebar-label"><?= h($itemLabel) ?></span>
+                    </a>
+                <?php endforeach; ?>
+            </nav>
+            <a class="farmer-sidebar-link farmer-sidebar-logout" href="<?= h(farmer_url('logout.php')) ?>" title="<?= $language === 'mr' ? 'बाहेर पडा' : 'Sign out' ?>" aria-label="<?= $language === 'mr' ? 'बाहेर पडा' : 'Sign out' ?>">
+                <span class="farmer-sidebar-icon" aria-hidden="true">↪</span>
+                <span class="farmer-sidebar-label"><?= $language === 'mr' ? 'बाहेर पडा' : 'Sign out' ?></span>
+            </a>
+        </aside>
+        <button class="farmer-sidebar-overlay" id="farmerSidebarOverlay" type="button" aria-label="<?= $language === 'mr' ? 'मेनू बंद करा' : 'Close menu' ?>" hidden></button>
+    <?php endif; ?>
     <main class="farmer-app">
         <h1><?= h($title) ?></h1>
     <?php
@@ -66,6 +94,67 @@ function farmer_page_end(): void
             console.error('Farmer portal offline support failed.', error);
         });
     }
+    (function () {
+        const toggle = document.getElementById('farmerSidebarToggle');
+        const sidebar = document.getElementById('farmerSidebar');
+        const overlay = document.getElementById('farmerSidebarOverlay');
+        if (!toggle || !sidebar || !overlay) return;
+
+        const mobileMenu = window.matchMedia('(max-width: 760px)');
+        const collapsedKey = 'myvegbasketFarmerSidebarCollapsed';
+        function getCollapsedPreference() {
+            try {
+                return window.localStorage.getItem(collapsedKey) === '1';
+            } catch (error) {
+                console.warn('Farmer sidebar preference could not be read.', error);
+                return false;
+            }
+        }
+        function setMobileOpen(open) {
+            document.body.classList.toggle('farmer-sidebar-open', open);
+            overlay.hidden = !open;
+            toggle.setAttribute('aria-expanded', String(open));
+        }
+        function syncDesktopState() {
+            if (mobileMenu.matches) {
+                document.body.classList.remove('farmer-sidebar-collapsed');
+                setMobileOpen(false);
+                return;
+            }
+            document.body.classList.remove('farmer-sidebar-open');
+            overlay.hidden = true;
+            const collapsed = getCollapsedPreference();
+            document.body.classList.toggle('farmer-sidebar-collapsed', collapsed);
+            toggle.setAttribute('aria-expanded', String(!collapsed));
+        }
+        toggle.addEventListener('click', function () {
+            if (mobileMenu.matches) {
+                setMobileOpen(!document.body.classList.contains('farmer-sidebar-open'));
+            } else {
+                const collapsed = document.body.classList.toggle('farmer-sidebar-collapsed');
+                try {
+                    window.localStorage.setItem(collapsedKey, collapsed ? '1' : '0');
+                } catch (error) {
+                    console.warn('Farmer sidebar preference could not be saved.', error);
+                }
+                toggle.setAttribute('aria-expanded', String(!collapsed));
+            }
+        });
+        overlay.addEventListener('click', function () { setMobileOpen(false); });
+        sidebar.querySelectorAll('a').forEach(function (link) {
+            link.addEventListener('click', function () {
+                if (mobileMenu.matches) setMobileOpen(false);
+            });
+        });
+        window.addEventListener('resize', syncDesktopState, {passive: true});
+        window.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && document.body.classList.contains('farmer-sidebar-open')) {
+                setMobileOpen(false);
+                toggle.focus();
+            }
+        });
+        syncDesktopState();
+    })();
     (function () {
         const installButtons = document.querySelectorAll('[data-farmer-install]');
         const installDialog = document.getElementById('farmerInstallDialog');

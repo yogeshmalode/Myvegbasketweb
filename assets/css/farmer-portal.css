@@ -1224,3 +1224,883 @@ body.farmer-body .farmer-app .farmer-action-decline:hover {
         transition-duration: .01ms !important;
     }
 }
+
+/* Compact workspace shell and faster, lower-motion page rendering. */
+body.farmer-body {
+    --farmer-forest: #16794b;
+    --farmer-forest-deep: #173c2c;
+    --farmer-leaf: #66a84e;
+    --farmer-mint: #eaf5ee;
+    --farmer-cream: #f5f7f8;
+    --farmer-ink: #1d2b24;
+    --farmer-muted: #66756d;
+    --farmer-line: #e3e9e5;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background: #f3f5f7;
+    scroll-behavior: auto;
+}
+
+body.farmer-body::before {
+    display: none;
+}
+
+.farmer-bar {
+    position: sticky;
+    z-index: 45;
+    min-height: 60px;
+    height: 60px;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 0 18px;
+    border-bottom: 1px solid #e5e9e7;
+    background: #fff;
+    box-shadow: 0 1px 5px rgba(24, 45, 34, .06);
+    color: var(--farmer-ink);
+    backdrop-filter: none;
+}
+
+.farmer-sidebar-toggle {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    flex: 0 0 auto;
+    place-items: center;
+    border: 1px solid #e4e9e6;
+    border-radius: 11px;
+    background: #fff;
+    color: var(--farmer-forest-deep);
+    font-size: 19px;
+    cursor: pointer;
+}
+
+.farmer-sidebar-toggle:hover {
+    background: #f2f7f3;
+}
+
+.farmer-brand {
+    gap: 9px;
+    color: var(--farmer-forest-deep);
+}
+
+.farmer-brand-mark {
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 10px;
+    background: #edf5ed;
+}
+
+.farmer-brand-mark img {
+    width: 29px;
+    height: 29px;
+}
+
+.farmer-brand strong {
+    font-size: .92rem;
+}
+
+.farmer-brand small {
+    color: #63816d;
+    font-size: .56rem;
+}
+
+.farmer-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-left: auto;
+}
+
+.farmer-header-actions .farmer-language-switch {
+    margin: 0;
+    border-color: #e5ebe6;
+    background: #f6f8f6;
+}
+
+.farmer-header-actions .farmer-language-switch a {
+    color: #53675b;
+}
+
+.farmer-header-actions .farmer-language-switch a[aria-current="true"] {
+    background: #e2f0e5;
+    color: var(--farmer-forest-deep);
+}
+
+.farmer-header-actions .farmer-install-button {
+    min-height: 36px;
+    padding: 7px 11px;
+    border-color: #dcebe0;
+    background: #edf6ef;
+    font-size: .8rem;
+}
+
+.farmer-sidebar {
+    position: fixed;
+    z-index: 35;
+    top: 60px;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    width: 248px;
+    flex-direction: column;
+    gap: 10px;
+    padding: 18px 12px 14px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    border-right: 1px solid #e6ebe8;
+    background: #fff;
+    transition: width .18s ease, transform .2s ease;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #d7e1da transparent;
+}
+
+.farmer-sidebar-heading {
+    margin: 0 10px 4px;
+    color: #87948c;
+    font-size: .67rem;
+    font-weight: 800;
+    letter-spacing: .1em;
+}
+
+.farmer-sidebar-nav {
+    display: grid;
+    gap: 4px;
+}
+
+.farmer-sidebar-link {
+    display: flex;
+    min-height: 42px;
+    align-items: center;
+    gap: 12px;
+    padding: 7px 10px;
+    border-radius: 10px;
+    color: #42534a;
+    font-size: .88rem;
+    font-weight: 650;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.farmer-sidebar-link:hover {
+    background: #f3f7f4;
+    color: var(--farmer-forest-deep);
+}
+
+.farmer-sidebar-link.is-active {
+    background: #eaf4ed;
+    color: #12653c;
+    font-weight: 750;
+}
+
+.farmer-sidebar-icon {
+    display: grid;
+    width: 25px;
+    height: 25px;
+    flex: 0 0 25px;
+    place-items: center;
+    color: #4a755b;
+    font-size: 17px;
+    line-height: 1;
+}
+
+.farmer-sidebar-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.farmer-sidebar-logout {
+    margin-top: auto;
+    border-top: 1px solid #edf0ee;
+    border-radius: 0 0 10px 10px;
+    color: #8a4c44;
+}
+
+.farmer-sidebar-overlay {
+    display: none;
+}
+
+.farmer-sidebar-overlay[hidden] {
+    display: none;
+}
+
+.farmer-app {
+    width: min(1200px, calc(100% - 280px));
+    min-height: calc(100vh - 60px);
+    margin: 0 0 0 260px;
+    padding: 22px 18px 48px;
+    font-size: .94rem;
+}
+
+.farmer-body:not(.has-farmer-sidebar) .farmer-app {
+    width: min(1120px, calc(100% - 32px));
+    margin: 0 auto;
+}
+
+.farmer-sidebar-collapsed .farmer-sidebar {
+    width: 68px;
+    padding-right: 9px;
+    padding-left: 9px;
+}
+
+.farmer-sidebar-collapsed .farmer-sidebar-heading,
+.farmer-sidebar-collapsed .farmer-sidebar-label {
+    display: none;
+}
+
+.farmer-sidebar-collapsed .farmer-sidebar-link {
+    justify-content: center;
+    padding-right: 6px;
+    padding-left: 6px;
+}
+
+.farmer-sidebar-collapsed .farmer-app {
+    width: min(1380px, calc(100% - 100px));
+    margin-left: 84px;
+}
+
+.farmer-app > h1 {
+    margin-bottom: 15px;
+    font-size: clamp(1.35rem, 2.4vw, 1.8rem);
+    letter-spacing: -.025em;
+}
+
+.farmer-panel,
+.farmer-card {
+    margin: 10px 0;
+    border-color: #e4e9e6;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 2px 9px rgba(25, 45, 34, .045);
+    animation: none;
+}
+
+.farmer-panel {
+    padding: 16px;
+}
+
+.farmer-panel > h2 {
+    margin: 0 0 12px;
+    font-size: 1.04rem;
+    letter-spacing: -.01em;
+}
+
+.farmer-card {
+    padding: 16px;
+    transition: border-color .14s ease, box-shadow .14s ease;
+}
+
+.farmer-card::before {
+    display: none;
+}
+
+.farmer-card:hover {
+    transform: none;
+    border-color: #d4e2d9;
+    box-shadow: 0 4px 12px rgba(25, 45, 34, .07);
+}
+
+.farmer-card h2 {
+    font-size: 1.08rem;
+}
+
+.farmer-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr));
+    gap: 12px;
+}
+
+.farmer-app-module-card {
+    min-height: 155px;
+    padding: 17px;
+}
+
+.farmer-app-module-icon {
+    margin-bottom: 7px;
+    font-size: 1.5rem;
+}
+
+.farmer-app-module-count,
+.farmer-app-module-open {
+    padding-top: 8px;
+    font-size: .82rem;
+}
+
+.farmer-hero {
+    min-height: 130px;
+    margin-bottom: 14px;
+    padding: 20px 22px;
+    border-color: #e3ebe5;
+    border-radius: 16px;
+    background: linear-gradient(110deg, #eaf4ed, #f8faf6 72%, #f8f6eb);
+    box-shadow: none;
+    animation: none;
+}
+
+.farmer-hero-art {
+    width: 86px;
+    height: 86px;
+    border: 0;
+    border-radius: 22px;
+    box-shadow: none;
+    animation: none;
+}
+
+.farmer-hero h2 {
+    margin: 4px 0 6px;
+    font-size: clamp(1.2rem, 2vw, 1.55rem);
+}
+
+.farmer-hero p:last-child {
+    font-size: .9rem;
+}
+
+.farmer-actions,
+.farmer-feed-filters {
+    gap: 7px;
+    margin-top: 10px;
+}
+
+.farmer-actions form {
+    gap: 6px;
+}
+
+.farmer-app .farmer-card input,
+.farmer-app .farmer-panel input,
+.farmer-app .farmer-card select,
+.farmer-app .farmer-panel select,
+.farmer-app textarea {
+    min-height: 40px;
+    padding: 8px 10px;
+    border-color: #dce4df;
+    border-radius: 9px;
+    font-size: .9rem;
+    box-shadow: none;
+}
+
+.farmer-app textarea {
+    min-height: 78px;
+}
+
+.farmer-form {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));
+    align-items: end;
+    gap: 10px;
+}
+
+.farmer-form label {
+    gap: 4px;
+    font-size: .83rem;
+}
+
+.farmer-form-row {
+    gap: 9px;
+}
+
+.farmer-form fieldset {
+    padding: 11px;
+    border-radius: 11px;
+}
+
+.farmer-app button,
+.farmer-app .btn {
+    min-height: 40px;
+    padding: 8px 12px;
+    border-radius: 9px;
+    font-size: .86rem;
+    box-shadow: none;
+}
+
+body.farmer-body .farmer-app .btn-primary,
+body.farmer-body .farmer-app button.btn-primary {
+    background: #16804d !important;
+}
+
+body.farmer-body .farmer-app .btn-primary:hover,
+body.farmer-body .farmer-app button.btn-primary:hover,
+body.farmer-body .farmer-app .btn-secondary:hover,
+body.farmer-body .farmer-app button.btn-secondary:hover {
+    transform: none;
+    box-shadow: none;
+}
+
+.farmer-notice {
+    margin: 9px 0;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: .88rem;
+}
+
+.farmer-feed-post {
+    max-width: 780px;
+    margin: 10px auto;
+    padding: 16px;
+}
+
+.farmer-feed-comment {
+    margin: 8px 0;
+    padding: 9px 11px;
+    border-radius: 0 9px 9px 0;
+}
+
+.farmer-feed-reply form,
+.farmer-feed-comment-form {
+    max-width: none;
+    margin-top: 9px;
+}
+
+.farmer-chat-window {
+    max-height: 58vh;
+    min-height: 150px;
+    gap: 8px;
+    padding: 9px;
+    scroll-behavior: auto;
+    overscroll-behavior: contain;
+}
+
+.farmer-chat-message {
+    padding: 9px 11px;
+    border-radius: 11px;
+    box-shadow: none;
+}
+
+.farmer-pl-summary {
+    gap: 9px;
+}
+
+.farmer-pl-summary > div {
+    padding: 11px;
+    border-radius: 11px;
+}
+
+.farmer-body *,
+.farmer-body *::before,
+.farmer-body *::after {
+    scroll-behavior: auto;
+}
+
+@media (max-width: 760px) {
+    .farmer-bar {
+        height: 58px;
+        min-height: 58px;
+        flex-direction: row;
+        align-items: center;
+        gap: 9px;
+        padding: 0 10px;
+    }
+
+    .farmer-sidebar-toggle {
+        width: 36px;
+        height: 36px;
+    }
+
+    .farmer-brand {
+        gap: 7px;
+    }
+
+    .farmer-brand-mark {
+        width: 32px;
+        height: 32px;
+    }
+
+    .farmer-brand-mark img {
+        width: 26px;
+        height: 26px;
+    }
+
+    .farmer-brand strong {
+        font-size: .82rem;
+    }
+
+    .farmer-brand small {
+        font-size: .49rem;
+    }
+
+    .farmer-header-actions {
+        gap: 5px;
+    }
+
+    .farmer-header-actions .farmer-install-button {
+        min-height: 34px;
+        padding: 6px 8px;
+        font-size: .72rem;
+    }
+
+    .farmer-sidebar {
+        z-index: 42;
+        top: 58px;
+        width: min(278px, 84vw);
+        padding: 14px 10px;
+        transform: translateX(-105%);
+        box-shadow: 8px 0 20px rgba(20, 42, 30, .11);
+    }
+
+    .farmer-sidebar-open .farmer-sidebar {
+        transform: translateX(0);
+    }
+
+    .farmer-sidebar-overlay {
+        position: fixed;
+        z-index: 40;
+        inset: 58px 0 0;
+        display: block;
+        border: 0;
+        background: rgba(15, 29, 21, .3);
+    }
+
+    .farmer-sidebar-open {
+        overflow: hidden;
+    }
+
+    .farmer-body.has-farmer-sidebar .farmer-app,
+    .farmer-sidebar-collapsed .farmer-app,
+    .farmer-body:not(.has-farmer-sidebar) .farmer-app {
+        width: 100%;
+        margin: 0;
+        padding: 16px 12px 38px;
+    }
+
+    .farmer-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+    }
+
+    .farmer-panel,
+    .farmer-card {
+        margin: 8px 0;
+        padding: 13px;
+        border-radius: 12px;
+    }
+
+    .farmer-app > h1 {
+        margin-bottom: 11px;
+        font-size: 1.32rem;
+    }
+
+    .farmer-hero {
+        min-height: auto;
+        padding: 16px;
+    }
+
+    .farmer-hero-art {
+        width: 60px;
+        height: 60px;
+        border-radius: 16px;
+    }
+
+    .farmer-form {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 9px;
+    }
+
+    .farmer-form-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .farmer-app .farmer-card input,
+    .farmer-app .farmer-panel input,
+    .farmer-app .farmer-card select,
+    .farmer-app .farmer-panel select,
+    .farmer-app textarea {
+        font-size: 16px;
+    }
+
+    .farmer-feed-post {
+        margin: 8px 0;
+    }
+}
+
+@media (max-width: 390px) {
+    .farmer-brand small {
+        display: none;
+    }
+
+    .farmer-header-actions .farmer-install-button {
+        max-width: 96px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .farmer-form-row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media print {
+    .farmer-sidebar,
+    .farmer-sidebar-overlay,
+    .farmer-sidebar-toggle,
+    .farmer-install-button {
+        display: none !important;
+    }
+
+    .farmer-body.has-farmer-sidebar .farmer-app,
+    .farmer-sidebar-collapsed .farmer-app {
+        width: 100%;
+        margin: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .farmer-sidebar,
+    .farmer-sidebar-link,
+    .farmer-sidebar-toggle {
+        transition: none !important;
+    }
+}
+
+/* Purposeful motion: quick feedback, gentle entrances, and no looping page-wide effects. */
+.farmer-hero {
+    isolation: isolate;
+}
+
+.farmer-hero::after {
+    position: absolute;
+    z-index: -1;
+    top: -75px;
+    right: 12%;
+    width: 230px;
+    height: 230px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(128, 187, 105, .2), rgba(233, 244, 224, 0) 70%);
+    content: "";
+    pointer-events: none;
+    animation: farmer-glow-drift 11s ease-in-out infinite alternate;
+}
+
+.farmer-hero-art {
+    animation: farmer-art-float 5s ease-in-out infinite;
+}
+
+.farmer-hero-symbol {
+    display: block;
+    font-size: 3.2rem;
+    transform-origin: 50% 80%;
+    animation: farmer-sprout-sway 4.5s ease-in-out infinite;
+}
+
+.farmer-app > .farmer-hero,
+.farmer-app > .farmer-grid,
+.farmer-app > .farmer-panel {
+    animation: farmer-content-enter .38s cubic-bezier(.2, .75, .25, 1) both;
+}
+
+.farmer-app > :nth-child(2) {
+    animation-delay: .04s;
+}
+
+.farmer-app > :nth-child(3) {
+    animation-delay: .08s;
+}
+
+.farmer-app-module-card {
+    position: relative;
+    overflow: hidden;
+    border-color: #e1e9e3;
+    box-shadow: 0 3px 12px rgba(27, 55, 37, .055);
+    animation: farmer-content-enter .42s cubic-bezier(.2, .75, .25, 1) both;
+    transition: transform .2s cubic-bezier(.2, .75, .25, 1), border-color .2s ease, box-shadow .2s ease;
+}
+
+.farmer-app-module-card:nth-child(2) { animation-delay: .05s; }
+.farmer-app-module-card:nth-child(3) { animation-delay: .1s; }
+.farmer-app-module-card:nth-child(4) { animation-delay: .15s; }
+
+.farmer-app-module-card::before {
+    display: block;
+    height: 3px;
+    opacity: .5;
+    transition: opacity .2s ease, height .2s ease;
+}
+
+.farmer-app-module-card:hover,
+.farmer-app-module-card:focus-visible {
+    transform: translateY(-4px);
+    border-color: #c9ddcd;
+    box-shadow: 0 12px 24px rgba(26, 73, 43, .12);
+}
+
+.farmer-app-module-card:hover::before,
+.farmer-app-module-card:focus-visible::before {
+    height: 4px;
+    opacity: 1;
+}
+
+.farmer-app-module-icon {
+    display: inline-grid;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    border: 1px solid #e6efe7;
+    border-radius: 13px;
+    background: linear-gradient(145deg, #f3f8f2, #e8f3e8);
+    transition: transform .2s ease, background-color .2s ease;
+}
+
+.farmer-app-module-card:hover .farmer-app-module-icon {
+    transform: translateY(-2px) rotate(-4deg) scale(1.06);
+    background: #e6f3e7;
+}
+
+.farmer-panel {
+    transition: border-color .18s ease, box-shadow .18s ease;
+}
+
+.farmer-panel:focus-within {
+    border-color: #d3e2d7;
+    box-shadow: 0 5px 16px rgba(26, 73, 43, .07);
+}
+
+.farmer-sidebar-link {
+    position: relative;
+    transition: color .16s ease, background-color .16s ease, transform .16s ease;
+}
+
+.farmer-sidebar-link:hover {
+    transform: translateX(2px);
+}
+
+.farmer-sidebar-link.is-active::before {
+    position: absolute;
+    top: 8px;
+    bottom: 8px;
+    left: 0;
+    width: 3px;
+    border-radius: 0 4px 4px 0;
+    background: #16804d;
+    content: "";
+}
+
+.farmer-sidebar-icon {
+    transition: transform .16s ease;
+}
+
+.farmer-sidebar-link:hover .farmer-sidebar-icon {
+    transform: scale(1.1);
+}
+
+.farmer-app .btn,
+.farmer-app button,
+.farmer-sidebar-toggle,
+.farmer-install-button {
+    transition: transform .16s ease, box-shadow .16s ease, background-color .16s ease, border-color .16s ease;
+}
+
+.farmer-app .btn-primary:hover,
+.farmer-app button.btn-primary:hover,
+.farmer-app button:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 5px 12px rgba(22, 98, 58, .14);
+}
+
+.farmer-app .btn:active,
+.farmer-app button:active:not(:disabled),
+.farmer-sidebar-toggle:active,
+.farmer-install-button:active {
+    transform: scale(.98);
+}
+
+.farmer-app input,
+.farmer-app select,
+.farmer-app textarea {
+    transition: border-color .16s ease, box-shadow .16s ease, background-color .16s ease;
+}
+
+.farmer-app input:focus,
+.farmer-app select:focus,
+.farmer-app textarea:focus {
+    box-shadow: 0 0 0 3px rgba(52, 141, 82, .13);
+}
+
+.farmer-feed-filters .btn {
+    transition: color .16s ease, background-color .16s ease, transform .16s ease;
+}
+
+.farmer-feed-filters .btn:hover {
+    transform: translateY(-1px);
+}
+
+.farmer-feed-post {
+    transition: border-color .18s ease, box-shadow .18s ease;
+}
+
+.farmer-feed-post:hover {
+    border-color: #d7e4da;
+    box-shadow: 0 6px 18px rgba(24, 48, 32, .075);
+}
+
+.farmer-chat-message {
+    animation: farmer-message-arrive .22s ease-out both;
+}
+
+.farmer-chat-message:nth-last-child(n + 6) {
+    animation: none;
+}
+
+.proc-table tbody tr {
+    transition: background-color .15s ease;
+}
+
+.proc-table tbody tr:hover {
+    background: #f5f9f5;
+}
+
+@keyframes farmer-content-enter {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes farmer-glow-drift {
+    from { opacity: .55; transform: translate3d(-8px, 0, 0) scale(.96); }
+    to { opacity: .95; transform: translate3d(12px, 8px, 0) scale(1.04); }
+}
+
+@keyframes farmer-art-float {
+    0%, 100% { transform: translateY(0) rotate(0); }
+    50% { transform: translateY(-4px) rotate(1deg); }
+}
+
+@keyframes farmer-sprout-sway {
+    0%, 100% { transform: rotate(0); }
+    50% { transform: rotate(-5deg); }
+}
+
+@keyframes farmer-message-arrive {
+    from { opacity: 0; transform: translateY(5px) scale(.99); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (max-width: 760px) {
+    .farmer-hero::after {
+        right: -40px;
+    }
+
+    .farmer-app-module-card:hover,
+    .farmer-app-module-card:focus-visible {
+        transform: translateY(-2px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .farmer-hero,
+    .farmer-hero::after,
+    .farmer-hero-art,
+    .farmer-hero-symbol,
+    .farmer-app > .farmer-hero,
+    .farmer-app > .farmer-grid,
+    .farmer-app > .farmer-panel,
+    .farmer-app-module-card,
+    .farmer-chat-message {
+        animation: none !important;
+    }
+
+    .farmer-app-module-card:hover,
+    .farmer-app-module-card:focus-visible,
+    .farmer-sidebar-link:hover,
+    .farmer-app .btn:active,
+    .farmer-app button:active:not(:disabled) {
+        transform: none !important;
+    }
+}

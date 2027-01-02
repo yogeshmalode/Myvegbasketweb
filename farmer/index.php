@@ -64,7 +64,7 @@ farmer_page_start($language === 'mr' ? 'शेतकरी होम' : 'Farmer 
         <h2><?= $language === 'mr' ? 'नमस्कार, ' . h($farmerName) . '!' : 'Welcome, ' . h($farmerName) . '!' ?></h2>
         <p><?= $language === 'mr' ? 'तुमच्या शेतीची माहिती, व्यवहार आणि चर्चा एका ठिकाणी.' : 'Your farm records, marketplace and farmer conversations in one place.' ?></p>
     </div>
-    <div class="farmer-hero-art" aria-hidden="true"><span style="font-size:clamp(5rem,15vw,9rem)">🌾</span></div>
+    <div class="farmer-hero-art" aria-hidden="true"><span class="farmer-hero-symbol">🌾</span></div>
 </section>
 <div class="farmer-grid farmer-app-module-grid">
     <?php foreach ($cards as $card): ?>
